@@ -41,6 +41,10 @@ $$;
 
 grant execute on all functions in schema auth to anon, authenticated, service_role;
 
+-- 확장 스키마 (실제 Supabase에는 pgcrypto·pg_net 등이 이 스키마에 있다. pgcrypto는 하네스가 PGlite에 싣는다)
+create schema extensions;
+grant usage on schema extensions to anon, authenticated, service_role;
+
 -- Realtime 구독 대상 등록용
 create publication supabase_realtime;
 

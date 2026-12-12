@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
     return securityHeaderRoutes({
       supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
       isDev: process.env.NODE_ENV === "development",
+      // 가입·로그인 CAPTCHA(Turnstile) 키가 있을 때만 위젯 출처를 CSP에 연다 (lib/security/captcha.ts)
+      captcha: !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
     });
   },
   async redirects() {

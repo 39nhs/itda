@@ -122,3 +122,13 @@ type 이름은 영어 snake_case로 임의로 정했다. 설계서 "알림 정�
 | type | 받는 사람 | 시점 | 설계서 이벤트 | 만든 에픽 |
 | --- | --- | --- | --- | --- |
 | bulk_message | 상담사의 담당 졸업생 중 필터(상태·위험도·무응답 기간)에 맞는 사람 (target: 발송 묶음 id = bulk_messages.id). 종결, 연락 중단(`all` 꺼짐)·일괄 연락 수신 끔(`bulk_message` 꺼짐), 선택 동의 "상담사 연락" 끔, 메일 주소 없음은 예약하지 않음 | send_bulk_message 직후 (야간 금지·하루 한도는 발송기가 적용). payload: batch_id, template(템플릿 키), subject, body, counselor_id, counselor_name | (없음) 상담사·관리자 함수 표 send_bulk_message "일괄 연락" | 3차 staff-core |
+
+## 실서비스 전 보안·유지보수 (X1)
+
+`supabase/migrations/20261217007000_preprod_security.sql`. 받는 사람은 상담사·관리자라 야간 금지·하루 한도를 적용하지 않는다.
+
+<!-- prettier-ignore -->
+| type | 받는 사람 | 시점 | 설계서 이벤트 | 만든 에픽 |
+| --- | --- | --- | --- | --- |
+| ops_error_alert | 운영 담당 (settings `ops.error_alert.recipient_user_ids`, 비면 관리자 전원) (target: `error:<fingerprint>:<error_events id>`) | record_error_event에서 같은 fingerprint가 10분 창 안에 5번을 넘은 순간(창마다 한 번). payload: fingerprint, source, message(개인정보 지움), count, window_minutes, first_at, last_at | (없음) 시스템 유지보수 기능 "오류 알림" | X1 |
+| access_review_due | 관리자 (target: `access_review:<YYYY>-Q<n>`) | access_review_notify(분기 첫날 09:00 KST, pg_cron). payload: quarter, deactivated_with_access, inactive_staff, inactive_days | (없음) 보안 기능 "정기 점검" (분기 1회 권한 점검) | X1 |

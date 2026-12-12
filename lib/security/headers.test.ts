@@ -150,3 +150,23 @@ describe("그 밖의 헤더", () => {
       expect(v).toContain(f);
   });
 });
+
+describe("CAPTCHA(Turnstile) 출처 (X1)", () => {
+  it("키가 없으면 열지 않는다 (frame-src 'none')", () => {
+    const d = directives(buildCsp({ supabaseUrl: undefined, isDev: false }));
+    expect(d["frame-src"]).toEqual(["'none'"]);
+    expect(d["script-src"]).not.toContain("https://challenges.cloudflare.com");
+  });
+  it("키가 있으면 스크립트·iframe·연결에 challenges.cloudflare.com만 더한다", () => {
+    const d = directives(
+      buildCsp({ supabaseUrl: undefined, isDev: false, captcha: true }),
+    );
+    expect(d["script-src"]).toContain("https://challenges.cloudflare.com");
+    expect(d["frame-src"]).toEqual(["https://challenges.cloudflare.com"]);
+    expect(d["connect-src"]).toEqual([
+      "'self'",
+      "https://challenges.cloudflare.com",
+    ]);
+    expect(d["frame-ancestors"]).toEqual(["'none'"]);
+  });
+});

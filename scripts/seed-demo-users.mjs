@@ -11,7 +11,7 @@
 //   DEMO_STAFF_PASSWORD          (선택) 직원 계정만 다른 비밀번호로 둘 때
 //   --load-users일 때
 //     LOAD_TEST_PASSWORD         가상 사용자 공통 비밀번호 (tests/load/make-tokens.mjs와 같은 값)
-//     LOAD_USER_COUNT            기본 300 (최대 999). 이메일은 load-001@example.test … (LOAD_USER_EMAIL_PATTERN 'load-{n3}@example.test')
+//     LOAD_USER_COUNT            기본 300 (최대 1999, 실서비스 목표 부하는 1000). 이메일은 load-001@example.test … load-1000@example.test (LOAD_USER_EMAIL_PATTERN 'load-{n3}@example.test')
 //   APP_ENV=production이면 실행하지 않는다.
 //
 // 하는 일
@@ -113,8 +113,8 @@ const loadId = (n) => `90000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 async function seedLoadUsers() {
   const loadPassword = need("LOAD_TEST_PASSWORD");
   const count = parseInt(process.env.LOAD_USER_COUNT || "300", 10);
-  if (!(count > 0 && count <= 999)) {
-    console.error("✖ LOAD_USER_COUNT는 1~999");
+  if (!(count > 0 && count <= 1999)) {
+    console.error("✖ LOAD_USER_COUNT는 1~1999");
     process.exit(2);
   }
   console.log(`가상 사용자 ${count}명 (load-001@example.test …)`);

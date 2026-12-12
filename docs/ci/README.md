@@ -10,7 +10,8 @@ GitHub에 워크플로 파일을 올리려면 토큰에 `workflow` 권한이 필
 | `e2e.yml`             | 6 · E2E                                            | Vercel 미리보기 배포 성공 시                                       | 미리보기 주소에서 Playwright (크롬, WebKit, 360px 모바일)                                                                              |
 | `security.yml`        | 7 · 보안                                           | PR, main 푸시, 매주 월요일 09:00 KST                               | gitleaks 전체 이력, `pnpm audit --audit-level high` (Dependabot은 `.github/dependabot.yml`)                                            |
 | `lighthouse.yml`      | 8 · 접근성                                         | 화면 파일(`app/`, `components/`, `public/`, `messages/`)이 바뀐 PR | Lighthouse CI, 접근성 90 미만이면 실패, LCP 2초 초과는 경고 (`.lighthouserc.json`)                                                     |
-| `load.yml`            | 9 · 부하                                           | 수동                                                               | staging에 k6 300명 동시 신청 (`tests/load/apply-burst.js`)                                                                             |
+| `load.yml`            | 9 · 부하                                           | 수동                                                               | staging에 k6 300명 동시 신청 (`tests/load/apply-burst.js`). 실서비스 목표는 `script=preprod-1000.js`, 1,000명 (X1)                     |
+| `backup.yml`          | (X1) 백업과 복구                                   | 매일 03:00 KST, 수동                                               | Supabase 백업 26시간 안 확인 + 암호화한 자체 pg_dump 30일 보관 (`docs/backup-restore.md`)                                              |
 | `deploy.yml`          | 10 · 배포                                          | main 푸시, 수동                                                    | staging `db push` → staging 스모크 → production 승인 → 백업 → production `db push` → Vercel production → 스모크                        |
 
 ## 켜는 순서
@@ -28,7 +29,7 @@ GitHub에 워크플로 파일을 올리려면 토큰에 `workflow` 권한이 필
    - 직접 푸시 금지, PR 승인 1명, 최신 main과 동기화된 상태에서만 합치기
    - 필수 상태 검사: `정적 검사 (타입, ESLint)`, `단위·DB 테스트 (Vitest, PGlite)`, `빌드·키 노출 검사`, `마이그레이션·pgTAP`, `gitleaks (전체 이력)`, `pnpm audit (high 이상)`. E2E를 켠 뒤에는 `Playwright (크롬, WebKit, 360px 모바일)`도 넣는다.
    - `lighthouse.yml`은 화면이 바뀐 PR에서만 돌기 때문에 필수 검사로 넣지 않는다(넣으면 화면을 안 바꾼 PR이 영원히 대기한다).
-3. **Supabase staging·production 프로젝트를 만든 뒤:** 아래 "GitHub Environments"와 "비밀 값"을 채우고 `deploy.yml`, `load.yml`을 옮긴다.
+3. **Supabase staging·production 프로젝트를 만든 뒤:** 아래 "GitHub Environments"와 "비밀 값"을 채우고 `deploy.yml`, `load.yml`, `backup.yml`을 옮긴다.
 4. **Vercel 프로젝트를 만든 뒤:** GitHub 연동을 켜서 PR마다 미리보기가 올라오게 하고 `e2e.yml`을 옮긴다. 그리고 main의 자동 운영 배포를 꺼서 `deploy.yml`만 운영에 올리게 한다(DB를 먼저 바꾸고 앱을 나중에 올리는 순서를 지키기 위해서다). 저장소 루트의 `vercel.json`이 이 설정을 이미 담고 있다.
    ```json
    { "git": { "deploymentEnabled": { "main": false } } }
@@ -59,7 +60,7 @@ Settings → Environments에서 두 개를 만든다. 같은 이름의 비밀 �
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `load.yml` (staging)                                   | 〃                                            |
 | `SUPABASE_SERVICE_ROLE_KEY`     | `load.yml` (staging, 선택: 끝나고 DB를 직접 세어 확인) | production 환경에는 넣지 않아도 된다          |
 | `LOAD_TEST_PASSWORD`            | `load.yml` (staging)                                   | staging 시드의 가상 부하 테스트 계정 비밀번호 |
-| `BACKUP_PASSPHRASE`             | `deploy.yml` (production)                              | 백업 암호화 문구. 릴리스 담당이 따로 보관한다 |
+| `BACKUP_PASSPHRASE`             | `deploy.yml`, `backup.yml` (production)                | 백업 암호화 문구. 릴리스 담당이 따로 보관한다 |
 
 **환경별 변수 (Variables)**
 
@@ -96,7 +97,7 @@ CI(`ci.yml`, `db.yml`, `lighthouse.yml`)는 비밀 값이 필요 없다. 빌드�
 
 ## 백업과 복구
 
-`deploy.yml`은 production `db push` 전에 `supabase db dump`(pg_dump)로 역할·스키마·데이터를 받아 `BACKUP_PASSPHRASE`로 암호화한 뒤 실행 아티팩트(30일 보관)로 남긴다. 복구는 데이터가 상했을 때만 한다 (계획서 "롤백").
+`deploy.yml`은 production `db push` 전에 `supabase db dump`(pg_dump)로 역할·스키마·데이터를 받아 `BACKUP_PASSPHRASE`로 암호화한 뒤 실행 아티팩트(30일 보관)로 남긴다. 복구는 데이터가 상했을 때만 한다 (계획서 "롤백"). 매일 확인·사본은 `backup.yml`, 복구 절차와 분기 리허설은 `docs/backup-restore.md`.
 
 ```bash
 gh run download <run-id> -n db-backup-production-<sha>

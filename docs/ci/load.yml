@@ -1,6 +1,8 @@
 # 계획서 CI/CD 9단계: 수동 실행, 2주차부터 주 1회. staging에만 돌린다.
 # 가상 사용자 300명이 정원 30 프로그램에 동시에 apply_to_program을 부른다 (tests/load/apply-burst.js).
 # 통과 기준: 확정 정확히 정원만큼, 중복 0건, 신청 응답 95% 구간 1초 이내.
+# 실서비스 목표(X1): script=preprod-1000.js, vus=1000 — 동시 1,000명 신청 + 같은 시간 목록·경쟁률 읽기.
+#   1,000명은 setup() 로그인이 Auth 속도 제한에 걸리므로 make-tokens.mjs로 토큰을 먼저 받는다(아래 단계).
 name: Load (k6)
 
 on:
@@ -15,6 +17,13 @@ on:
       vus:
         description: 가상 사용자 수
         default: "300"
+      script:
+        description: 시나리오 (apply-burst.js = 데모 300명, preprod-1000.js = 실서비스 1,000명 + 읽기)
+        type: choice
+        default: apply-burst.js
+        options:
+          - apply-burst.js
+          - preprod-1000.js
 
 concurrency:
   group: load-staging
@@ -25,13 +34,29 @@ permissions:
 
 jobs:
   k6:
-    name: 동시 신청 300명
+    name: 동시 신청 (${{ inputs.vus }}명, ${{ inputs.script }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: staging
     steps:
       - uses: actions/checkout@v4
       - uses: grafana/setup-k6-action@v1
+
+      - uses: actions/setup-node@v4
+        if: inputs.script == 'preprod-1000.js'
+        with:
+          node-version: 22
+
+      - name: 토큰 미리 받기 (preprod-1000.js)
+        if: inputs.script == 'preprod-1000.js'
+        env:
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          LOAD_USER_EMAIL_PATTERN: ${{ vars.LOAD_USER_EMAIL_PATTERN }}
+          LOAD_TEST_PASSWORD: ${{ secrets.LOAD_TEST_PASSWORD }}
+          VUS: ${{ inputs.vus }}
+          OUT: ${{ runner.temp }}/k6-tokens.txt
+        run: node tests/load/make-tokens.mjs
 
       - name: k6 run
         env:
@@ -45,7 +70,8 @@ jobs:
           # staging 시드의 가상 부하 테스트 계정 (예. load-{n3}@example.test)
           LOAD_USER_EMAIL_PATTERN: ${{ vars.LOAD_USER_EMAIL_PATTERN }}
           LOAD_TEST_PASSWORD: ${{ secrets.LOAD_TEST_PASSWORD }}
-        run: k6 run --summary-export "$RUNNER_TEMP/k6-summary.json" tests/load/apply-burst.js
+          USER_TOKENS_FILE: ${{ inputs.script == 'preprod-1000.js' && format('{0}/k6-tokens.txt', runner.temp) || '' }}
+        run: k6 run --summary-export "$RUNNER_TEMP/k6-summary.json" "tests/load/${{ inputs.script }}"
 
       - name: 결과 올리기
         if: ${{ !cancelled() }}

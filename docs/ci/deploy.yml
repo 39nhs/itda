@@ -5,6 +5,7 @@
 #   4. production DB 백업(pg_dump) 후 supabase db push
 #   5. Vercel production 배포 후 같은 스모크 테스트
 # 롤백: 앱은 Vercel에서 직전 배포로 되돌리고, DB는 고치는 마이그레이션을 새로 낸다 (계획서 "롤백").
+# 데이터가 상했을 때의 복구(PITR·pg_dump 사본)는 docs/backup-restore.md.
 #
 # 수동 실행(staging_only)은 계획서 "staging 공유"의 수동 워크플로다:
 # 마이그레이션이 있는 PR 브랜치를 골라 staging DB에만 적용한다. 적용 후 팀에 알린다.
@@ -135,6 +136,7 @@ jobs:
         run: supabase link --project-ref "${{ vars.SUPABASE_PROJECT_REF }}"
 
       - name: 4a · production DB 백업 (pg_dump)
+        # 이 사본으로 복구하는 방법·분기 리허설: docs/backup-restore.md (매일 사본은 docs/ci/backup.yml)
         # supabase db dump은 pg_dump를 감싼 명령이다(Docker로 서버와 같은 버전의 pg_dump를 쓴다).
         # 역할·스키마·데이터를 나눠 받고, 실제 개인정보가 들어 있으므로 암호화한 뒤에만 아티팩트로 남긴다.
         env:

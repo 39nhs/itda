@@ -10,6 +10,7 @@ import {
 } from "@/components/support/page-parts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { NotifyChannelSection } from "@/components/ext-integrations/notify-channel-section";
 import { FollowupSettingSection } from "@/components/surveys/followup-setting";
 import { requireRole } from "@/lib/auth";
 import { getMySettings } from "@/lib/data/support";
@@ -82,6 +83,11 @@ async function SettingsContent() {
           disabled={stopped}
         />
       </SupportSection>
+
+      {/* 확장 X2: 알림 받는 방법 (메일 / 카카오 알림톡) */}
+      <Suspense fallback={null}>
+        <NotifyChannelSection />
+      </Suspense>
 
       <SupportSection
         id="settings-consent"

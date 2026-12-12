@@ -1,1 +1,95 @@
-{}
+{
+  "graduate": {
+    "integrations": {
+      "alimtalk": {
+        "defaultName": "졸업생",
+        "blankValue": "앱에서 확인",
+        "drafts": {
+          "apply_open_soon": "{name}님, 관심 담은 프로그램 신청이 곧 열려요.\n프로그램: {program_title}\n신청 오픈: {apply_opens_at}",
+          "application_result": "{name}님, {program_title} 신청 결과가 나왔어요.\n내 신청 현황에서 확인해 주세요.",
+          "waitlist_promoted": "{name}님, 대기하던 {program_title}에 자리가 생겼어요.\n{confirm_due_at}까지 참여를 확정해 주세요.",
+          "selection_result": "{name}님, {program_title} 선발 결과가 나왔어요.\n내 신청 현황에서 확인해 주세요.",
+          "confirm_due_soon": "{name}님, {program_title} 참여 확정이 {confirm_due_at}에 마감돼요.\n참여하려면 마감 전에 확정해 주세요."
+        }
+      },
+      "channel": {
+        "title": "알림 받는 방법",
+        "description": "신청 결과나 자리 생김 같은 알림을 어디로 받을지 골라요. 알림톡이 안 되면 메일로 보내 드려요.",
+        "legend": "알림 받는 방법",
+        "email": "메일",
+        "alimtalk": "카카오 알림톡",
+        "comingSoon": "준비 중",
+        "comingSoonNote": "카카오 알림톡은 준비 중이에요. 준비되면 여기서 고를 수 있어요.",
+        "phoneNeeded": "알림톡을 받으려면 휴대전화 번호가 있어야 해요. 체크인 프로필에서 번호를 넣어 주세요.",
+        "limitNote": "밤 10시부터 아침 8시까지는 보내지 않고, 하루에 받는 알림 수도 메일과 같아요.",
+        "save": "저장",
+        "saved": "알림 받는 방법을 저장했어요.",
+        "errors": {
+          "feature_disabled": "카카오 알림톡은 아직 준비 중이에요.",
+          "phone_required": "휴대전화 번호를 먼저 넣어 주세요.",
+          "generic": "저장하지 못했어요. 잠시 뒤 다시 시도해 주세요."
+        }
+      },
+      "sso": {
+        "button": "학교 통합로그인으로 로그인",
+        "or": "또는",
+        "note": "학교 계정으로 처음 로그인하면 본인 확인을 한 번 더 해요.",
+        "error": "학교 통합로그인을 지금 쓸 수 없어요. 이메일로 로그인해 주세요."
+      }
+    }
+  },
+  "staff": {
+    "integrations": {
+      "title": "연동 상태",
+      "description": "외부 서비스 연동의 켜짐 여부와 준비 상태예요. 키 값은 보여 주지 않고 있는지만 표시해요.",
+      "loadError": "연동 상태를 불러오지 못했어요.",
+      "columns": {
+        "name": "연동",
+        "switch": "기능 스위치",
+        "env": "환경 설정",
+        "adapter": "어댑터",
+        "job": "예약 작업",
+        "lastRun": "마지막 실행",
+        "doc": "켜는 방법"
+      },
+      "switchOn": "켜짐",
+      "switchOff": "꺼짐",
+      "envReady": "있음",
+      "envMissing": "없음",
+      "adapterFake": "가짜 구현",
+      "adapterReal": "실제 구현",
+      "adapterStub": "자리만 있음 (공식 명세 확인 필요)",
+      "adapterNone": "없음",
+      "jobNotRegistered": "등록 전",
+      "neverRun": "실행 기록 없음",
+      "lastRunOk": "성공 · {count}건",
+      "lastRunError": "실패",
+      "switchHint": "스위치는 시스템 화면의 기능 스위치에서 켜고 꺼요.",
+      "items": {
+        "alimtalk": "카카오 알림톡",
+        "sso": "학교 통합로그인 (SSO)",
+        "academic": "학사 명단 자동 반영",
+        "work24": "고용24 채용정보"
+      },
+      "templates": {
+        "title": "알림톡 템플릿 매핑",
+        "description": "알림 종류별 템플릿 코드예요. 코드가 비어 있는 종류는 메일로 보내요. 코드는 카카오 템플릿 심사를 통과한 뒤 코드에 채워요.",
+        "type": "알림 종류",
+        "code": "템플릿 코드",
+        "pending": "심사 전",
+        "draft": "심사용 초안"
+      },
+      "policies": {
+        "title": "국민취업지원제도 안내",
+        "description": "정부 지원 제도는 고용24에서 따로 가져오지 않고, 외부 지원사업 화면에 관리자가 넣은 제도를 그대로 안내해요.",
+        "link": "외부 지원사업 관리로 가기"
+      },
+      "docs": {
+        "alimtalk": "docs/integrations/alimtalk.md",
+        "sso": "docs/integrations/sso-academic.md",
+        "academic": "docs/integrations/sso-academic.md",
+        "work24": "docs/integrations/work24.md"
+      }
+    }
+  }
+}

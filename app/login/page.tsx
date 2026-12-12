@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { SsoLogin } from "@/components/ext-integrations/sso-login";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getOnboardingContext } from "@/lib/data/onboarding";
 import { t } from "@/lib/i18n";
@@ -102,6 +103,8 @@ async function LoginContent({ searchParams }: { searchParams: SearchParams }) {
         </p>
       </div>
       <LoginForm next={next} linkError={linkError} idle={idle} />
+      {/* 확장 X9: 학교 통합로그인 (환경변수 + 기능 스위치 sso_login이 있을 때만) */}
+      <SsoLogin next={next} error={first(sp.error) === "sso"} />
     </>
   );
 }

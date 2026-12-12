@@ -9,8 +9,14 @@
  * 관리자가 편집한 DB 템플릿(notification_templates, X14)이 있으면 그것을 먼저 쓴다. 회차마다 한 번 읽고,
  * 읽기에 실패하면 코드 템플릿으로 보낸다.
  * 한 건이 실패해도 나머지는 계속 보낸다.
+ * 채널(메일·알림톡)은 lib/notify/channels가 고른다 (X2). 알림톡 설정이 없으면 모두 메일.
  */
 import type { JobDb } from "@/lib/jobs/db";
+import {
+  createChannelRouter,
+  type ChannelRouter,
+  type ChannelSummary,
+} from "./channels";
 import type { EmailSender } from "./resend";
 import { renderEmail } from "./templates";
 
@@ -42,6 +48,8 @@ export interface DispatchSummary {
   defaultTemplateTypes: string[];
   /** 결과 기록(RPC)에 실패한 건수 */
   recordErrors: number;
+  /** 채널별 건수 (X2 알림톡) */
+  channels?: ChannelSummary;
 }
 
 export interface Logger {
@@ -65,6 +73,8 @@ export interface DispatchDeps {
   limit?: number | null;
   /** 테스트용 기준 시각 (ISO). 없으면 DB now() */
   now?: string;
+  /** 채널 고르기 (X2). 없으면 환경변수로 만든다 (알림톡 설정이 없으면 모두 메일) */
+  channels?: ChannelRouter;
 }
 
 export async function dispatchDueNotifications(
@@ -83,6 +93,10 @@ export async function dispatchDueNotifications(
   const overrides = rows.some((r) => r.decision === "send")
     ? await loadTemplateOverrides(deps.db, log)
     : new Map<string, TemplateOverride>();
+  const channels =
+    deps.channels ??
+    createChannelRouter({ db: deps.db, appUrl: deps.appUrl, logger: log });
+  await channels.prepare(rows.filter((r) => r.decision === "send"));
 
   const summary: DispatchSummary = {
     claimed: rows.length,
@@ -125,13 +139,14 @@ export async function dispatchDueNotifications(
       });
     }
 
-    const result = await deps.sender.send({
+    const message = {
       to: row.email ?? "",
       subject: email.subject,
       text: email.text,
       html: email.html,
       idempotencyKey: `notification:${row.id}:${row.retry_count}`,
-    });
+    };
+    const result = await channels.deliver(row, message, deps.sender);
 
     let p_result: "sent" | "failed" | "bounced" | "skipped";
     let p_reason: string | null = null;
@@ -170,6 +185,7 @@ export async function dispatchDueNotifications(
     }
   }
 
+  summary.channels = channels.summary();
   return summary;
 }
 

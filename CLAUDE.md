@@ -18,9 +18,20 @@
 - `supabase/migrations` 테이블·RLS·RPC(SQL), `supabase/tests` pgTAP
 - `tests/unit`, `tests/e2e`, `tests/load`
 
+## 스펙 사본
+- `docs/design.md` 설계서, `docs/plan.md` 구현 계획 (Claude Docs 원본을 내보낸 사본). 그림은 빠져 있다.
+- "(임의 값)"으로 표시된 값은 임의로 정한 값이다. 바꿔도 되지만 설계서와 같이 고친다.
+
+## DB 테스트 (Docker 없이)
+- `tests/db/harness.ts`가 PGlite(WASM Postgres)에 Supabase 흉내 스키마(`tests/db/supabase-shim.sql`)를 깔고 `supabase/migrations`를 순서대로 적용한다.
+- RLS·RPC 테스트는 `tests/db/*.test.ts`에 Vitest로 쓴다. `asUser(uid, sql)`, `asAnon(sql)`, `asService(sql)`, `sql(sql)`(소유자), `createAuthUser(email)`.
+- PGlite에 없는 확장(pg_cron, pg_net)을 쓰는 마이그레이션은 첫 줄에 `-- pglite:skip`을 적고, 그 안에는 다른 객체를 넣지 않는다.
+- 권한 매트릭스의 칸 하나가 테스트 하나다 (계획서 E2).
+- 실제 Supabase용 pgTAP 테스트는 CI가 켜지면(docs/ci) 추가한다.
+
 ## 명령
-- `pnpm dev`, `pnpm check`(lint + typecheck + 단위 테스트), `pnpm build`
-- `pnpm db:start`, `pnpm db:reset`, `pnpm db:test`, `pnpm db:types` (Docker 필요)
+- `pnpm dev`, `pnpm check`(lint + typecheck + 단위·DB 테스트), `pnpm build`
+- `pnpm db:start`, `pnpm db:reset`, `pnpm db:test`, `pnpm db:types` (Docker 필요, 이 개발 환경에는 없음)
 
 ## 규칙
 - 금지: 브라우저 코드에서 service role 키 사용, RLS 끄기, 이미 합친 마이그레이션 수정, 테스트·시드에 실제 개인정보 넣기.

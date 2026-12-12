@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { GRADUATE_APP_METADATA } from "@/components/onboarding/pwa-metadata";
 import { t } from "@/lib/i18n";
+
+export const metadata: Metadata = GRADUATE_APP_METADATA;
 
 /**
  * 하단 탭 없이 한 가지 일에 집중하는 졸업생 화면: 랜딩, 가입·동의, 3분 체크인.

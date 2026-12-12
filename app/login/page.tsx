@@ -1,36 +1,105 @@
+import { connection } from "next/server";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { PlaceholderPage } from "@/components/layout/placeholder-page";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getOnboardingContext } from "@/lib/data/onboarding";
 import { t } from "@/lib/i18n";
+import {
+  destinationAfterLogin,
+  safeNextPath,
+} from "@/lib/onboarding/safe-next";
+import { needsSignup } from "@/lib/onboarding/signup-steps";
+import { ForgotPasswordForm } from "./forgot-form";
+import { LoginForm } from "./login-form";
 
 const title = t("auth.login.title");
 
 export const metadata: Metadata = { title };
 
-/** 졸업생과 상담사·관리자가 함께 쓰는 로그인. 로그인 뒤 역할에 따라 /home 또는 /staff/dashboard로 보낸다(다음 단계). */
-export default function LoginPage() {
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+const first = (v: string | string[] | undefined) =>
+  Array.isArray(v) ? v[0] : v;
+
+/**
+ * 로그인 (졸업생·상담사·관리자 공용). 이메일 + 비밀번호(10자 이상).
+ * 이미 로그인했으면 역할에 맞는 첫 화면(또는 같은 사이트의 next 경로)으로 보낸다.
+ */
+export default function LoginPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="border-b">
-        <div className="mx-auto flex h-14 max-w-screen-sm items-center px-4">
-          <Link
-            href="/"
-            className="rounded-md text-lg font-bold text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            {t("common.appName")}
-          </Link>
-        </div>
-      </header>
-      <main
-        id="main"
-        tabIndex={-1}
-        className="mx-auto w-full max-w-screen-sm flex-1 px-4 py-6 outline-none"
-      >
-        <PlaceholderPage title={title} />
-        <p className="mt-2 text-muted-foreground">
-          {t("auth.login.description")}
-        </p>
-      </main>
+    <section aria-labelledby="page-title" className="flex flex-col gap-6">
+      <Suspense fallback={<LoginSkeleton />}>
+        <LoginContent searchParams={searchParams} />
+      </Suspense>
+    </section>
+  );
+}
+
+function LoginSkeleton() {
+  return (
+    <div
+      className="flex flex-col gap-4"
+      aria-busy="true"
+      aria-label={t("graduate.onboarding.common.loading")}
+    >
+      <h1 id="page-title" className="text-2xl font-bold tracking-tight">
+        {title}
+      </h1>
+      <Skeleton className="h-11 w-full" />
+      <Skeleton className="h-11 w-full" />
+      <Skeleton className="h-12 w-full" />
     </div>
+  );
+}
+
+async function LoginContent({ searchParams }: { searchParams: SearchParams }) {
+  const sp = await searchParams;
+  const next = safeNextPath(first(sp.next));
+  const forgot = first(sp.mode) === "forgot";
+  const linkError = first(sp.error) === "link";
+  await connection();
+
+  const ctx = await getOnboardingContext();
+  if (ctx.user && ctx.user.isActive) {
+    redirect(
+      needsSignup(ctx.snapshot)
+        ? "/signup"
+        : destinationAfterLogin(ctx.user.role, next),
+    );
+  }
+
+  if (forgot) {
+    return (
+      <>
+        <div className="flex flex-col gap-2">
+          <h1 id="page-title" className="text-2xl font-bold tracking-tight">
+            {t("graduate.onboarding.login.forgotTitle")}
+          </h1>
+          <p className="text-muted-foreground">
+            {t("graduate.onboarding.login.forgotLead")}
+          </p>
+        </div>
+        <ForgotPasswordForm />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <div className="flex flex-col gap-2">
+        <h1 id="page-title" className="text-2xl font-bold tracking-tight">
+          {title}
+        </h1>
+        <p className="text-muted-foreground">
+          {t("graduate.onboarding.login.lead")}
+        </p>
+      </div>
+      <LoginForm next={next} linkError={linkError} />
+    </>
   );
 }

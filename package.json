@@ -18,6 +18,7 @@
     "db:reset": "pnpm dlx supabase db reset",
     "db:test": "pnpm dlx supabase test db",
     "db:types": "pnpm dlx supabase gen types typescript --local > lib/supabase/database.types.ts",
+    "db:seed-users": "node scripts/seed-demo-users.mjs",
     "prepare": "lefthook install || exit 0"
   },
   "dependencies": {

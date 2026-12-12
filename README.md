@@ -15,4 +15,4 @@ pnpm dev
 
 DB는 Docker와 Supabase CLI가 필요하다: `pnpm db:start`, `pnpm db:reset`, `pnpm db:test`.
 
-데모와 테스트에는 가상 데이터만 쓴다. 개발 규칙은 `CLAUDE.md`를 따른다.
+데모 준비(시드, 데모 계정, 5분 시나리오)는 `docs/demo.md`. 데모와 테스트에는 가상 데이터만 쓴다. 개발 규칙은 `CLAUDE.md`를 따른다.

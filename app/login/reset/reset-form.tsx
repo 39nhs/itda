@@ -6,12 +6,13 @@ import {
   SubmitButton,
   TextField,
 } from "@/components/onboarding/form-parts";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import { resetPasswordAction, type AuthFormState } from "../actions";
 
 const initial: AuthFormState = { status: "idle" };
 
 export function ResetPasswordForm() {
+  const t = useT();
   const [state, action, pending] = useActionState(resetPasswordAction, initial);
   const errors = state.fieldErrors ?? {};
   return (

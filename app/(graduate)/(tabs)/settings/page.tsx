@@ -11,11 +11,13 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { NotifyChannelSection } from "@/components/ext-integrations/notify-channel-section";
+import { LanguageSettingSection } from "@/components/i18n/language-setting";
 import { FollowupSettingSection } from "@/components/surveys/followup-setting";
 import { requireRole } from "@/lib/auth";
 import { getMySettings } from "@/lib/data/support";
 import { formatKstDateTime } from "@/lib/datetime";
-import { t } from "@/lib/i18n";
+import { koT, type T } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 import {
   PREF_GROUPS,
   isContactStopped,
@@ -26,21 +28,23 @@ import { ConsentForm } from "./consent-form";
 import { ContactStop } from "./contact-stop";
 import { PrefsForm } from "./prefs-form";
 
-const title = t("graduate.pages.settings.title");
-
-export const metadata: Metadata = { title };
+export const metadata: Metadata = {
+  title: koT("graduate.pages.settings.title"),
+};
 
 /** 설정: 알림 종류별 수신, 내 동의, 연락 중단, 탈퇴(준비 중) */
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  const t = await getT();
   return (
     <div className="flex flex-col gap-8">
       <SupportPageHeader
-        title={title}
+        title={t("graduate.pages.settings.title")}
         intro={t("graduate.support.settings.intro")}
       />
-      <Suspense fallback={<SupportSkeleton rows={6} />}>
+      <Suspense fallback={<SupportSkeleton rows={6} t={t} />}>
         <SettingsContent />
       </Suspense>
+      <LanguageSettingSection />
       {/* 확장 X15: 내 정보 내려받기 */}
       <SupportSection
         id="settings-export"
@@ -54,7 +58,7 @@ export default function SettingsPage() {
           {t("graduate.exceptions.export.settingsLink")}
         </Link>
       </SupportSection>
-      <WithdrawSection />
+      <WithdrawSection t={t} />
     </div>
   );
 }
@@ -62,8 +66,10 @@ export default function SettingsPage() {
 async function SettingsContent() {
   await connection();
   const user = await requireRole(["graduate"], "/settings");
+  const t = await getT();
   const loaded = await getMySettings(user.id);
-  if (!loaded.ok) return <SupportLoadError messageKey={loaded.messageKey} />;
+  if (!loaded.ok)
+    return <SupportLoadError messageKey={loaded.messageKey} t={t} />;
   const { prefs, consent, consentAt } = loaded.settings;
   const stopped = isContactStopped(prefs);
   const groupValues = Object.fromEntries(
@@ -100,7 +106,7 @@ async function SettingsContent() {
           <p className="text-sm text-muted-foreground">
             {consentAt
               ? t("graduate.support.settings.consent.requiredAt", {
-                  when: formatKstDateTime(consentAt),
+                  when: formatKstDateTime(consentAt, t.locale),
                 })
               : t("graduate.support.settings.consent.requiredMissing")}
           </p>
@@ -127,7 +133,7 @@ async function SettingsContent() {
  * 탈퇴: delete_my_account(E25)가 아직 main에 없어 버튼은 막아 두고 "준비 중"으로 안내한다.
  * E25가 합쳐지면 확인 대화상자와 서버 액션을 붙인다.
  */
-function WithdrawSection() {
+function WithdrawSection({ t }: { t: T }) {
   return (
     <SupportSection
       id="settings-withdraw"

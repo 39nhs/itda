@@ -1,0 +1,81 @@
+{
+  "common": {
+    "appName": "Itda",
+    "appDescription": "Stay connected to your university's career support after graduation",
+    "skipToContent": "Skip to main content",
+    "comingSoon": "Coming soon",
+    "comingSoonDescription": "We're still building this page. It will open soon.",
+    "loading": "Loading",
+    "backToHome": "Back to home",
+    "timezoneNote": "All times are in Korea Standard Time (KST)."
+  },
+  "auth": {
+    "login": {
+      "title": "Log in",
+      "description": "Log in with the email you used to sign up."
+    }
+  },
+  "graduate": {
+    "nav": {
+      "mainLabel": "Main menu",
+      "home": "Home",
+      "programs": "Programs",
+      "applications": "My applications",
+      "counsel": "Counseling",
+      "subLabel": "More menu",
+      "notifications": "Notifications",
+      "settings": "Settings",
+      "help": "Help"
+    },
+    "landing": {
+      "eyebrow": "Career support for graduates",
+      "title": "Even after graduation, your university is here to help you prepare",
+      "lead": "How have you been? It takes just 3 minutes. Tell us where you are now, and we'll connect you with programs and counseling that fit.",
+      "cta": "Start the 3-minute check-in",
+      "ctaHint": "Verify yourself with your student ID and email, then start right away.",
+      "login": "I already signed up",
+      "supportsTitle": "3 kinds of support you can still get after graduation",
+      "supports": {
+        "counseling": {
+          "title": "1:1 career counseling",
+          "body": "Talk with a career counselor in person, by phone, or by video, whichever suits you. Pick an open time and book right away."
+        },
+        "programs": {
+          "title": "Internships and training programs",
+          "body": "You can still apply for campus internships, job training, and career camps after graduation. We show the number of applicants and seats as they are."
+        },
+        "recommendations": {
+          "title": "Recommendations for you",
+          "body": "We pick programs and job postings that match the role you want and where you are in your preparation, and tell you why we recommended them."
+        }
+      },
+      "stepsTitle": "How to get started",
+      "steps": {
+        "verify": "Verify yourself with your student ID and email",
+        "checkin": "Answer 5 questions in a 3-minute check-in",
+        "recommend": "See your recommendations, then apply or book counseling"
+      },
+      "privacyTitle": "Only your counselor sees your answers",
+      "privacyBody": "Only your assigned counselor can see your check-in answers. You get notifications and contact only when you want them, and you can turn them off in Settings at any time.",
+      "helpLink": "See frequently asked questions",
+      "footer": "Run by the Career Support Team."
+    },
+    "onboarding": {
+      "checkinBanner": "Finish your check-in to unlock personalized recommendations"
+    },
+    "pages": {
+      "signup": { "title": "Sign up and consent" },
+      "checkin": { "title": "3-minute check-in" },
+      "home": { "title": "Home" },
+      "programs": { "title": "Programs" },
+      "programDetail": { "title": "Program details" },
+      "apply": { "title": "Apply" },
+      "applications": { "title": "My applications" },
+      "counsel": { "title": "Book counseling" },
+      "employment": { "title": "Share your job news" },
+      "notifications": { "title": "Notifications" },
+      "settings": { "title": "Settings" },
+      "help": { "title": "Help" }
+    }
+  }
+}

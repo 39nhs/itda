@@ -8,17 +8,19 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import type { FaqItem } from "@/lib/support/faq";
 
 /** 물음표 버튼 + 자주 묻는 질문 몇 개. 문항은 서버(FaqPopover)가 설정값을 넣어 만든다. */
 export function FaqPopoverButton({
   items,
-  label = t("graduate.support.help.popoverLabel"),
+  label: labelProp,
 }: {
   items: FaqItem[];
   label?: string;
 }) {
+  const t = useT();
+  const label = labelProp ?? t("graduate.support.help.popoverLabel");
   return (
     <Popover>
       <PopoverTrigger asChild>

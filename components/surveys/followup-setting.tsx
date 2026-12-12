@@ -1,6 +1,6 @@
 import { SupportSection } from "@/components/support/page-parts";
 import { getMyFollowups } from "@/lib/data/surveys";
-import { t } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 import { FollowupToggle } from "./followup-toggle";
 
 /**
@@ -10,6 +10,7 @@ import { FollowupToggle } from "./followup-toggle";
 export async function FollowupSettingSection() {
   const loaded = await getMyFollowups();
   if (!loaded.ok) return null;
+  const t = await getT();
   return (
     <SupportSection
       id="settings-followup"

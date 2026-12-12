@@ -21,6 +21,7 @@ import extPartners from "./ko/ext-partners.json";
 import extMentoring from "./ko/ext-mentoring.json";
 import extAi from "./ko/ext-ai.json";
 import extIntegrations from "./ko/ext-integrations.json";
+import extI18nReport from "./ko/ext-i18n-report.json";
 
 type Obj = Record<string, unknown>;
 
@@ -36,7 +37,25 @@ function deepMerge(target: Obj, source: Obj): Obj {
   return out;
 }
 
-const parts = [graduateOnboarding, graduatePrograms, graduateSupport, staffCore, staffOps, extSurveys, extReports, extOps, extExceptions, extStudents, extDocuments, extCommunity, extPartners, extMentoring, extAi, extIntegrations] as Obj[];
+const parts = [
+  graduateOnboarding,
+  graduatePrograms,
+  graduateSupport,
+  staffCore,
+  staffOps,
+  extSurveys,
+  extReports,
+  extOps,
+  extExceptions,
+  extStudents,
+  extDocuments,
+  extCommunity,
+  extPartners,
+  extMentoring,
+  extAi,
+  extIntegrations,
+  extI18nReport,
+] as Obj[];
 
 export type KoMessages = typeof base &
   typeof graduateOnboarding &
@@ -54,8 +73,12 @@ export type KoMessages = typeof base &
   typeof extPartners &
   typeof extMentoring &
   typeof extAi &
-  typeof extIntegrations;
+  typeof extIntegrations &
+  typeof extI18nReport;
 
-const ko = parts.reduce((acc, p) => deepMerge(acc, p), base as Obj) as KoMessages;
+const ko = parts.reduce(
+  (acc, p) => deepMerge(acc, p),
+  base as Obj,
+) as KoMessages;
 
 export default ko;

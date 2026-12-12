@@ -6,7 +6,7 @@
 import { DEGREE } from "@/lib/codes";
 import { formatKstShort } from "@/lib/datetime";
 import { residenceRuleText } from "@/lib/exceptions/residence-text";
-import { t, type MessageKey, type MessageValues } from "@/lib/i18n";
+import { koT, type MessageKey, type MessageValues, type T } from "@/lib/i18n";
 import {
   checkEligibility,
   type EligibilityFailure,
@@ -49,7 +49,7 @@ export function programPhase(
 }
 
 /** 단계 문구 (카드 위 한 줄) */
-export function phaseLabel(p: ProgramRow, now: number): string {
+export function phaseLabel(p: ProgramRow, now: number, t: T = koT): string {
   const P = "graduate.programs.phase";
   switch (programPhase(p, now)) {
     case "cancelled":
@@ -60,12 +60,16 @@ export function phaseLabel(p: ProgramRow, now: number): string {
       return t(`${P}.paused`);
     case "before_wish":
       return t(`${P}.beforeWish`, {
-        at: formatKstShort(p.wish_opens_at as string),
+        at: formatKstShort(p.wish_opens_at as string, t.locale),
       });
     case "wishing":
-      return t(`${P}.wishing`, { at: formatKstShort(p.apply_opens_at) });
+      return t(`${P}.wishing`, {
+        at: formatKstShort(p.apply_opens_at, t.locale),
+      });
     case "open":
-      return t(`${P}.open`, { at: formatKstShort(p.apply_closes_at) });
+      return t(`${P}.open`, {
+        at: formatKstShort(p.apply_closes_at, t.locale),
+      });
   }
 }
 
@@ -167,7 +171,7 @@ export function competitionMessage(d: CompetitionDisplay): {
   }
 }
 
-export function competitionText(d: CompetitionDisplay): string {
+export function competitionText(d: CompetitionDisplay, t: T = koT): string {
   const { key, values } = competitionMessage(d);
   return t(key, values);
 }
@@ -192,7 +196,7 @@ const BADGE_KEYS: Record<CompetitionBadge, MessageKey> = {
   인기: "graduate.programs.badge.popular",
 };
 
-export function badgeLabel(b: CompetitionBadge): string {
+export function badgeLabel(b: CompetitionBadge, t: T = koT): string {
   return t(BADGE_KEYS[b]);
 }
 
@@ -269,7 +273,7 @@ export function eligibilityFailures(
   return order.filter((f) => failures.includes(f));
 }
 
-function formatPeriodMonths(n: number): string {
+function formatPeriodMonths(n: number, t: T): string {
   return n % 12 === 0
     ? t("graduate.programs.eligibility.years", { n: n / 12 })
     : t("graduate.programs.eligibility.months", { n });
@@ -282,6 +286,7 @@ function degreeLabels(values: string[]): string {
 /** 자격 조건 하나하나를 문구로 ("졸업 2년 이내만 가능"). 조건이 없으면 빈 배열 */
 export function eligibilityRuleTexts(
   eligibility: Eligibility | null,
+  t: T = koT,
 ): string[] {
   const e = eligibility ?? {};
   const P = "graduate.programs.eligibility";
@@ -291,7 +296,7 @@ export function eligibilityRuleTexts(
   if (e.grad_within_months != null)
     out.push(
       t(`${P}.gradWithin`, {
-        period: formatPeriodMonths(e.grad_within_months),
+        period: formatPeriodMonths(e.grad_within_months, t),
       }),
     );
   if (e.depts && e.depts.length > 0)
@@ -299,7 +304,7 @@ export function eligibilityRuleTexts(
   if (e.degrees && e.degrees.length > 0)
     out.push(t(`${P}.degrees`, { degrees: degreeLabels(e.degrees) }));
   if (e.residence_statuses && e.residence_statuses.length > 0)
-    out.push(residenceRuleText(e.residence_statuses));
+    out.push(residenceRuleText(e.residence_statuses, t));
   return out;
 }
 
@@ -307,6 +312,7 @@ export function eligibilityRuleTexts(
 export function eligibilityReasonTexts(
   failures: readonly string[],
   eligibility: Eligibility | null,
+  t: T = koT,
 ): string[] {
   const e = eligibility ?? {};
   const P = "graduate.programs.eligibility";
@@ -317,7 +323,7 @@ export function eligibilityReasonTexts(
     else if (f === "grad_within" && e.grad_within_months != null)
       out.push(
         t(`${P}.gradWithin`, {
-          period: formatPeriodMonths(e.grad_within_months),
+          period: formatPeriodMonths(e.grad_within_months, t),
         }),
       );
     else if (f === "dept" && e.depts?.length)
@@ -325,7 +331,7 @@ export function eligibilityReasonTexts(
     else if (f === "degree" && e.degrees?.length)
       out.push(t(`${P}.degrees`, { degrees: degreeLabels(e.degrees) }));
     else if (f === "residence" && e.residence_statuses?.length)
-      out.push(residenceRuleText(e.residence_statuses));
+      out.push(residenceRuleText(e.residence_statuses, t));
   }
   return out;
 }
@@ -357,7 +363,7 @@ export function bestClockOffset(
 }
 
 /** 남은 시간 → "1일 02:03:04" 또는 "02:03:04". 지났으면 "00:00:00". 초는 올림(0.2초 남으면 1초). */
-export function formatCountdown(ms: number): string {
+export function formatCountdown(ms: number, t: T = koT): string {
   const total = Math.max(0, Math.ceil(ms / 1000));
   const days = Math.floor(total / 86400);
   const h = Math.floor((total % 86400) / 3600);
@@ -371,7 +377,7 @@ export function formatCountdown(ms: number): string {
 }
 
 /** 남은 시간 → "5시간 3분" / "12분" (확정 마감처럼 시간 단위 안내). 분은 올림. */
-export function formatHoursMinutes(ms: number): string {
+export function formatHoursMinutes(ms: number, t: T = koT): string {
   const totalMin = Math.max(0, Math.ceil(ms / 60000));
   const h = Math.floor(totalMin / 60);
   const m = totalMin % 60;

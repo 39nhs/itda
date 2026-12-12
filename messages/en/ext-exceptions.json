@@ -1,0 +1,114 @@
+{
+  "graduate": {
+    "exceptions": {
+      "applications": {
+        "companyCancelled": "The company cancelled this hiring for its own reasons. There's no application limit or score deduction for you.",
+        "companyCancelledReason": "Reason given by the company: {reason}"
+      },
+      "errors": {
+        "applyBlocked": "Applications are paused for a moment because there were many requests in a short time. You can apply again from {until}.",
+        "applyBlockedNoDate": "Applications are paused for a moment because there were many requests in a short time. Please try again a little later."
+      },
+      "residence": {
+        "rule": "Open to {statuses} residence status only"
+      },
+      "resultAppeal": {
+        "title": "Appeal a selection result",
+        "lead": "If you have questions about a selection result, you can file an appeal within {days} days of the announcement. Your staff contact will reply within {answerDays} days.",
+        "leadNoNumber": "If you have questions about a selection result, you can file an appeal. Your staff contact will review it and reply.",
+        "empty": "There are no selection results you can appeal.",
+        "open": "Appeal",
+        "dialogTitle": "Appeal the result for {program}",
+        "dialogDescription": "Tell us what you'd like us to check again in the result. You can see the score breakdown on the application card above.",
+        "reasonLabel": "Reason for your appeal",
+        "reasonPlaceholder": "e.g. My preferred job matches the program's job, but my job score is 0",
+        "submit": "Send",
+        "close": "Close",
+        "sending": "Sending…",
+        "submitted": "Your appeal has been sent. We'll reply by {due}.",
+        "deadline": "You can appeal until {until}",
+        "pending": "Waiting for a reply (by {due})",
+        "accepted": "Your appeal was accepted",
+        "rejected": "Your appeal wasn't accepted this time",
+        "answer": "Reply: {reason}",
+        "sentReason": "What you sent: {reason}",
+        "corrected": "The result was corrected: {from} → {to} ({at})",
+        "correctedReason": "Reason for correction: {reason}",
+        "errors": {
+          "appealExists": "You've already sent an appeal for this result.",
+          "appealClosed": "The appeal period has ended. If you have questions, please book a counseling session.",
+          "invalidState": "You can't appeal a result where you were selected.",
+          "notPublished": "The result hasn't been announced yet.",
+          "reasonRequired": "Please write a reason.",
+          "reasonTooLong": "Please keep your reason within 1,000 characters.",
+          "notFound": "We couldn't find the application. Please refresh the page.",
+          "rateLimited": "There are a lot of requests right now. Please try again in a moment.",
+          "unknown": "We couldn't send it. Please try again in a moment."
+        }
+      },
+      "export": {
+        "title": "Download my data",
+        "lead": "You can download your profile, check-ins and program application records kept in Itda as files.",
+        "settingsLink": "Download my data",
+        "settingsLinkDescription": "Get your profile, check-ins and application records as a JSON or CSV file.",
+        "json": "All records (JSON)",
+        "jsonHint": "Your profile, check-ins, application records and status history in one file.",
+        "csvTitle": "View as tables (CSV)",
+        "csvHint": "You can open these in Excel. There's one file for each item.",
+        "csvProfile": "Profile (CSV)",
+        "csvCheckins": "Check-in records (CSV)",
+        "csvApplications": "Application records (CSV)",
+        "note": "These files include personal information such as your contact details. If you share this device with others, please delete them after downloading.",
+        "timeNote": "Times in the files are in Korea time (KST).",
+        "back": "Back to Settings",
+        "errors": {
+          "rateLimited": "There have been many download requests. Please try again in about an hour.",
+          "notRegistered": "You can download your data after you finish signing up.",
+          "unknown": "We couldn't create the file. Please try again in a moment."
+        },
+        "csv": {
+          "field": "Field",
+          "value": "Value",
+          "yes": "Yes",
+          "profile": {
+            "name": "Name",
+            "email": "Email",
+            "student_no": "Student ID",
+            "dept": "Department",
+            "degree": "Degree",
+            "grad_date": "Graduation date",
+            "residence_status": "Residence status",
+            "phone": "Phone",
+            "status": "Status",
+            "approval_status": "Sign-up confirmation",
+            "consent_at": "Required consent time",
+            "created_at": "Sign-up time"
+          },
+          "checkins": {
+            "created_at": "Check-in time",
+            "status": "Current status",
+            "desired_jobs": "Preferred jobs",
+            "desired_region": "Preferred region",
+            "desired_employment_type": "Preferred employment type",
+            "stage": "Preparation stage",
+            "needs": "Help needed",
+            "mood": "How you're feeling",
+            "memo": "Notes"
+          },
+          "applications": {
+            "applied_at": "Application time",
+            "program_title": "Program",
+            "program_type": "Type",
+            "selection_type": "Selection method",
+            "status": "Status",
+            "decided_at": "Result time",
+            "confirmed_at": "Confirmed time",
+            "waitlist_no": "Waitlist number",
+            "score": "Selection score",
+            "late_cancel": "Late cancellation"
+          }
+        }
+      }
+    }
+  }
+}

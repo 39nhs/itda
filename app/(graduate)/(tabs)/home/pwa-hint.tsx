@@ -9,7 +9,7 @@
 import { Smartphone } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import {
   PWA_HINT_STORAGE_KEY,
   pwaPlatform,
@@ -46,6 +46,7 @@ function isStandalone(): boolean {
 }
 
 export function PwaHint() {
+  const t = useT();
   const [visible, setVisible] = useState(false);
   const [prompt, setPrompt] = useState<InstallPromptEvent | null>(null);
   const [platform, setPlatform] = useState<"prompt" | "ios" | "other">("other");

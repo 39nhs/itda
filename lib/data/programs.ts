@@ -24,6 +24,7 @@ import type {
   PublicRules,
   SelectionWeights,
 } from "@/lib/programs/types";
+import { getT } from "@/lib/i18n-server";
 import { STATS_COLUMNS, toStats } from "@/lib/programs/stats";
 import {
   eligibilityFailures,
@@ -238,6 +239,7 @@ function toCards(
   mine: Awaited<ReturnType<typeof readMine>>,
   profile: GraduateProfile | null,
   now: number,
+  t?: Awaited<ReturnType<typeof getT>>,
 ): ProgramCardData[] {
   return programs.map((p) => ({
     program: p,
@@ -248,6 +250,7 @@ function toCards(
     ineligibleReasons: eligibilityReasonTexts(
       eligibilityFailures(profile, p.eligibility, now),
       p.eligibility,
+      t,
     ),
   }));
 }
@@ -335,7 +338,7 @@ export async function getProgramList(userId: string): Promise<ProgramListData> {
   const programs = rows("programs", progRes).map(toProgram);
   const stats = await readStats(programs.map((p) => p.id));
   return {
-    cards: toCards(programs, stats, mine, profile, now),
+    cards: toCards(programs, stats, mine, profile, now, await getT()),
     wishCount: countActiveWishes(programs, mine.wished, now),
     rules,
     serverNow: now,
@@ -383,7 +386,7 @@ export async function getProgramDetail(
   ]);
   if (progRes.error || !progRes.data) return null;
   const program = toProgram(progRes.data as Row);
-  const card = toCards([program], stats, mine, profile, now)[0];
+  const card = toCards([program], stats, mine, profile, now, await getT())[0];
   let prevProgram: ProgramDetailData["prevProgram"] = null;
   if (card.stats.prev_program_id) {
     const { data } = await supabase
@@ -475,7 +478,7 @@ export async function getApplyPage(
     .filter((i) => i.program.selection_type !== "first_come");
 
   return {
-    cards: toCards(programs, stats, mine, profile, now),
+    cards: toCards(programs, stats, mine, profile, now, await getT()),
     activeSelective,
     profile,
     penalties: rows("penalties", penRes).map(toPenalty),

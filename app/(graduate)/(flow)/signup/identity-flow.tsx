@@ -16,7 +16,7 @@ import {
 } from "@/components/onboarding/form-parts";
 import { Button } from "@/components/ui/button";
 import { formatKstTime } from "@/lib/datetime";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import {
   createAccountAction,
   registerIdentityAction,
@@ -41,6 +41,7 @@ export function IdentityFlow({
 }: {
   signedInEmail: string | null;
 }) {
+  const t = useT();
   const [sub, setSub] = useState<Sub>("identity");
   const [moved, setMoved] = useState(false);
   const [signedIn, setSignedIn] = useState(signedInEmail !== null);
@@ -167,7 +168,7 @@ export function IdentityFlow({
   const lockedText =
     lockedUntil != null
       ? t("graduate.onboarding.signup.identity.locked", {
-          time: formatKstTime(lockedUntil),
+          time: formatKstTime(lockedUntil, t.locale),
         })
       : null;
   const attemptsLeft = result.identityRemaining ?? lock.attemptsLeft;
@@ -316,6 +317,7 @@ function HiddenIdentity({ values }: { values: Partial<IdentityValues> }) {
 
 /** 이미 가입한 학번: 가린 이메일, 그 계정으로 로그인하거나 비밀번호 다시 정하기 (지금 계정은 로그아웃) */
 function AlreadyRegistered({ maskedEmail }: { maskedEmail: string | null }) {
+  const t = useT();
   return (
     <div className="flex flex-col gap-6">
       <StepHeader

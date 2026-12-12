@@ -5,10 +5,11 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { requestNextRoundAlertAction } from "@/lib/actions/programs";
 import { errorMessage } from "@/lib/programs/errors";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 
 /** "다음 회차 알림 받기" (request_next_round_alert). 여러 번 눌러도 1건이라 결과만 보여 준다. */
 export function NextRoundAlertButton({ programId }: { programId: string }) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(
     null,
@@ -27,13 +28,13 @@ export function NextRoundAlertButton({ programId }: { programId: string }) {
               }
             : {
                 ok: false,
-                text: errorMessage(result.error, { action: "alert" }),
+                text: errorMessage(result.error, { action: "alert" }, t),
               },
         );
       } catch {
         setMessage({
           ok: false,
-          text: errorMessage({ code: "network", detail: null }),
+          text: errorMessage({ code: "network", detail: null }, {}, t),
         });
       }
     });

@@ -24,7 +24,8 @@ import {
   formatKstDateTime,
   formatKstShort,
 } from "@/lib/datetime";
-import { t, type MessageKey } from "@/lib/i18n";
+import type { MessageKey, T as Translate } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import {
   GROUP_ORDER,
   activePenalties,
@@ -73,11 +74,11 @@ type OpenProgram = Pick<
   "id" | "type" | "job_tags" | "series_id" | "status" | "apply_closes_at"
 >;
 
-async function run<T>(fn: () => Promise<T>): Promise<T | null> {
+async function run<R>(fn: () => Promise<R>, t: Translate): Promise<R | null> {
   try {
     return await fn();
   } catch {
-    toast.error(errorMessage({ code: "network", detail: null }));
+    toast.error(errorMessage({ code: "network", detail: null }, {}, t));
     return null;
   }
 }
@@ -103,6 +104,7 @@ export function ApplicationsBoard({
   serverNow: number;
   userId: string;
 }) {
+  const t = useT();
   const { now } = useServerClock(serverNow, {
     tickMs: APPLICATIONS_TICK_MS,
     sync: false,
@@ -217,6 +219,7 @@ function ApplicationCard({
   inConflict: boolean;
   similarCount: number;
 }) {
+  const t = useT();
   const titleId = useId();
   const { application: app, program } = item;
   const [pending, startTransition] = useTransition();
@@ -224,10 +227,10 @@ function ApplicationCard({
 
   const confirm = () =>
     startTransition(async () => {
-      const r = await run(() => confirmSelectionAction(app.id));
+      const r = await run(() => confirmSelectionAction(app.id), t);
       if (!r) return;
       if (r.ok) toast.success(t(`${A}.confirmedToast`));
-      else toast.error(errorMessage(r.error, { action: "confirm" }));
+      else toast.error(errorMessage(r.error, { action: "confirm" }, t));
     });
 
   const left = confirmRemaining(app, now);
@@ -242,7 +245,7 @@ function ApplicationCard({
         <span aria-hidden>·</span>
         <span>{selectionTypeLabel(program.selection_type)}</span>
         <Badge variant={app.status === "selected" ? "default" : "secondary"}>
-          {applicationStatusLabel(app.status)}
+          {applicationStatusLabel(app.status, t)}
         </Badge>
       </div>
       <h3 id={titleId} className="text-base leading-snug font-semibold">
@@ -254,12 +257,19 @@ function ApplicationCard({
         </Link>
       </h3>
       <ul className="flex flex-col gap-0.5 text-sm text-muted-foreground">
-        <li>{t(`${A}.appliedAt`, { at: formatKstShort(app.applied_at) })}</li>
+        <li>
+          {t(`${A}.appliedAt`, {
+            at: formatKstShort(app.applied_at, t.locale),
+          })}
+        </li>
         {program.starts_at ? (
           <li>
             {t(`${A}.period`, {
-              start: formatKstDate(program.starts_at),
-              end: formatKstDate(program.ends_at ?? program.starts_at),
+              start: formatKstDate(program.starts_at, t.locale),
+              end: formatKstDate(
+                program.ends_at ?? program.starts_at,
+                t.locale,
+              ),
             })}
           </li>
         ) : null}
@@ -308,6 +318,7 @@ function StatusBody({
   similarCount: number;
   inConflict: boolean;
 }) {
+  const t = useT();
   const { application: app, program } = item;
   const A = "graduate.programs.applications";
   switch (app.status) {
@@ -317,10 +328,10 @@ function StatusBody({
           {app.confirm_due_at ? (
             <p className="font-medium">
               {t(`${A}.confirmDue`, {
-                at: formatKstDateTime(app.confirm_due_at),
+                at: formatKstDateTime(app.confirm_due_at, t.locale),
               })}
               {left != null
-                ? ` · ${t(`${A}.confirmLeft`, { left: formatHoursMinutes(left) })}`
+                ? ` · ${t(`${A}.confirmLeft`, { left: formatHoursMinutes(left, t) })}`
                 : null}
             </p>
           ) : null}
@@ -406,6 +417,7 @@ function CancelButton({
   now: number;
   rules: PublicRules;
 }) {
+  const t = useT();
   const { application: app, program } = item;
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -416,7 +428,7 @@ function CancelButton({
 
   const onConfirm = () =>
     startTransition(async () => {
-      const r = await run(() => cancelApplicationAction(app.id));
+      const r = await run(() => cancelApplicationAction(app.id), t);
       if (!r) return;
       if (r.ok) {
         setOpen(false);
@@ -428,7 +440,7 @@ function CancelButton({
               : t(`${A}.cancelledToast`),
         );
       } else {
-        toast.error(errorMessage(r.error, { action: "cancel" }));
+        toast.error(errorMessage(r.error, { action: "cancel" }, t));
       }
     });
 
@@ -456,7 +468,7 @@ function CancelButton({
           >
             <p>
               {t(`${A}.cancelLateWarning`, {
-                deadline: formatKstShort(deadline),
+                deadline: formatKstShort(deadline, t.locale),
               })}
             </p>
             {rules.lateCancelLimit != null ? (
@@ -470,7 +482,7 @@ function CancelButton({
           (app.status === "confirmed" || app.status === "selected") ? (
           <p className="text-muted-foreground">
             {t(`${A}.cancelDeadlineInfo`, {
-              deadline: formatKstShort(deadline),
+              deadline: formatKstShort(deadline, t.locale),
             })}
           </p>
         ) : null}
@@ -501,6 +513,7 @@ function CancelButton({
 }
 
 function ConflictCard({ pair }: { pair: ConflictPair }) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
   const A = "graduate.programs.applications";
   const a = pair.confirmed;
@@ -508,12 +521,13 @@ function ConflictCard({ pair }: { pair: ConflictPair }) {
 
   const choose = (keep: WithProgram, drop: WithProgram) =>
     startTransition(async () => {
-      const r = await run(() =>
-        chooseBetweenAction(keep.application.id, drop.application.id),
+      const r = await run(
+        () => chooseBetweenAction(keep.application.id, drop.application.id),
+        t,
       );
       if (!r) return;
       if (r.ok) toast.success(t(`${A}.chosenToast`));
-      else toast.error(errorMessage(r.error, { action: "choose" }));
+      else toast.error(errorMessage(r.error, { action: "choose" }, t));
     });
 
   return (
@@ -550,6 +564,7 @@ function ScoreDetailView({
 }: {
   detail: NonNullable<WithProgram["application"]["score_detail"]>;
 }) {
+  const t = useT();
   const A = "graduate.programs.applications";
   return (
     <section className="flex flex-col gap-2 rounded-lg bg-muted p-3">
@@ -591,6 +606,7 @@ function PenaltyCard({
   appeal: AppealRow | null;
   userId: string;
 }) {
+  const t = useT();
   const A = "graduate.programs.applications";
   const reasonKey: MessageKey =
     penalty.reason === "no_show"
@@ -608,7 +624,9 @@ function PenaltyCard({
       </h2>
       <p className="text-sm">
         {penalty.until
-          ? t(`${A}.penaltyBody`, { until: formatKstShort(penalty.until) })
+          ? t(`${A}.penaltyBody`, {
+              until: formatKstShort(penalty.until, t.locale),
+            })
           : t(`${A}.penaltyBodyNoDate`)}
       </p>
       <p className="text-sm text-muted-foreground">{t(reasonKey)}</p>

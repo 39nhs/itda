@@ -123,3 +123,32 @@ describe("kstLocalToUtc (KST 입력 → UTC)", () => {
     }
   });
 });
+
+describe("시각 표시 도우미 — 영어 화면 (확장 X13)", () => {
+  it("기본 locale은 한국어다", () => {
+    expect(formatKstDate("2026-12-13T06:05:00Z")).toBe(
+      formatKstDate("2026-12-13T06:05:00Z", "ko"),
+    );
+  });
+
+  it("영어는 한국 시간 기준, 12시간제, 시간대를 함께 적는다", () => {
+    expect(formatKstDate("2026-12-13T06:05:00Z", "en")).toBe(
+      "Sun, Dec 13, 2026",
+    );
+    expect(formatKstTime("2026-12-13T06:05:00Z", "en")).toBe("3:05 PM KST");
+    expect(formatKstDateTime("2026-12-13T06:05:00Z", "en")).toBe(
+      "Sun, Dec 13, 2026, 3:05 PM KST",
+    );
+    expect(formatKstShort("2026-12-13T06:05:00Z", "en")).toBe(
+      "Sun, Dec 13, 3:05 PM KST",
+    );
+  });
+
+  it("영어 자정·정오와 날짜 넘김", () => {
+    // UTC 15:30 = KST 다음 날 00:30
+    expect(formatKstDateTime("2026-12-13T15:30:00Z", "en")).toBe(
+      "Mon, Dec 14, 2026, 12:30 AM KST",
+    );
+    expect(formatKstTime("2026-12-13T03:00:00Z", "en")).toBe("12:00 PM KST");
+  });
+});

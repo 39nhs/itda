@@ -10,7 +10,7 @@ import { useEffect, useId, useState, useTransition } from "react";
 import { CheckChip } from "@/components/surveys/parts";
 import { FormMessage } from "@/components/support/form-message";
 import { Button } from "@/components/ui/button";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import {
   answerProgramOutcomeAction,
   loadCheckinExtrasAction,
@@ -51,6 +51,7 @@ function ProgramOutcomeQuestion({
 }: {
   question: CheckinExtraQuestion;
 }) {
+  const t = useT();
   const id = useId();
   const [answer, setAnswer] = useState<Record<OutcomeKey, boolean>>({
     documents: false,

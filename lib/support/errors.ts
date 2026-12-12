@@ -6,7 +6,7 @@
  * 코드 목록: supabase/migrations/20261215004000_staff_backend.sql, 20261215003000_graduate_backend.sql,
  * 20261216003000_graduate_support.sql 각 함수 위 주석.
  */
-import { t, type MessageKey } from "@/lib/i18n";
+import { koT, type MessageKey, type T } from "@/lib/i18n";
 
 export const SUPPORT_ERROR_CODES = [
   "not_authenticated",
@@ -83,8 +83,11 @@ export type ActionResult<T = null> =
   | { ok: true; data: T }
   | { ok: false; message: string; code: SupportErrorCode | null };
 
-/** RPC 오류 → 실패 결과 */
-export function errorResult(error: RpcErrorLike | null | undefined): {
+/** RPC 오류 → 실패 결과. `t`는 요청 locale이 묶인 t (서버 액션에서 `await getT()`). 기본 한국어. */
+export function errorResult(
+  error: RpcErrorLike | null | undefined,
+  t: T = koT,
+): {
   ok: false;
   message: string;
   code: SupportErrorCode | null;
@@ -93,10 +96,11 @@ export function errorResult(error: RpcErrorLike | null | undefined): {
   return { ok: false, message: t(key), code: rpcErrorCode(error) };
 }
 
-/** 입력 검사 실패 (RPC를 부르기 전) */
+/** 입력 검사 실패 (RPC를 부르기 전). `t`는 요청 locale이 묶인 t. 기본 한국어. */
 export function invalidResult(
   key: MessageKey = SUPPORT_ERROR_MESSAGES.invalid_input,
   values?: Record<string, string | number>,
+  t: T = koT,
 ): { ok: false; message: string; code: SupportErrorCode | null } {
   return { ok: false, message: t(key, values), code: "invalid_input" };
 }

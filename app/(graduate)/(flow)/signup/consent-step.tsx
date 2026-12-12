@@ -7,7 +7,8 @@
 import { useActionState, useId } from "react";
 import { Choice, ChoiceGroup } from "@/components/onboarding/choice";
 import { FormMessage, SubmitButton } from "@/components/onboarding/form-parts";
-import { t, type MessageKey } from "@/lib/i18n";
+import type { MessageKey } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import { saveConsentAction, type StepFormState } from "./actions";
 import { StepHeader } from "./step-header";
 
@@ -43,6 +44,7 @@ export function ConsentStep({
   pendingApproval: boolean;
   initialOptional: Record<string, boolean> | null;
 }) {
+  const t = useT();
   const [state, action, pending] = useActionState(saveConsentAction, initial);
   const id = useId();
   const serviceError = state.fieldErrors?.service;

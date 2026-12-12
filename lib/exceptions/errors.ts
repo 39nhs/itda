@@ -3,7 +3,7 @@
  * 이 확장에서 새로 생긴 코드·DETAIL은 staff.exceptions.errors.*, 나머지는 상담사 운영 화면 표(rpcErrorMessage)를 쓴다.
  * 졸업생 화면의 선발 결과 이의 신청 오류는 graduate.exceptions.resultAppeal.errors.*.
  */
-import { t, type MessageKey } from "@/lib/i18n";
+import { t, type MessageKey, koT, type T } from "@/lib/i18n";
 import { rpcErrorCode, rpcErrorMessage } from "@/lib/staff-ops/errors";
 
 const STAFF: Record<string, MessageKey> = {
@@ -44,8 +44,8 @@ const GRADUATE: Record<string, MessageKey> = {
 };
 
 /** 졸업생 화면: 선발 결과 이의 신청 오류 문구 */
-export function resultAppealErrorMessage(error: unknown): string {
+export function resultAppealErrorMessage(error: unknown, tr: T = koT): string {
   const code = rpcErrorCode(error);
   const key = GRADUATE[`${code}:${detailOf(error)}`] ?? GRADUATE[code];
-  return t(key ?? "graduate.exceptions.resultAppeal.errors.unknown");
+  return tr(key ?? "graduate.exceptions.resultAppeal.errors.unknown");
 }

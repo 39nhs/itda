@@ -1,0 +1,104 @@
+{
+  "graduate": {
+    "students": {
+      "statusLabel": "Graduating student",
+      "home": {
+        "title": "You're with us as a graduating student",
+        "body": "On your degree conferral date ({date}), this account will switch to graduate mode. You don't need to sign up again.",
+        "bodyNoDate": "On your degree conferral date, this account will switch to graduate mode. You don't need to sign up again.",
+        "careerCheckTitle": "Tell us your plans after graduation",
+        "careerCheckBody": "Your degree conferral date is less than a month away. Take a minute to let us know whether your next step is decided.",
+        "careerCheckButton": "Share my plans after graduation",
+        "answeredEmployed": "You told us you have a job lined up. Once you add your employment news, your staff contact will review it.",
+        "answeredUndecided": "You told us you're still deciding. Your counselor will contact you soon.",
+        "change": "Change my answer"
+      },
+      "careerCheck": {
+        "title": "Plans after graduation",
+        "intro": "We'll ask just once before your degree conferral date. We'll guide your next step based on your answer.",
+        "question": "Is your path after graduation decided?",
+        "options": {
+          "employed": "Yes, I have a job lined up",
+          "undecided": "I'm still deciding"
+        },
+        "hints": {
+          "employed": "This takes you to the page for adding your employment news.",
+          "undecided": "We'll connect you with your department's counselor."
+        },
+        "submit": "Send",
+        "submitting": "Sending…",
+        "doneEmployed": "Congratulations. Once you add your employment news, your staff contact will review it.",
+        "doneUndecided": "Thanks for letting us know. Your counselor will contact you soon. If you'd like to talk sooner, you can book a counseling session.",
+        "goEmployment": "Add employment news",
+        "goCounsel": "See counseling bookings",
+        "goHome": "Home",
+        "notOpen": "You can share your plans after graduation from {date}.",
+        "notOpenNoDate": "You can share your plans after graduation starting one month before your degree conferral date.",
+        "notPreGraduate": "Your account has already switched to graduate mode. You can share how you're doing with a check-in on Home.",
+        "disabled": "This page isn't available right now.",
+        "loadError": "We couldn't load the information. Please open it again in a moment.",
+        "errors": {
+          "invalid_input": "Please choose one answer.",
+          "not_open": "It's not time to share this yet.",
+          "not_pre_graduate": "Your account has already switched to graduate mode.",
+          "feature_disabled": "This feature isn't available right now.",
+          "unknown": "We couldn't send it. Please try again in a moment."
+        }
+      },
+      "center": {
+        "title": "While you're enrolled, the campus Student Counseling Center is closest to you",
+        "body": "When things feel hard, you can talk with someone right away at the Student Counseling Center on campus.",
+        "call": "Call {phone}",
+        "website": "About the Student Counseling Center",
+        "noPhone": "You can find the contact details through your department office or the university website."
+      }
+    },
+    "policies": {
+      "title": "External support programs",
+      "intro": "Look through government and local programs that may suit you. You apply on each agency's website.",
+      "homeTitle": "Support beyond campus",
+      "homeBody": "Browse government and local programs such as job training costs and job search support.",
+      "homeLink": "Browse external support programs",
+      "region": {
+        "label": "Region",
+        "all": "All regions",
+        "nationwide": "Nationwide",
+        "apply": "Show"
+      },
+      "agency": "Run by: {agency}",
+      "regions": "Regions: {regions}",
+      "lastChecked": "Information checked on {date}",
+      "stale": "This information hasn't been checked in a while. Please confirm it in the official guide.",
+      "official": "View official guide",
+      "officialNote": "Opens the agency's website in a new window",
+      "priority": "Programs worth looking at first for your situation",
+      "empty": "There are no programs to show for this region yet.",
+      "loadError": "We couldn't load the program list. Please open it again in a moment.",
+      "check": {
+        "title": "Self-check",
+        "noQuestions": "This program has no self-check questions. Please check the requirements in the official guide.",
+        "yes": "Yes",
+        "no": "No",
+        "unsure": "I'm not sure",
+        "submit": "See result",
+        "reset": "Start over",
+        "notSaved": "Your answers aren't saved."
+      },
+      "result": {
+        "likely": "You may be eligible",
+        "unclear": "It would help to check a few more things",
+        "mismatch": "Based on your answers, the requirements may not match right now",
+        "disclaimer": "{agency} makes the final eligibility decision. This result is for reference only."
+      },
+      "mode": {
+        "counselor_referral": "We'll go over it with a counselor first, then connect you to the Employment Center.",
+        "counselorButton": "Book counseling",
+        "recommend_badge": "Training programs in your recommendations will be marked \"Training cost support available\".",
+        "resting_priority": "We show this program first to people who are taking a break for now.",
+        "region_list": "Whether you can apply depends on your region."
+      },
+      "trainingBadge": "Training cost support available",
+      "trainingBadgeNote": "Check whether an external support program can cover your training costs"
+    }
+  }
+}

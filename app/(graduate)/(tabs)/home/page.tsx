@@ -23,7 +23,8 @@ import { requireRole } from "@/lib/auth";
 import { getHomeExtras, type HomeExtras } from "@/lib/data/ext-students";
 import { getHomeData, type HomeData } from "@/lib/data/onboarding";
 import { formatKstDate, formatKstShort } from "@/lib/datetime";
-import { t } from "@/lib/i18n";
+import { koT, type T } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 import { showsTrainingBadge } from "@/lib/policies";
 import { showPreGraduateCard } from "@/lib/students";
 import {
@@ -39,31 +40,32 @@ import {
   type RecommendationCardItem,
 } from "./recommendation-cards";
 
-const title = t("graduate.pages.home.title");
-
-export const metadata: Metadata = { title };
+export const metadata: Metadata = {
+  title: koT("graduate.pages.home.title"),
+};
 
 /**
  * 졸업생 홈 (설계서 "화면 설계 > 홈", 온보딩 6·7단계).
  * 순서: 체크인 → 다가오는 신청 오픈 → 내 신청 → (면접 중이면 상담 예약) → 맞춤 추천 3개 → 홈 화면 추가 안내 1회.
  * 체크인 전이면 화면 위 띠(졸업생 앱 레이아웃)가 "체크인을 마치면 맞춤 추천이 열려요"를 보여 준다.
  */
-export default function HomePage() {
+export default async function HomePage() {
+  const t = await getT();
   return (
-    <Suspense fallback={<HomeSkeleton />}>
+    <Suspense fallback={<HomeSkeleton t={t} />}>
       <HomeContent />
     </Suspense>
   );
 }
 
-function HomeSkeleton() {
+function HomeSkeleton({ t }: { t: T }) {
   return (
     <div
       className="flex flex-col gap-6"
       aria-busy="true"
       aria-label={t("graduate.onboarding.common.loading")}
     >
-      <h1 className="sr-only">{title}</h1>
+      <h1 className="sr-only">{t("graduate.pages.home.title")}</h1>
       <Skeleton className="h-8 w-56" />
       <Skeleton className="h-28 w-full" />
       <Skeleton className="h-24 w-full" />
@@ -99,6 +101,7 @@ async function HomeContent() {
   // 요청 때 읽는다 (Supabase 설정이 없는 빌드에서도 정적 화면으로 굳지 않게)
   await connection();
   const user = await requireRole(["graduate"], "/home");
+  const t = await getT();
   const [data, extras] = await Promise.all([
     getHomeData(user.id),
     getHomeExtras(user.id),
@@ -151,7 +154,8 @@ async function HomeContent() {
   );
 }
 
-function CheckinSection({ data, now }: { data: HomeData; now: Date }) {
+async function CheckinSection({ data, now }: { data: HomeData; now: Date }) {
+  const t = await getT();
   const hasCheckin = data.latestCheckin !== null;
   const next = data.graduate.next_checkin_at;
   const due = isCheckinDue(next, now);
@@ -191,7 +195,7 @@ function CheckinSection({ data, now }: { data: HomeData; now: Date }) {
             <p className="text-sm leading-relaxed">
               <time dateTime={next}>
                 {t("graduate.onboarding.home.nextCheckin.date", {
-                  date: formatKstDate(next),
+                  date: formatKstDate(next, t.locale),
                 })}
               </time>
             </p>
@@ -205,7 +209,8 @@ function CheckinSection({ data, now }: { data: HomeData; now: Date }) {
   );
 }
 
-function OpeningsSection({ data, now }: { data: HomeData; now: Date }) {
+async function OpeningsSection({ data, now }: { data: HomeData; now: Date }) {
+  const t = await getT();
   const openings = upcomingOpenings(data.wishPrograms, now);
   return (
     <section aria-labelledby="home-openings" className="flex flex-col gap-3">
@@ -233,7 +238,7 @@ function OpeningsSection({ data, now }: { data: HomeData; now: Date }) {
                 <span className="text-sm text-primary">
                   <time dateTime={p.apply_opens_at}>
                     {t("graduate.onboarding.home.openings.opensAt", {
-                      time: formatKstShort(p.apply_opens_at),
+                      time: formatKstShort(p.apply_opens_at, t.locale),
                     })}
                   </time>
                 </span>
@@ -246,7 +251,14 @@ function OpeningsSection({ data, now }: { data: HomeData; now: Date }) {
   );
 }
 
-function ApplicationsSection({ data, now }: { data: HomeData; now: Date }) {
+async function ApplicationsSection({
+  data,
+  now,
+}: {
+  data: HomeData;
+  now: Date;
+}) {
+  const t = await getT();
   const s = summarizeApplications(data.applications, now);
   const counts = [
     {
@@ -293,7 +305,7 @@ function ApplicationsSection({ data, now }: { data: HomeData; now: Date }) {
                 <span className="text-sm font-medium text-primary">
                   <time dateTime={a.confirm_due_at}>
                     {t("graduate.onboarding.home.applications.confirmDue", {
-                      time: formatKstShort(a.confirm_due_at),
+                      time: formatKstShort(a.confirm_due_at, t.locale),
                     })}
                   </time>
                 </span>
@@ -326,7 +338,8 @@ function ApplicationsSection({ data, now }: { data: HomeData; now: Date }) {
   );
 }
 
-function InterviewCounselingCard() {
+async function InterviewCounselingCard() {
+  const t = await getT();
   return (
     <section
       aria-labelledby="home-interview"
@@ -347,7 +360,7 @@ function InterviewCounselingCard() {
   );
 }
 
-function RecommendationsSection({
+async function RecommendationsSection({
   data,
   now,
   hasCheckin,
@@ -358,6 +371,7 @@ function RecommendationsSection({
   hasCheckin: boolean;
   extras: HomeExtras;
 }) {
+  const t = await getT();
   const items: RecommendationCardItem[] = data.recommendations.map((r) => ({
     itemType: r.item_type,
     itemId: r.item_id,

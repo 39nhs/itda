@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { toggleWishlistAction } from "@/lib/actions/programs";
 import { errorMessage } from "@/lib/programs/errors";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 
 /**
  * 관심 담기 버튼 (toggle_wishlist). 누르면 바로 담긴 것처럼 보이고, 실패하면 되돌리며 이유를 알려 준다.
@@ -26,6 +26,7 @@ export function WishButton({
   disabled?: boolean;
   eligibilityReasons?: string[];
 }) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
   const [optimistic, setOptimistic] = useOptimistic(wished);
 
@@ -43,14 +44,18 @@ export function WishButton({
           );
         } else {
           toast.error(
-            errorMessage(result.error, {
-              action: "wishlist",
-              eligibilityReasons,
-            }),
+            errorMessage(
+              result.error,
+              {
+                action: "wishlist",
+                eligibilityReasons,
+              },
+              t,
+            ),
           );
         }
       } catch {
-        toast.error(errorMessage({ code: "network", detail: null }));
+        toast.error(errorMessage({ code: "network", detail: null }, {}, t));
       }
     });
   };

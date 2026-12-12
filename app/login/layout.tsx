@@ -1,5 +1,6 @@
-import Link from "next/link";
-import { t } from "@/lib/i18n";
+import { Suspense } from "react";
+import { LocaleBoundary } from "@/components/i18n/locale-boundary";
+import { PublicHeader } from "@/components/i18n/public-header";
 
 /** 로그인·비밀번호 다시 정하기 화면 (졸업생과 상담사·관리자가 함께 씀). 모바일 우선, 넓은 화면에서는 가운데. */
 export default function LoginLayout({
@@ -9,22 +10,16 @@ export default function LoginLayout({
 }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="border-b">
-        <div className="mx-auto flex h-14 max-w-screen-sm items-center px-4">
-          <Link
-            href="/"
-            className="rounded-md text-lg font-bold text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            {t("common.appName")}
-          </Link>
-        </div>
-      </header>
+      <PublicHeader className="max-w-screen-sm" />
       <main
         id="main"
         tabIndex={-1}
         className="mx-auto w-full max-w-md flex-1 px-4 py-8 outline-none"
       >
-        {children}
+        {/* 화면 언어(확장 X13): 쿠키를 읽으므로 <Suspense> 안에서 locale을 넘긴다 */}
+        <Suspense fallback={null}>
+          <LocaleBoundary>{children}</LocaleBoundary>
+        </Suspense>
       </main>
     </div>
   );

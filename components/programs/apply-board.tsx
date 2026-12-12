@@ -6,7 +6,7 @@ import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { applyToProgramAction } from "@/lib/actions/programs";
 import { KST_LABEL, formatKstShort, toKstParts } from "@/lib/datetime";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import { activePenalties } from "@/lib/programs/applications";
 import {
   candidateState,
@@ -76,6 +76,7 @@ export function ApplyBoard({
   serverNow: number;
   preselectId: string | null;
 }) {
+  const t = useT();
   const router = useRouter();
   const initialStats = useMemo(() => cards.map((c) => c.stats), [cards]);
   const stats = useLiveProgramStats(initialStats);
@@ -91,6 +92,7 @@ export function ApplyBoard({
       cards,
       { now: serverNow, penaltyUntil, approvalStatus },
       preselectId,
+      t,
     ),
   );
   const [results, setResults] = useState<Record<string, RowResult>>({});
@@ -115,7 +117,7 @@ export function ApplyBoard({
     stats: stats[c.program.id] ?? c.stats,
   }));
   const states = new Map(
-    live.map((c) => [c.program.id, candidateState(c, ctx)]),
+    live.map((c) => [c.program.id, candidateState(c, ctx, t)]),
   );
   const currentOpening = nextOpening(cards, selected, now);
 
@@ -228,12 +230,13 @@ export function ApplyBoard({
             <p className="text-3xl font-bold tabular-nums" aria-live="off">
               {formatCountdown(
                 new Date(currentOpening.opensAt).getTime() - now,
+                t,
               )}
             </p>
             <p className="text-sm">
               {t("graduate.programs.apply.countdownTarget", {
                 title: currentOpening.title,
-                at: formatKstShort(currentOpening.opensAt),
+                at: formatKstShort(currentOpening.opensAt, t.locale),
               })}
             </p>
           </>
@@ -283,9 +286,9 @@ export function ApplyBoard({
                   >
                     {p.title}
                   </label>
-                  <p className="text-sm">{phaseLabel(p, now)}</p>
+                  <p className="text-sm">{phaseLabel(p, now, t)}</p>
                   <p className="text-sm font-medium tabular-nums">
-                    {competitionText(competitionDisplay(p, c.stats, now))}
+                    {competitionText(competitionDisplay(p, c.stats, now), t)}
                   </p>
                   <div
                     id={`${checkboxId}-state`}
@@ -355,7 +358,7 @@ export function ApplyBoard({
             {activeSelective.map((i) => (
               <li key={i.application.id}>
                 {i.program.title} ·{" "}
-                {applicationStatusLabel(i.application.status)}
+                {applicationStatusLabel(i.application.status, t)}
               </li>
             ))}
           </ul>
@@ -393,6 +396,7 @@ function RowResultView({
   result: RowResult;
   card: ProgramCardData;
 }) {
+  const t = useT();
   switch (result.state) {
     case "pending":
       return (
@@ -413,23 +417,32 @@ function RowResultView({
         </p>
       );
     case "ok": {
-      const m = resultMessage(result.result.status, result.result.waitlist_no);
+      const m = resultMessage(
+        result.result.status,
+        result.result.waitlist_no,
+        t,
+      );
       return <p className="font-semibold text-primary">{t(m.key, m.values)}</p>;
     }
     case "error":
       return (
         <>
           <p className="text-destructive">
-            {errorMessage(result.error, {
-              action: "apply",
-              eligibilityReasons:
-                card.ineligibleReasons.length > 0
-                  ? card.ineligibleReasons
-                  : eligibilityReasonTexts(
-                      result.error.detail?.split(",") ?? [],
-                      card.program.eligibility,
-                    ),
-            })}
+            {errorMessage(
+              result.error,
+              {
+                action: "apply",
+                eligibilityReasons:
+                  card.ineligibleReasons.length > 0
+                    ? card.ineligibleReasons
+                    : eligibilityReasonTexts(
+                        result.error.detail?.split(",") ?? [],
+                        card.program.eligibility,
+                        t,
+                      ),
+              },
+              t,
+            )}
           </p>
           {result.error.code === "network" ? (
             <Link

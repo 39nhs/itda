@@ -4,13 +4,32 @@
  * DB에는 UTC로 저장하고, 화면에는 한국 시간(KST)으로 시간대를 함께 표시한다 (CLAUDE.md 규칙).
  * 한국은 1988년 이후 서머타임이 없으므로 UTC+9를 그대로 더한다. 서버·브라우저의
  * 시간대나 ICU 데이터와 상관없이 같은 결과가 나온다.
+ *
+ * 영어 화면(확장 X13): 표시 함수는 마지막 인자로 locale(`"ko"` | `"en"`, 기본 ko)을 받는다.
+ * 영어도 한국 시간 기준이고 시간대(KST)를 함께 적는다 (설계서 문구 가이드 "다국어").
  */
+import { DEFAULT_LOCALE, type Locale } from "@/lib/locale";
 
 export const KST_TIME_ZONE = "Asia/Seoul";
 export const KST_LABEL = "KST";
 
 const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"] as const;
+const WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+const MONTHS_EN = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
 
 export type DateInput = Date | string | number;
 
@@ -54,6 +73,8 @@ type KstParts = {
   minute: number;
   second: number;
   weekday: (typeof WEEKDAYS)[number];
+  /** 0(일)~6(토) */
+  weekdayIndex: number;
 };
 
 /** 한국 시간 기준의 연·월·일·시·분·초·요일. */
@@ -67,31 +88,62 @@ export function toKstParts(value: DateInput): KstParts {
     minute: shifted.getUTCMinutes(),
     second: shifted.getUTCSeconds(),
     weekday: WEEKDAYS[shifted.getUTCDay()],
+    weekdayIndex: shifted.getUTCDay(),
   };
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** "2026년 12월 13일 (일)" — 날짜만 보일 때. 날짜는 한국 시간 기준이다. */
-export function formatKstDate(value: DateInput): string {
+/** 영어 시각: "3:05 PM KST" (영어 화면은 12시간제). */
+function formatEnTime(p: KstParts): string {
+  const h12 = p.hour % 12 === 0 ? 12 : p.hour % 12;
+  return `${h12}:${pad(p.minute)} ${p.hour < 12 ? "AM" : "PM"} ${KST_LABEL}`;
+}
+
+/**
+ * "2026년 12월 13일 (일)" — 날짜만 보일 때. 날짜는 한국 시간 기준이다.
+ * en: "Sun, Dec 13, 2026"
+ */
+export function formatKstDate(
+  value: DateInput,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
   const p = toKstParts(value);
+  if (locale === "en")
+    return `${WEEKDAYS_EN[p.weekdayIndex]}, ${MONTHS_EN[p.month - 1]} ${p.day}, ${p.year}`;
   return `${p.year}년 ${p.month}월 ${p.day}일 (${p.weekday})`;
 }
 
-/** "15:05 KST" */
-export function formatKstTime(value: DateInput): string {
+/** "15:05 KST" · en: "3:05 PM KST" */
+export function formatKstTime(
+  value: DateInput,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
   const p = toKstParts(value);
+  if (locale === "en") return formatEnTime(p);
   return `${pad(p.hour)}:${pad(p.minute)} ${KST_LABEL}`;
 }
 
-/** "2026년 12월 13일 (일) 15:05 KST" */
-export function formatKstDateTime(value: DateInput): string {
-  return `${formatKstDate(value)} ${formatKstTime(value)}`;
+/** "2026년 12월 13일 (일) 15:05 KST" · en: "Sun, Dec 13, 2026, 3:05 PM KST" */
+export function formatKstDateTime(
+  value: DateInput,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
+  const sep = locale === "en" ? ", " : " ";
+  return `${formatKstDate(value, locale)}${sep}${formatKstTime(value, locale)}`;
 }
 
-/** "12월 13일 (일) 15:05 KST" — 카드처럼 좁은 곳. 연도를 뺀다. */
-export function formatKstShort(value: DateInput): string {
+/**
+ * "12월 13일 (일) 15:05 KST" — 카드처럼 좁은 곳. 연도를 뺀다.
+ * en: "Sun, Dec 13, 3:05 PM KST"
+ */
+export function formatKstShort(
+  value: DateInput,
+  locale: Locale = DEFAULT_LOCALE,
+): string {
   const p = toKstParts(value);
+  if (locale === "en")
+    return `${WEEKDAYS_EN[p.weekdayIndex]}, ${MONTHS_EN[p.month - 1]} ${p.day}, ${formatEnTime(p)}`;
   return `${p.month}월 ${p.day}일 (${p.weekday}) ${formatKstTime(value)}`;
 }
 

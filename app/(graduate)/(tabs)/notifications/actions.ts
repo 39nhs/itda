@@ -4,6 +4,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { requireRole } from "@/lib/auth";
+import { getT } from "@/lib/i18n-server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
   errorResult,
@@ -20,14 +21,15 @@ export async function markNotificationsReadAction(
   ids: string[] | null,
 ): Promise<ActionResult<{ unread: number }>> {
   await requireRole(["graduate"], "/notifications");
+  const t = await getT();
   const parsed = idsInput.safeParse(ids);
-  if (!parsed.success) return invalidResult();
+  if (!parsed.success) return invalidResult(undefined, undefined, t);
 
   const supabase = await createServerSupabaseClient();
   const { data, error } = await supabase.rpc("mark_notifications_read", {
     p_ids: parsed.data,
   });
-  if (error) return errorResult(error);
+  if (error) return errorResult(error, t);
   refresh();
   return { ok: true, data: { unread: (data as { unread: number }).unread } };
 }

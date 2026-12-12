@@ -6,7 +6,7 @@
  * - Supabase Auth 오류는 `code`(예: invalid_credentials)를 먼저 보고, 없으면 HTTP 상태와 메시지로 판단한다.
  * - 모르는 오류는 일반 문구로 바꾸고, 원래 메시지는 화면에 내보내지 않는다.
  */
-import { t, type MessageKey, type MessageValues } from "@/lib/i18n";
+import { koT, type MessageKey, type MessageValues, type T } from "@/lib/i18n";
 
 /** 가입·체크인·추천 RPC가 내는 오류 코드 (supabase/migrations 주석) */
 export const RPC_ERROR_CODES = [
@@ -149,6 +149,6 @@ export function authErrorMessage(
 }
 
 /** 문구 키를 실제 문장으로 */
-export function messageText(m: ErrorMessage): string {
+export function messageText(m: ErrorMessage, t: T = koT): string {
   return t(m.key, m.values);
 }

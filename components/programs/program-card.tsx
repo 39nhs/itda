@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId } from "react";
 import { Badge } from "@/components/ui/badge";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import type { CompetitionBadge } from "@/lib/scoring/competition";
 import type { ProgramCardData, ProgramStatsRow } from "@/lib/programs/types";
 import {
@@ -31,12 +31,13 @@ const BADGE_VARIANT: Record<
 };
 
 export function CompetitionBadges({ badges }: { badges: CompetitionBadge[] }) {
+  const t = useT();
   if (badges.length === 0) return null;
   return (
     <>
       {badges.map((b) => (
         <Badge key={b} variant={BADGE_VARIANT[b]}>
-          {badgeLabel(b)}
+          {badgeLabel(b, t)}
         </Badge>
       ))}
     </>
@@ -57,6 +58,7 @@ export function ProgramCard({
   now: number;
   headingLevel?: 2 | 3;
 }) {
+  const t = useT();
   const titleId = useId();
   const { program, application, recommendation, ineligibleReasons } = card;
   const phase = programPhase(program, now);
@@ -93,14 +95,14 @@ export function ProgramCard({
           <dt className="sr-only">
             {t("graduate.programs.detail.scheduleTitle")}
           </dt>
-          <dd>{phaseLabel(program, now)}</dd>
+          <dd>{phaseLabel(program, now, t)}</dd>
         </div>
         <div>
           <dt className="sr-only">
             {t("graduate.programs.detail.competitionTitle")}
           </dt>
           <dd className="font-medium tabular-nums">
-            {competitionText(competition)}
+            {competitionText(competition, t)}
           </dd>
         </div>
       </dl>
@@ -119,7 +121,7 @@ export function ProgramCard({
       {application ? (
         <p className="text-sm font-medium">
           {t("graduate.programs.list.myStatus", {
-            status: applicationStatusLabel(application.status),
+            status: applicationStatusLabel(application.status, t),
           })}
         </p>
       ) : null}

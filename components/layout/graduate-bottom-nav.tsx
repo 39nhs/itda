@@ -11,7 +11,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import { isNavItemActive, type NavItem } from "./nav-items";
 
 const ITEMS: (NavItem & { icon: LucideIcon })[] = [
@@ -50,6 +50,7 @@ function BottomNavWithPathname() {
 }
 
 function BottomNav({ pathname }: { pathname: string | null }) {
+  const t = useT();
   return (
     <nav
       aria-label={t("graduate.nav.mainLabel")}

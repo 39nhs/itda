@@ -8,11 +8,12 @@ import {
   SupportSkeleton,
 } from "@/components/support/page-parts";
 import { requireRole } from "@/lib/auth";
-import { t, type MessageKey } from "@/lib/i18n";
+import { koT, type MessageKey } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 
-const title = t("graduate.exceptions.export.title");
-
-export const metadata: Metadata = { title };
+export const metadata: Metadata = {
+  title: koT("graduate.exceptions.export.title"),
+};
 
 const E = "graduate.exceptions.export";
 
@@ -25,13 +26,14 @@ const linkClass =
   "inline-flex min-h-11 items-center justify-center rounded-lg border px-4 text-sm font-medium outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50";
 
 /** 내 정보 내려받기 (확장 X15): 내 프로필·체크인·신청 기록을 JSON/CSV로 */
-export default function ExportPage({
+export default async function ExportPage({
   searchParams,
 }: PageProps<"/settings/export">) {
+  const t = await getT();
   return (
     <div className="flex flex-col gap-8">
-      <SupportPageHeader title={title} intro={t(`${E}.lead`)} />
-      <Suspense fallback={<SupportSkeleton rows={3} />}>
+      <SupportPageHeader title={t(`${E}.title`)} intro={t(`${E}.lead`)} />
+      <Suspense fallback={<SupportSkeleton rows={3} t={t} />}>
         <ExportContent searchParams={searchParams} />
       </Suspense>
     </div>
@@ -45,6 +47,7 @@ async function ExportContent({
 }) {
   await connection();
   await requireRole(["graduate"], "/settings/export");
+  const t = await getT();
   const sp = await searchParams;
   const error = typeof sp.error === "string" ? sp.error : null;
   const href = (format: string, part: string) =>

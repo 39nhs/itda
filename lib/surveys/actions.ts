@@ -7,7 +7,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { requireRole } from "@/lib/auth";
-import { t } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
@@ -27,10 +27,12 @@ import {
 export type SurveyActionResult<T = null> =
   { ok: true; data: T } | { ok: false; message: string };
 
-function fail(error: { message?: string | null } | null): {
+/** 오류 문구는 요청 locale로 (확장 X13 영어 화면) */
+async function fail(error: { message?: string | null } | null): Promise<{
   ok: false;
   message: string;
-} {
+}> {
+  const t = await getT();
   return { ok: false, message: t(surveyErrorMessageKey(error)) };
 }
 

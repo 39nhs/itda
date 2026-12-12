@@ -7,12 +7,13 @@ import {
   SubmitButton,
   TextField,
 } from "@/components/onboarding/form-parts";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import { forgotPasswordAction, type AuthFormState } from "./actions";
 
 const initial: AuthFormState = { status: "idle" };
 
 export function ForgotPasswordForm() {
+  const t = useT();
   const [state, action, pending] = useActionState(
     forgotPasswordAction,
     initial,

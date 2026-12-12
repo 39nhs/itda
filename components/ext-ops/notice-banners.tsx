@@ -5,7 +5,8 @@
  */
 import { Info, AlertTriangle } from "lucide-react";
 import { listActiveNotices } from "@/lib/data/ext-ops";
-import { t } from "@/lib/i18n";
+import { koT } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 import { cn } from "@/lib/utils";
 
 export async function NoticeBanners({
@@ -17,6 +18,8 @@ export async function NoticeBanners({
 }) {
   const notices = await listActiveNotices();
   if (notices.length === 0) return null;
+  // 졸업생 화면만 요청 locale(확장 X13), 상담사 화면은 한국어 그대로
+  const t = audience === "graduate" ? await getT() : koT;
   const label =
     audience === "graduate"
       ? t("graduate.extops.notice.label")

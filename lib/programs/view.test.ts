@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createT, koT } from "@/lib/i18n";
 import { HOUR_MS } from "@/lib/scoring/common";
 import { NOW, card, program, stats } from "./fixtures.test-helpers";
 import {
@@ -17,6 +18,7 @@ import {
   phaseLabel,
   programPhase,
 } from "./view";
+import { errorMessage } from "./errors";
 
 describe("신청 단계", () => {
   it("운영 취소 → 마감 → 일시 중지 → 담기 전 → 오픈 전 → 신청 중 순서로 판정한다", () => {
@@ -271,5 +273,35 @@ describe("서버 시각 보정과 카운트다운", () => {
     expect(formatHoursMinutes(5 * HOUR_MS + 3 * 60_000)).toBe("5시간 3분");
     expect(formatHoursMinutes(12 * 60_000)).toBe("12분");
     expect(formatHoursMinutes(30_000)).toBe("1분");
+  });
+});
+
+describe("영어 화면 (확장 X13): 마지막 인자로 locale이 묶인 t를 받는다", () => {
+  const en = createT("en");
+
+  it("단계 문구와 날짜가 영어로 나온다", () => {
+    const label = phaseLabel(program(), NOW, en);
+    expect(label).toContain("Accepting applications");
+    expect(label).toContain("Dec 20");
+    expect(label).toContain("KST");
+  });
+
+  it("인자를 주지 않으면 지금처럼 한국어다", () => {
+    expect(phaseLabel(program(), NOW)).toBe(phaseLabel(program(), NOW, koT));
+    expect(formatHoursMinutes(65 * 60000)).toBe(
+      formatHoursMinutes(65 * 60000, koT),
+    );
+  });
+
+  it("경쟁률·카운트다운·오류 문구도 locale을 따른다", () => {
+    const text = competitionText(
+      competitionDisplay(program(), stats(), NOW),
+      en,
+    );
+    expect(text).not.toMatch(/[가-힣]/);
+    expect(formatCountdown(2 * 86400000, en)).not.toMatch(/[가-힣]/);
+    expect(errorMessage({ code: "network", detail: null }, {}, en)).not.toMatch(
+      /[가-힣]/,
+    );
   });
 });

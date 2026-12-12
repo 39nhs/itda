@@ -4,7 +4,7 @@
  */
 import { HeartHandshake, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 
 const telHref = (phone: string) => `tel:${phone.replace(/[^0-9+]/g, "")}`;
 
@@ -15,6 +15,7 @@ export function StudentCenterNotice({
   name: string;
   phone: string | null;
 }) {
+  const t = useT();
   return (
     <section
       aria-labelledby="student-center-title"

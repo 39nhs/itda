@@ -18,14 +18,15 @@ import { FormMessage } from "@/components/onboarding/form-parts";
 import { CheckinExtras } from "@/components/surveys/checkin-extras";
 import { Button } from "@/components/ui/button";
 import { formatKstDate } from "@/lib/datetime";
-import { t } from "@/lib/i18n";
+import type { T } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import { PRE_GRADUATE, studentFirstContacts } from "@/lib/students";
 import type { CheckinResult, HelpContact } from "./actions";
 
 const telHref = (phone: string) => `tel:${phone.replace(/[^0-9+]/g, "")}`;
 
 /** 설정값(crisis.help_contacts)을 못 받았을 때 쓰는 기본 도움 연락처 (위기 대응 프로토콜 표) */
-function fallbackContacts(): HelpContact[] {
+function fallbackContacts(t: T): HelpContact[] {
   return [
     {
       name: t("graduate.onboarding.checkin.help.fallback.suicide"),
@@ -43,6 +44,7 @@ function fallbackContacts(): HelpContact[] {
 }
 
 export function CheckinDone({ result }: { result: CheckinResult }) {
+  const t = useT();
   const [helpOpen, setHelpOpen] = useState(result.showHelpCard);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const helpRef = useRef<HTMLElement>(null);
@@ -56,7 +58,7 @@ export function CheckinDone({ result }: { result: CheckinResult }) {
     result.afterHours && (result.showHelpCard || result.showCounselingPrompt);
   const centerName = t("graduate.onboarding.checkin.help.fallback.center");
   const baseContacts =
-    result.helpContacts.length > 0 ? result.helpContacts : fallbackContacts();
+    result.helpContacts.length > 0 ? result.helpContacts : fallbackContacts(t);
   const preGraduate = result.graduateStatus === PRE_GRADUATE;
   const contacts = preGraduate
     ? studentFirstContacts(baseContacts, null, centerName)
@@ -66,7 +68,7 @@ export function CheckinDone({ result }: { result: CheckinResult }) {
     contacts.find((c) => !c.phone) ??
     null;
   const nextDate = result.nextCheckinAt
-    ? formatKstDate(result.nextCheckinAt)
+    ? formatKstDate(result.nextCheckinAt, t.locale)
     : null;
 
   return (
@@ -244,6 +246,7 @@ function HelpCard({
   afterHours: boolean;
   onClose: () => void;
 }) {
+  const t = useT();
   return (
     <section
       ref={ref}

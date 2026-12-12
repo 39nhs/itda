@@ -8,23 +8,23 @@ import {
   SupportSkeleton,
 } from "@/components/support/page-parts";
 import { getRuleNumbers } from "@/lib/data/support";
-import { t } from "@/lib/i18n";
+import { koT } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 import { buildFaqItems } from "@/lib/support/faq";
 
-const title = t("graduate.pages.help.title");
-
-export const metadata: Metadata = { title };
+export const metadata: Metadata = { title: koT("graduate.pages.help.title") };
 
 /** 도움말 (설계서 "졸업생 FAQ" 12문항). 로그인 없이 볼 수 있다. */
-export default function HelpPage() {
+export default async function HelpPage() {
+  const t = await getT();
   return (
     <div className="flex flex-col gap-6">
       <SupportPageHeader
-        title={title}
+        title={t("graduate.pages.help.title")}
         intro={t("graduate.support.help.intro")}
       />
       <FaqAssistant />
-      <Suspense fallback={<SupportSkeleton rows={6} />}>
+      <Suspense fallback={<SupportSkeleton rows={6} t={t} />}>
         <FaqList />
       </Suspense>
       <p className="text-sm text-muted-foreground">
@@ -43,7 +43,8 @@ export default function HelpPage() {
 /** 숫자(48시간, 3개, 3일)는 요청마다 규칙 설정값에서 읽는다. 관리자가 바꾸면 바로 반영된다. */
 async function FaqList() {
   await connection();
-  const items = buildFaqItems(await getRuleNumbers());
+  const t = await getT();
+  const items = buildFaqItems(await getRuleNumbers(), undefined, t);
   return (
     <div className="flex flex-col divide-y rounded-xl ring-1 ring-foreground/10">
       {items.map((item) => (

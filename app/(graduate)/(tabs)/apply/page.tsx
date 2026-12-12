@@ -7,26 +7,28 @@ import { ListSkeleton } from "@/components/programs/skeletons";
 import { requireRole } from "@/lib/auth";
 import { getApplyPage } from "@/lib/data/programs";
 import { isUuid } from "@/lib/security/validation";
-import { t } from "@/lib/i18n";
+import { koT } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 
-const title = t("graduate.pages.apply.title");
-
-export const metadata: Metadata = { title };
+export const metadata: Metadata = {
+  title: koT("graduate.pages.apply.title"),
+};
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 /** 신청 (수강신청): 서버 시각 카운트다운, 담기 목록에서 한 번에 신청, 결과 즉시 표시 */
-export default function ApplyPage({
+export default async function ApplyPage({
   searchParams,
 }: {
   searchParams: SearchParams;
 }) {
+  const t = await getT();
   return (
     <section aria-labelledby="page-title" className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between gap-2">
           <h1 id="page-title" className="text-2xl font-bold tracking-tight">
-            {title}
+            {t("graduate.pages.apply.title")}
           </h1>
           <Suspense fallback={null}>
             <FaqPopover
@@ -39,7 +41,7 @@ export default function ApplyPage({
           {t("graduate.programs.apply.lead")}
         </p>
       </div>
-      <Suspense fallback={<ListSkeleton count={2} />}>
+      <Suspense fallback={<ListSkeleton count={2} t={t} />}>
         <ApplyContent searchParams={searchParams} />
       </Suspense>
     </section>

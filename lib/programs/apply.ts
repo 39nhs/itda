@@ -5,7 +5,7 @@
  * 제한 종료일 표시, 선착순은 허용", "대기 한도까지 차서 더 못 받음: 대기 마감, 다음 회차 알림 받기").
  */
 import { formatKstShort } from "@/lib/datetime";
-import { t, type MessageKey, type MessageValues } from "@/lib/i18n";
+import { koT, type MessageKey, type MessageValues, type T } from "@/lib/i18n";
 import { applicationStatusLabel } from "./labels";
 import type { MyApplication, ProgramCardData } from "./types";
 import { isWaitlistClosed, programPhase, type ProgramPhase } from "./view";
@@ -49,6 +49,7 @@ export function canReapply(
 export function candidateState(
   card: ProgramCardData,
   ctx: CandidateContext,
+  t: T = koT,
 ): CandidateState {
   const phase = programPhase(card.program, ctx.now);
   const selective = card.program.selection_type !== "first_come";
@@ -67,7 +68,7 @@ export function candidateState(
 
   if (card.application && !canReapply(card.application)) {
     return block("applied", "graduate.programs.apply.alreadyApplied", {
-      status: applicationStatusLabel(card.application.status),
+      status: applicationStatusLabel(card.application.status, t),
     });
   }
   if (phase === "cancelled") return block("cancelled", `${E}.programCancelled`);
@@ -84,7 +85,7 @@ export function candidateState(
   if (selective && ctx.penaltyUntil !== undefined) {
     return ctx.penaltyUntil
       ? block("penalized", `${E}.penalized`, {
-          until: formatKstShort(ctx.penaltyUntil),
+          until: formatKstShort(ctx.penaltyUntil, t.locale),
         })
       : block("penalized", `${E}.penalizedNoDate`);
   }
@@ -145,10 +146,11 @@ export function initialSelection(
   cards: ProgramCardData[],
   ctx: CandidateContext,
   preselectId: string | null,
+  t: T = koT,
 ): Set<string> {
   const out = new Set<string>();
   for (const c of cards) {
-    const s = candidateState(c, ctx);
+    const s = candidateState(c, ctx, t);
     if (s.selectable && (c.wished || c.program.id === preselectId))
       out.add(c.program.id);
   }
@@ -159,6 +161,7 @@ export function initialSelection(
 export function resultMessage(
   status: string,
   waitlistNo: number | null,
+  t: T = koT,
 ): { key: MessageKey; values?: MessageValues } {
   const P = "graduate.programs.apply.result";
   if (status === "confirmed") return { key: `${P}.confirmed` };
@@ -168,6 +171,6 @@ export function resultMessage(
   // 이미 있던 신청을 그대로 돌려받은 경우(멱등): 그 상태를 보여 준다
   return {
     key: "graduate.programs.apply.alreadyApplied",
-    values: { status: applicationStatusLabel(status) },
+    values: { status: applicationStatusLabel(status, t) },
   };
 }

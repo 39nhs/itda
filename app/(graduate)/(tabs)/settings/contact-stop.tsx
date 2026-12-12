@@ -14,11 +14,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import { refuseContactAction, resumeContactAction } from "./actions";
 
 /** 연락 중단(refuse_contact, 확인 대화상자)과 다시 받기 */
 export function ContactStop({ stopped }: { stopped: boolean }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState<{
     tone: "success" | "error";

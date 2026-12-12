@@ -36,7 +36,8 @@ import {
   MAX_DESIRED_JOBS,
   MEMO_MAX_LENGTH,
 } from "@/lib/codes";
-import { t, type MessageKey } from "@/lib/i18n";
+import type { MessageKey } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import {
   QUESTIONS,
   buildScreens,
@@ -100,6 +101,7 @@ export function CheckinFlow({
   draft,
   entry,
 }: Props) {
+  const t = useT();
   const router = useRouter();
   const id = useId();
   const resume = useMemo(
@@ -511,6 +513,7 @@ function ProfileScreen({
   onChange: (patch: Partial<ProfileAnswers>) => void;
   errors: ScreenErrors;
 }) {
+  const t = useT();
   const e = (f: string) => (errors[f] ? t(errors[f]!) : null);
   return (
     <div className="flex flex-col gap-6">
@@ -627,6 +630,7 @@ function ReviewScreen({
   changed: ReadonlySet<Question>;
   onToggle: (q: Question, on: boolean) => void;
 }) {
+  const t = useT();
   const summary = previousSummary(previous);
   return (
     <ChoiceGroup
@@ -680,6 +684,7 @@ function MoodScreen({
   moodError: string | null;
   memoError: string | null;
 }) {
+  const t = useT();
   const privacyId = `${idPrefix}-mood-privacy`;
   const scaleId = `${idPrefix}-mood-scale`;
   const moodErrorId = `${idPrefix}-mood-error`;

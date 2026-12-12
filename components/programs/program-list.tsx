@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import {
   filterAndSortPrograms,
   pickRelaxedPrograms,
@@ -34,6 +34,7 @@ export function ProgramList({
   wishCount: number;
   wishlistLimit: number | null;
 }) {
+  const t = useT();
   const initialStats = useMemo(() => cards.map((c) => c.stats), [cards]);
   const stats = useLiveProgramStats(initialStats);
   const { now } = useServerClock(serverNow, {

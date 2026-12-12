@@ -10,7 +10,7 @@ import { useEffect, useRef } from "react";
 import { Badge } from "@/components/ui/badge";
 import { PROGRAM_TYPE } from "@/lib/codes";
 import { formatKstDate, formatKstShort } from "@/lib/datetime";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import { trackRecommendationAction } from "./actions";
 
 export type RecommendationCardItem = {
@@ -36,6 +36,7 @@ export function RecommendationCards({
   items: RecommendationCardItem[];
   nowMs: number;
 }) {
+  const t = useT();
   const listRef = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
@@ -102,7 +103,7 @@ export function RecommendationCards({
               {item.deadline && (
                 <span className="text-sm text-muted-foreground">
                   {t("graduate.onboarding.home.recommendations.deadline", {
-                    date: formatKstDate(item.deadline),
+                    date: formatKstDate(item.deadline, t.locale),
                   })}
                 </span>
               )}
@@ -134,7 +135,7 @@ export function RecommendationCards({
             {opensLater && item.opensAt && (
               <p className="text-sm font-medium text-primary">
                 {t("graduate.onboarding.home.recommendations.opensAt", {
-                  date: formatKstShort(item.opensAt),
+                  date: formatKstShort(item.opensAt, t.locale),
                 })}
               </p>
             )}

@@ -8,7 +8,7 @@ import { useActionState, useId, useState } from "react";
 import { Choice, ChoiceGroup } from "@/components/onboarding/choice";
 import { FormMessage, SubmitButton } from "@/components/onboarding/form-parts";
 import { CONTACT_CHANNEL_PREF, CONTACT_FREQUENCY } from "@/lib/codes";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import {
   DEFAULT_QUIET_HOURS,
   QUIET_HOUR_OPTIONS,
@@ -49,6 +49,7 @@ export function ContactStep({
   pendingApproval: boolean;
   prefs: Record<string, unknown> | null;
 }) {
+  const t = useT();
   const [state, action, pending] = useActionState(saveContactAction, initial);
   const id = useId();
   const quietDefault = readQuiet(prefs);

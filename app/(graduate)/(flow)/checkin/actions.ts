@@ -5,7 +5,7 @@
  * answers의 형식 검사는 RPC(validate_checkin_answers)가 다시 한다. 여기서는 크기와 모양만 본다.
  */
 import { getCurrentUser } from "@/lib/auth";
-import { t } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 import {
   messageText,
   parseRpcError,
@@ -91,6 +91,7 @@ function toResult(d: Record<string, unknown>): CheckinResult {
 export async function saveCheckinDraftAction(
   answers: unknown,
 ): Promise<SaveDraftState> {
+  const t = await getT();
   if (!isPlainAnswers(answers))
     return {
       ok: false,
@@ -108,7 +109,7 @@ export async function saveCheckinDraftAction(
   if (error)
     return {
       ok: false,
-      message: messageText(rpcErrorMessage(parseRpcError(error))),
+      message: messageText(rpcErrorMessage(parseRpcError(error)), t),
     };
   const savedAt = (data as { saved_at?: unknown } | null)?.saved_at;
   return { ok: true, savedAt: typeof savedAt === "string" ? savedAt : null };
@@ -118,6 +119,7 @@ export async function submitCheckinAction(
   answers: unknown,
   first: boolean,
 ): Promise<SubmitCheckinState> {
+  const t = await getT();
   if (!isPlainAnswers(answers)) {
     return {
       ok: false,
@@ -140,7 +142,7 @@ export async function submitCheckinAction(
     const parsed = parseRpcError(error);
     return {
       ok: false,
-      message: messageText(rpcErrorMessage(parsed)),
+      message: messageText(rpcErrorMessage(parsed), t),
       screen:
         parsed.code === "invalid_answer"
           ? screenForAnswerKey(parsed.detail)

@@ -16,7 +16,8 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { CONTACT_CHANNEL_PREF, CONTACT_FREQUENCY } from "@/lib/codes";
-import { t, type MessageKey } from "@/lib/i18n";
+import type { MessageKey, T } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 import { formatKstTime } from "@/lib/datetime";
 import {
   registerGraduateGuarded,
@@ -76,13 +77,16 @@ export type SignupFormState = {
   signedIn?: boolean;
 };
 
-const textErrors = (errors: Partial<Record<string, MessageKey>>) => {
+const textErrors = (t: T, errors: Partial<Record<string, MessageKey>>) => {
   const out: Partial<Record<string, string>> = {};
   for (const [k, v] of Object.entries(errors)) if (v) out[k] = t(v);
   return out;
 };
 
-const notConfigured = (values?: Partial<IdentityValues>): SignupFormState => ({
+const notConfigured = (
+  t: T,
+  values?: Partial<IdentityValues>,
+): SignupFormState => ({
   status: "error",
   message: t("graduate.onboarding.errors.notConfigured"),
   values,
@@ -120,6 +124,7 @@ async function registerAndContinue(
   values: Partial<IdentityValues>,
   completedSteps: SignupStep[],
 ): Promise<SignupFormState> {
+  const t = await getT();
   const base = { values, signedIn: true } as const;
   let r: RegisterResult;
   try {
@@ -149,7 +154,7 @@ async function registerAndContinue(
     return {
       status: "error",
       message: t("graduate.onboarding.errors.invalidInput"),
-      fieldErrors: textErrors(fieldKeysOf(r.fields)),
+      fieldErrors: textErrors(t, fieldKeysOf(r.fields)),
       ...base,
     };
   }
@@ -160,7 +165,7 @@ async function registerAndContinue(
     return {
       status: "error",
       message: t("graduate.onboarding.signup.identity.locked", {
-        time: formatKstTime(until),
+        time: formatKstTime(until, t.locale),
       }),
       identityLockedUntil: until,
       ...base,
@@ -186,6 +191,7 @@ async function registerAndContinue(
     status: "error",
     message: messageText(
       rpcErrorMessage(parseRpcError({ message: r.code, details: r.detail })),
+      t,
     ),
     ...base,
   };
@@ -196,6 +202,7 @@ export async function createAccountAction(
   _prev: SignupFormState,
   form: FormData,
 ): Promise<SignupFormState> {
+  const t = await getT();
   const values = identityValues(form);
   const parsed = newAccountSchema.safeParse({
     ...values,
@@ -205,11 +212,11 @@ export async function createAccountAction(
   if (!parsed.success) {
     return {
       status: "error",
-      fieldErrors: textErrors(fieldErrorsOf(parsed.error)),
+      fieldErrors: textErrors(t, fieldErrorsOf(parsed.error)),
       values,
     };
   }
-  if (!isSupabaseConfigured()) return notConfigured(values);
+  if (!isSupabaseConfigured()) return notConfigured(t, values);
 
   const { email, password, name } = parsed.data;
   const supabase = await createServerSupabaseClient();
@@ -225,7 +232,7 @@ export async function createAccountAction(
   if (error) {
     return {
       status: "error",
-      message: messageText(authErrorMessage(error)),
+      message: messageText(authErrorMessage(error), t),
       values,
     };
   }
@@ -260,6 +267,7 @@ export async function verifyCodeAction(
   _prev: SignupFormState,
   form: FormData,
 ): Promise<SignupFormState> {
+  const t = await getT();
   const values = identityValues(form);
   const email = emailSchema.safeParse(values.email);
   const code = otpSchema.safeParse(formString(form, "code"));
@@ -280,7 +288,7 @@ export async function verifyCodeAction(
     };
   }
   if (!isSupabaseConfigured())
-    return { ...notConfigured(values), status: "code_sent" };
+    return { ...notConfigured(t, values), status: "code_sent" };
 
   const supabase = await createServerSupabaseClient();
   // 가입 확인 코드는 type "email"로 확인한다. 예전 Auth 서버가 거절하면 "signup"으로 한 번 더 (같은 코드)
@@ -309,7 +317,7 @@ export async function verifyCodeAction(
   if (error || !userId) {
     return {
       status: "code_sent",
-      message: messageText(authErrorMessage(error)),
+      message: messageText(authErrorMessage(error), t),
       values,
     };
   }
@@ -329,6 +337,7 @@ export async function resendCodeAction(
   _prev: SignupFormState,
   form: FormData,
 ): Promise<SignupFormState> {
+  const t = await getT();
   const values = identityValues(form);
   const email = emailSchema.safeParse(values.email);
   if (!email.success)
@@ -338,7 +347,7 @@ export async function resendCodeAction(
       values,
     };
   if (!isSupabaseConfigured())
-    return { ...notConfigured(values), status: "code_sent" };
+    return { ...notConfigured(t, values), status: "code_sent" };
   const supabase = await createServerSupabaseClient();
   const origin = await requestOrigin();
   const { error } = await supabase.auth.resend({
@@ -351,7 +360,7 @@ export async function resendCodeAction(
   if (error)
     return {
       status: "code_sent",
-      message: messageText(authErrorMessage(error)),
+      message: messageText(authErrorMessage(error), t),
       values,
     };
   return { status: "resent", values };
@@ -362,16 +371,17 @@ export async function registerIdentityAction(
   _prev: SignupFormState,
   form: FormData,
 ): Promise<SignupFormState> {
+  const t = await getT();
   const values = identityValues(form);
   const parsed = identitySchema.safeParse(values);
   if (!parsed.success) {
     return {
       status: "error",
-      fieldErrors: textErrors(fieldErrorsOf(parsed.error)),
+      fieldErrors: textErrors(t, fieldErrorsOf(parsed.error)),
       values,
     };
   }
-  if (!isSupabaseConfigured()) return notConfigured(values);
+  if (!isSupabaseConfigured()) return notConfigured(t, values);
   const user = await getCurrentUser();
   if (!user)
     return {
@@ -408,6 +418,7 @@ export async function saveConsentAction(
   _prev: StepFormState,
   form: FormData,
 ): Promise<StepFormState> {
+  const t = await getT();
   if (form.get("service") !== "on") {
     return {
       status: "error",
@@ -431,7 +442,7 @@ export async function saveConsentAction(
   if (error)
     return {
       status: "error",
-      message: messageText(rpcErrorMessage(parseRpcError(error))),
+      message: messageText(rpcErrorMessage(parseRpcError(error)), t),
     };
   await trackStep(supabase, "onboarding_step_completed", "consent");
   redirect("/signup");
@@ -442,6 +453,7 @@ export async function saveContactAction(
   _prev: StepFormState,
   form: FormData,
 ): Promise<StepFormState> {
+  const t = await getT();
   const channel = formString(form, "channel");
   const frequency = formString(form, "frequency");
   const quietOn = form.get("quiet") === "on";

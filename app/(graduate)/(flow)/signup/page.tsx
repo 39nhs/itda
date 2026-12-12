@@ -4,21 +4,21 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getOnboardingContext } from "@/lib/data/onboarding";
-import { t } from "@/lib/i18n";
+import { koT, type T } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 import { resolveSignupRoute } from "@/lib/onboarding/signup-steps";
 import { ConsentStep } from "./consent-step";
 import { ContactStep } from "./contact-step";
 import { IdentityFlow } from "./identity-flow";
 
-const title = t("graduate.pages.signup.title");
-
-export const metadata: Metadata = { title };
+export const metadata: Metadata = { title: koT("graduate.pages.signup.title") };
 
 /**
  * 가입·동의 (설계서 "온보딩" 2~4단계): 본인 확인 → 이메일 인증 → 동의 → 연락 선호 → /checkin.
  * 지금 단계는 DB 상태(로그인, 졸업생 정보, 필수 동의, 연락 선호)로 정하므로 중간에 나갔다 와도 이어서 한다.
  */
-export default function SignupPage() {
+export default async function SignupPage() {
+  const t = await getT();
   return (
     <section
       aria-labelledby="page-title"
@@ -26,20 +26,20 @@ export default function SignupPage() {
     >
       <div className="flex flex-col gap-2">
         <h1 id="page-title" className="text-2xl font-bold tracking-tight">
-          {title}
+          {t("graduate.pages.signup.title")}
         </h1>
         <p className="text-muted-foreground">
           {t("graduate.onboarding.signup.lead")}
         </p>
       </div>
-      <Suspense fallback={<SignupSkeleton />}>
+      <Suspense fallback={<SignupSkeleton t={t} />}>
         <SignupContent />
       </Suspense>
     </section>
   );
 }
 
-function SignupSkeleton() {
+function SignupSkeleton({ t }: { t: T }) {
   return (
     <div
       className="flex flex-col gap-4"

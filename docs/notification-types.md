@@ -122,3 +122,13 @@ type 이름은 영어 snake_case로 임의로 정했다. 설계서 "알림 정�
 | type | 받는 사람 | 시점 | 설계서 이벤트 | 만든 에픽 |
 | --- | --- | --- | --- | --- |
 | bulk_message | 상담사의 담당 졸업생 중 필터(상태·위험도·무응답 기간)에 맞는 사람 (target: 발송 묶음 id = bulk_messages.id). 종결, 연락 중단(`all` 꺼짐)·일괄 연락 수신 끔(`bulk_message` 꺼짐), 선택 동의 "상담사 연락" 끔, 메일 주소 없음은 예약하지 않음 | send_bulk_message 직후 (야간 금지·하루 한도는 발송기가 적용). payload: batch_id, template(템플릿 키), subject, body, counselor_id, counselor_name | (없음) 상담사·관리자 함수 표 send_bulk_message "일괄 연락" | 3차 staff-core |
+
+## 프로그램 평가·사후관리 (X4)
+
+`supabase/migrations/20261217002000_surveys_followups.sql`. 둘 다 동의가 필요 없는 알림(임의)이고 야간 금지·하루 한도는 발송기가 적용한다. payload `expires_at`(= 응답 마감)이 지나면 보내지 않는다.
+
+<!-- prettier-ignore -->
+| type | 받는 사람 | 시점 | 설계서 이벤트 | 만든 에픽 |
+| --- | --- | --- | --- | --- |
+| program_survey | 수료자 (target: 신청 id) | applications.status가 수료로 바뀐 직후(트리거), 프로그램이 끝나기 전이면 종료 시각. 불참으로 정정되면 skipped(`not_completed`). payload: application_id, program_id, program_title, closes_at, expires_at | 프로그램 만족도 설문 | X4 |
+| followup_due | 취업이 확인된 졸업생 (target: followups.id) | 취업 확인(verified_at) 직후 입사 1·3·6개월 10:00 KST로 예약. 퇴사 입력·사후관리 끄기·응답하면 skipped. 끄기는 notification_prefs type `followup_due`. payload: followup_id, milestone, closes_at, expires_at | 사후관리 적응 체크 | X4 |

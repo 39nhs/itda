@@ -2,6 +2,7 @@
 
 import {
   ChartColumn,
+  ClipboardCheck,
   FolderKanban,
   LayoutDashboard,
   Send,
@@ -30,6 +31,11 @@ const ITEMS: (NavItem & { icon: LucideIcon })[] = [
     activePrefixes: ["/staff/selection"],
   },
   { href: "/staff/stats", labelKey: "staff.nav.stats", icon: ChartColumn },
+  {
+    href: "/staff/surveys",
+    labelKey: "staff.surveys.nav",
+    icon: ClipboardCheck,
+  },
   { href: "/staff/system", labelKey: "staff.nav.system", icon: Server },
 ];
 

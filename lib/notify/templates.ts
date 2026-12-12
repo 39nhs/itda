@@ -867,6 +867,43 @@ export const TEMPLATES: Record<string, TemplateDef> = {
       ],
     }),
   },
+
+  // ───────── X4 프로그램 평가·사후관리 ─────────
+  program_survey: {
+    audience: "graduate",
+    event: "프로그램 만족도 설문",
+    render: (v, link) => ({
+      subject: `${v.str("program_title", "참여한 프로그램")}, 어떠셨어요?`,
+      lines: [
+        "세 가지만 물어볼게요. 1분이면 돼요.",
+        "보내 주신 의견은 다음 회차를 준비하는 데 써요.",
+        v.has("closes_at")
+          ? `답할 수 있는 때: ${v.time("closes_at", "")}까지`
+          : "",
+        `설문하기: ${link(v.has("application_id") ? `/surveys/${v.str("application_id", "")}` : "/notifications")}`,
+      ],
+    }),
+  },
+  followup_due: {
+    audience: "graduate",
+    event: "사후관리 적응 체크",
+    render: (v, link) => {
+      const months = v.num("milestone");
+      return {
+        subject: months
+          ? `입사 ${months}개월, 회사 생활은 어떠세요?`
+          : "회사 생활은 어떠세요?",
+        lines: [
+          "두세 가지만 짧게 물어볼게요. 답은 담당 상담사만 봐요.",
+          v.has("closes_at")
+            ? `답할 수 있는 때: ${v.time("closes_at", "")}까지`
+            : "",
+          `답하기: ${link("/followup")}`,
+          "이 연락을 원하지 않으면 같은 화면에서 끌 수 있어요.",
+        ],
+      };
+    },
+  },
 };
 
 const DEFAULT_TEMPLATES: Record<Audience, TemplateDef> = {

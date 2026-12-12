@@ -386,6 +386,7 @@ export const TASK_KIND = defineCodes("task_kind", {
   employment_verify: "취업 확인",
   interview_result: "면접 결과",
   crisis_contact: "위기 연락",
+  followup_risk: "사후관리 확인", // X4 (임의)
 } as const);
 
 /** crisis_signals.sources (임의) */

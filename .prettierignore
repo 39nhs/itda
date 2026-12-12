@@ -1,0 +1,21 @@
+# 스펙 사본: Claude Docs에서 내보낸 원문을 그대로 둔다.
+docs/design.md
+docs/plan.md
+
+# 생성되거나 잠긴 파일
+pnpm-lock.yaml
+lib/supabase/database.types.ts
+next-env.d.ts
+
+# 빌드·테스트 결과물
+.next/
+out/
+build/
+coverage/
+.vercel/
+test-results/
+playwright-report/
+blob-report/
+lighthouse-results/
+supabase/.temp/
+supabase/.branches/

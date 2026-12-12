@@ -1,0 +1,56 @@
+# 계획서 CI/CD 9단계: 수동 실행, 2주차부터 주 1회. staging에만 돌린다.
+# 가상 사용자 300명이 정원 30 프로그램에 동시에 apply_to_program을 부른다 (tests/load/apply-burst.js).
+# 통과 기준: 확정 정확히 정원만큼, 중복 0건, 신청 응답 95% 구간 1초 이내.
+name: Load (k6)
+
+on:
+  workflow_dispatch:
+    inputs:
+      program_id:
+        description: staging의 신청 오픈 상태인 선착순 프로그램 id
+        required: true
+      capacity:
+        description: 그 프로그램의 정원
+        default: "30"
+      vus:
+        description: 가상 사용자 수
+        default: "300"
+
+concurrency:
+  group: load-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  k6:
+    name: 동시 신청 300명
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: grafana/setup-k6-action@v1
+
+      - name: k6 run
+        env:
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          # 있으면 끝나고 applications를 직접 세어 확인한다 (staging 키)
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          PROGRAM_ID: ${{ inputs.program_id }}
+          CAPACITY: ${{ inputs.capacity }}
+          VUS: ${{ inputs.vus }}
+          # staging 시드의 가상 부하 테스트 계정 (예. load-{n3}@example.test)
+          LOAD_USER_EMAIL_PATTERN: ${{ vars.LOAD_USER_EMAIL_PATTERN }}
+          LOAD_TEST_PASSWORD: ${{ secrets.LOAD_TEST_PASSWORD }}
+        run: k6 run --summary-export "$RUNNER_TEMP/k6-summary.json" tests/load/apply-burst.js
+
+      - name: 결과 올리기
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: k6-summary-${{ github.run_id }}
+          path: ${{ runner.temp }}/k6-summary.json
+          retention-days: 30

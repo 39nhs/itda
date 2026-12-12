@@ -1,0 +1,195 @@
+# 계획서 CI/CD 10단계와 "배포 순서". DB를 먼저 바꾸고 앱을 나중에 올린다.
+#   1. main에 합치면 staging DB에 supabase db push
+#   2. staging에서 스모크 테스트 (main 커밋을 Vercel 미리보기로 올려 staging DB에 붙여 검사)
+#   3. GitHub Environments의 production 승인 (릴리스 담당)
+#   4. production DB 백업(pg_dump) 후 supabase db push
+#   5. Vercel production 배포 후 같은 스모크 테스트
+# 롤백: 앱은 Vercel에서 직전 배포로 되돌리고, DB는 고치는 마이그레이션을 새로 낸다 (계획서 "롤백").
+#
+# 수동 실행(staging_only)은 계획서 "staging 공유"의 수동 워크플로다:
+# 마이그레이션이 있는 PR 브랜치를 골라 staging DB에만 적용한다. 적용 후 팀에 알린다.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      staging_only:
+        description: staging DB에만 마이그레이션 적용 (PR 브랜치 선택 가능, 운영 배포 안 함)
+        type: boolean
+        default: true
+
+# 배포는 한 번에 하나씩, 진행 중인 배포를 취소하지 않는다.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+  VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  staging-db:
+    name: 1 · staging DB 반영
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: staging 프로젝트 연결
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: supabase link --project-ref "${{ vars.SUPABASE_PROJECT_REF }}"
+      - name: 적용할 마이그레이션 미리 보기
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: supabase db push --dry-run
+      - name: supabase db push (staging)
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: supabase db push
+
+  staging-smoke:
+    name: 2 · staging 스모크
+    needs: staging-db
+    if: github.event_name == 'push' || !inputs.staging_only
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Vercel 미리보기 빌드 (환경변수는 Vercel Preview = staging Supabase)
+        run: |
+          pnpm dlx vercel@latest pull --yes --environment=preview --git-branch=main --token="$VERCEL_TOKEN"
+          pnpm dlx vercel@latest build --token="$VERCEL_TOKEN"
+
+      - name: 빌드 결과물 키 노출 검사
+        run: |
+          set -a; . .vercel/.env.preview.local; set +a
+          node scripts/check-build-secrets.mjs --client .vercel/output/static --all .vercel/output
+
+      - name: 미리보기 배포
+        id: deploy
+        run: |
+          url=$(pnpm dlx vercel@latest deploy --prebuilt --token="$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: 스모크 테스트
+        env:
+          PLAYWRIGHT_BASE_URL: ${{ steps.deploy.outputs.url }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm test:smoke --project=chromium --project=mobile-360
+
+  production:
+    name: 3~5 · 승인 → 백업 → production DB → Vercel production → 스모크
+    needs: staging-smoke
+    # 수동 실행이어도 운영 배포는 main에서만
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || !inputs.staging_only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # required reviewers(릴리스 담당)를 걸어 둔 환경. 승인 전까지 이 job은 시작하지 않는다.
+    environment:
+      name: production
+      url: ${{ vars.PRODUCTION_URL }}
+    steps:
+      - name: 배포 금지 시간 확인
+        # 신청 오픈 24시간 전부터 그 회차 마감까지 저장소 변수 DEPLOY_FREEZE=true로 둔다 (계획서 "배포 금지 시간")
+        if: vars.DEPLOY_FREEZE == 'true'
+        run: |
+          echo "::error::배포 금지 시간이다 (DEPLOY_FREEZE=true). 기능 스위치와 신청 일시 중지로 먼저 막는다."
+          exit 1
+
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: production 프로젝트 연결
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: supabase link --project-ref "${{ vars.SUPABASE_PROJECT_REF }}"
+
+      - name: 4a · production DB 백업 (pg_dump)
+        # supabase db dump은 pg_dump를 감싼 명령이다(Docker로 서버와 같은 버전의 pg_dump를 쓴다).
+        # 역할·스키마·데이터를 나눠 받고, 실제 개인정보가 들어 있으므로 암호화한 뒤에만 아티팩트로 남긴다.
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$BACKUP_PASSPHRASE" ]; then echo "::error::BACKUP_PASSPHRASE가 없다"; exit 1; fi
+          dir="$RUNNER_TEMP/backup"; mkdir -p "$dir"
+          supabase db dump --linked --role-only -f "$dir/roles.sql"
+          supabase db dump --linked -f "$dir/schema.sql"
+          supabase db dump --linked --data-only --use-copy -f "$dir/data.sql"
+          tar -czf "$RUNNER_TEMP/backup.tgz" -C "$dir" .
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" \
+            --symmetric --cipher-algo AES256 -o "$RUNNER_TEMP/backup-${GITHUB_SHA}.tgz.gpg" "$RUNNER_TEMP/backup.tgz"
+          shred -u "$dir"/*.sql "$RUNNER_TEMP/backup.tgz"
+
+      - name: 백업 보관 (암호화본)
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-production-${{ github.sha }}
+          path: ${{ runner.temp }}/backup-${{ github.sha }}.tgz.gpg
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: 4b · supabase db push (production)
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          supabase db push --dry-run
+          supabase db push
+
+      - name: 5a · Vercel production 빌드
+        run: |
+          pnpm dlx vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+          pnpm dlx vercel@latest build --prod --token="$VERCEL_TOKEN"
+
+      - name: 빌드 결과물 키 노출 검사
+        run: |
+          set -a; . .vercel/.env.production.local; set +a
+          node scripts/check-build-secrets.mjs --client .vercel/output/static --all .vercel/output
+
+      - name: 5b · Vercel production 배포
+        id: deploy
+        run: |
+          url=$(pnpm dlx vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: 5c · 스모크 테스트 (production)
+        env:
+          PLAYWRIGHT_BASE_URL: ${{ vars.PRODUCTION_URL || steps.deploy.outputs.url }}
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm test:smoke --project=chromium --project=mobile-360
+
+      - name: 실패 시 안내
+        if: failure()
+        run: |
+          echo "::error::배포 실패. 앱은 Vercel에서 직전 배포로 되돌린다(Instant Rollback). DB는 되돌리지 말고 고치는 마이그레이션을 새로 낸다. 데이터가 상했을 때만 이 실행의 백업 아티팩트로 복구한다."

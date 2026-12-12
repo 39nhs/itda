@@ -1,0 +1,23 @@
+# 커밋 전 검사 (계획서 CI/CD 1단계). 바뀐(스테이징된) 파일에만 돈다.
+# pnpm install 때 "prepare" 스크립트가 훅을 설치한다. 직접 설치: pnpm exec lefthook install
+# 한 번 건너뛰기: LEFTHOOK=0 git commit ...  (CI가 같은 검사를 다시 하므로 습관이 되지 않게 한다)
+pre-commit:
+  jobs:
+    - name: prettier
+      glob: "*.{js,mjs,cjs,jsx,ts,mts,cts,tsx,json,jsonc,css,md,yml,yaml}"
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+
+    - name: eslint
+      glob: "*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}"
+      run: pnpm exec eslint --no-warn-ignored {staged_files}
+
+    # gitleaks는 설치돼 있을 때만 돈다 (https://github.com/gitleaks/gitleaks#installing).
+    # CI(security.yml)가 저장소 전체를 다시 검사한다.
+    - name: gitleaks
+      run: |
+        if command -v gitleaks >/dev/null 2>&1; then
+          gitleaks git --pre-commit --staged --redact --no-banner --verbose
+        else
+          echo "gitleaks가 없어 비밀 키 검사를 건너뜀 (CI에서 검사함)"
+        fi

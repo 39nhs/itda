@@ -1,0 +1,64 @@
+# 계획서 CI/CD 2·4단계 중 실제 Supabase가 필요한 부분:
+# supabase start(마이그레이션·시드 적용) → supabase db lint → supabase test db(pgTAP) → DB 타입 파일 최신 확인.
+# PGlite로 도는 빠른 DB 테스트(tests/db)는 ci.yml에서 따로 돈다.
+name: DB
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: db-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  db:
+    name: 마이그레이션·pgTAP
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: 로컬 Supabase 시작 (마이그레이션과 seed.sql 적용)
+        # 테스트에 필요 없는 컨테이너는 띄우지 않아 시간을 줄인다.
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
+
+      - name: 처음부터 다시 적용되는지 확인 (supabase db reset)
+        run: supabase db reset
+
+      - name: supabase db lint
+        run: supabase db lint --level warning --fail-on error
+
+      - name: pgTAP (supabase test db)
+        run: |
+          if find supabase/tests -type f \( -name '*.sql' -o -name '*.pg' \) | grep -q .; then
+            supabase test db
+          else
+            echo "::notice::supabase/tests에 pgTAP 테스트가 아직 없다"
+          fi
+
+      - name: DB 타입 파일이 최신인지 확인
+        run: |
+          target=lib/supabase/database.types.ts
+          if [ ! -f "$target" ]; then
+            echo "::notice::$target 이 아직 없다 (pnpm db:types로 만든다)"
+            exit 0
+          fi
+          supabase gen types typescript --local > "$RUNNER_TEMP/database.types.ts"
+          if ! diff -u "$target" "$RUNNER_TEMP/database.types.ts"; then
+            echo "::error file=$target::마이그레이션과 타입 파일이 다르다. pnpm db:types를 실행해 커밋한다."
+            exit 1
+          fi
+
+      - name: 실패 시 DB 로그
+        if: failure()
+        run: docker logs "$(docker ps -qf name=supabase_db)" 2>&1 | tail -200 || true

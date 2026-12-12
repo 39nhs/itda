@@ -43,3 +43,11 @@ next-env.d.ts
 !.env.example
 supabase/.temp
 supabase/.branches
+
+# playwright · lighthouse
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/lighthouse-results/
+/.lighthouseci/

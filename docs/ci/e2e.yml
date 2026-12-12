@@ -1,0 +1,57 @@
+# 계획서 CI/CD 6단계: Vercel 미리보기 배포가 끝나면 그 주소에서 Playwright 핵심 시나리오를 돌린다.
+# Vercel GitHub 연동이 배포를 마치면 deployment_status 이벤트를 보낸다. 그 주소를 PLAYWRIGHT_BASE_URL로 쓴다.
+name: E2E
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: 검사할 주소 (예. https://itda-git-feat-x.vercel.app)
+        required: true
+
+concurrency:
+  group: e2e-${{ github.event.deployment_status.environment_url || inputs.base_url }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: Playwright (크롬, WebKit, 360px 모바일)
+    # 미리보기 배포가 성공했을 때만. 운영 배포 뒤 스모크는 deploy.yml이 맡는다.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       !startsWith(github.event.deployment.environment, 'Production'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PLAYWRIGHT_BASE_URL: ${{ github.event.deployment_status.environment_url || inputs.base_url }}
+      # Vercel 배포 보호(Deployment Protection)를 켰다면 필요하다
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Playwright 브라우저 설치
+        run: pnpm exec playwright install --with-deps chromium webkit
+
+      - name: E2E
+        run: pnpm test:e2e
+
+      - name: 보고서 올리기
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

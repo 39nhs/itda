@@ -1,0 +1,54 @@
+# 계획서 CI/CD 7단계: gitleaks 전체 검사, pnpm audit (PR과 매주 월요일). Dependabot은 .github/dependabot.yml.
+# 통과 기준: 심각도 high 이상 0, 비밀 키 노출 0.
+name: Security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 0 * * 1" # 매주 월요일 09:00 KST (cron은 UTC)
+  workflow_dispatch:
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: gitleaks (전체 이력)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # 새 버전이 나오면 올린다: https://github.com/gitleaks/gitleaks/releases
+      GITLEAKS_VERSION: 8.28.0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # 전체 이력을 검사한다
+      - name: gitleaks 설치
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/gitleaks.tgz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          tar -xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" version
+      - name: 비밀 키 검사
+        # 오탐은 .gitleaksignore(지문)나 .gitleaks.toml(allowlist)로 뺀다. 값은 로그에 가린다(--redact).
+        run: |
+          "$RUNNER_TEMP/gitleaks" git --redact --verbose --no-banner --exit-code 1 .
+
+  audit:
+    name: pnpm audit (high 이상)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # audit은 lockfile만 보므로 설치하지 않는다.
+      - run: pnpm audit --audit-level high

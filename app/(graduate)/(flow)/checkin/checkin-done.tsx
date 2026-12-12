@@ -12,6 +12,7 @@
 import { CircleCheck, HeartHandshake, Phone, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { WeeklyGoalPicker } from "@/components/community/goals";
 import { StudentCenterNotice } from "@/components/ext-students/student-center-notice";
 import { FormMessage } from "@/components/onboarding/form-parts";
 import { CheckinExtras } from "@/components/surveys/checkin-extras";
@@ -165,6 +166,7 @@ export function CheckinDone({ result }: { result: CheckinResult }) {
       )}
 
       <CheckinExtras />
+      <WeeklyGoalPicker />
 
       {result.nextStep === "report_employment" ? (
         <section className="flex flex-col gap-3">

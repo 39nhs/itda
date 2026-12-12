@@ -3,6 +3,7 @@ import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { CheerMessageSection } from "@/components/community/cheer-section";
 import { Badge } from "@/components/ui/badge";
 import {
   KstTime,
@@ -306,6 +307,7 @@ async function GraduateContent({
               <QuickContactForm graduateId={p.id} />
             </Section>
           )}
+          {canAct && <CheerMessageSection graduateId={p.id} />}
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">

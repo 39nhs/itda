@@ -14,6 +14,7 @@ import {
   PoliciesHomeLink,
   PreGraduateCard,
 } from "@/components/ext-students/home-cards";
+import { CommunityHomeCard } from "@/components/community/home-card";
 import { NoticeBanners } from "@/components/ext-ops/notice-banners";
 import { FormMessage } from "@/components/onboarding/form-parts";
 import { Button } from "@/components/ui/button";
@@ -134,6 +135,7 @@ async function HomeContent() {
       )}
 
       <CheckinSection data={data} now={now} />
+      <CommunityHomeCard />
       <OpeningsSection data={data} now={now} />
       <ApplicationsSection data={data} now={now} />
       {interviewFirst && <InterviewCounselingCard />}

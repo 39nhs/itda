@@ -10,6 +10,7 @@
  *   - 'self'
  *   - Supabase (NEXT_PUBLIC_SUPABASE_URL): REST·Auth·Storage(fetch), Realtime(wss), Storage 서명 URL 이미지
  *   - 개발 모드: 'unsafe-eval'(React 디버깅), ws:(HMR), 로컬 Supabase(http://127.0.0.1:54321)
+ *   - CAPTCHA(Cloudflare Turnstile): NEXT_PUBLIC_TURNSTILE_SITE_KEY가 있을 때만 스크립트·iframe 출처 허용 (X1)
  * 메일(Resend)은 서버에서 보내므로 화면 CSP에 넣을 출처가 없다. 메일 속 이미지는 메일 클라이언트가 읽는다.
  */
 
@@ -20,7 +21,12 @@ export type SecurityHeaderOptions = {
   supabaseUrl?: string | null;
   /** next dev 인가 */
   isDev: boolean;
+  /** CAPTCHA 위젯(Turnstile)을 쓰는가 = NEXT_PUBLIC_TURNSTILE_SITE_KEY가 있는가 */
+  captcha?: boolean;
 };
+
+/** Cloudflare Turnstile 스크립트·위젯 iframe 출처 */
+export const TURNSTILE_ORIGIN = "https://challenges.cloudflare.com";
 
 /** 문자열 URL의 origin. 형식이 틀리면 null */
 function originOf(url: string | null | undefined): string | null {
@@ -42,9 +48,11 @@ function wsOriginOf(origin: string): string {
 export function buildCsp({
   supabaseUrl,
   isDev,
+  captcha = false,
 }: SecurityHeaderOptions): string {
   const supabase = originOf(supabaseUrl);
   const supabaseSources = supabase ? [supabase, wsOriginOf(supabase)] : [];
+  const captchaSources = captcha ? [TURNSTILE_ORIGIN] : [];
 
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
@@ -52,6 +60,7 @@ export function buildCsp({
       "'self'",
       "'unsafe-inline'",
       ...(isDev ? ["'unsafe-eval'"] : []),
+      ...captchaSources,
     ],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "blob:", "data:", ...(supabase ? [supabase] : [])],
@@ -59,6 +68,7 @@ export function buildCsp({
     "connect-src": [
       "'self'",
       ...supabaseSources,
+      ...captchaSources,
       ...(isDev
         ? ["ws:", "http://127.0.0.1:54321", "http://localhost:54321"]
         : []),
@@ -66,7 +76,7 @@ export function buildCsp({
     "media-src": ["'self'"],
     "worker-src": ["'self'", "blob:"],
     "manifest-src": ["'self'"],
-    "frame-src": ["'none'"],
+    "frame-src": captcha ? captchaSources : ["'none'"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],

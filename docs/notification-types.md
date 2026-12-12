@@ -127,6 +127,9 @@ type 이름은 영어 snake_case로 임의로 정했다. 설계서 "알림 정�
 ## 프로그램 평가·사후관리 (X4)
 
 `supabase/migrations/20261217002000_surveys_followups.sql`. 둘 다 동의가 필요 없는 알림(임의)이고 야간 금지·하루 한도는 발송기가 적용한다. payload `expires_at`(= 응답 마감)이 지나면 보내지 않는다.
+## 실서비스 전 보안·유지보수 (X1)
+
+`supabase/migrations/20261217007000_preprod_security.sql`. 받는 사람은 상담사·관리자라 야간 금지·하루 한도를 적용하지 않는다.
 
 <!-- prettier-ignore -->
 | type | 받는 사람 | 시점 | 설계서 이벤트 | 만든 에픽 |
@@ -145,3 +148,5 @@ type 이름은 영어 snake_case로 임의로 정했다. 설계서 "알림 정�
 | graduate_welcome | 학위수여일에 전환된 졸업생 (target: `welcome:<졸업생 id>`, 한 번만) | students_lifecycle에서 예비 졸업생 → 활동 중으로 바꾼 뒤. payload: programs([{program_id, title}] 추천 순 `students.welcome_recommendations`(3)개까지) | (없음) 재학생 연계 "졸업 후 첫 달 환영 메일과 추천 프로그램 3개" | X3 |
 | pre_graduate_assigned | 배정된 담당 상담사 (없으면 관리자 큐) (target: `pre_graduate:<졸업생 id>`) | submit_career_check에서 "아직 정하는 중"을 처음 고른 즉시. payload: graduate_id, grad_date, dept. 같은 때 상담사 할 일(다음 연락, `students.assign_contact_days` 7일 뒤)도 만든다 | (없음) 재학생 연계 "미확정자는 담당 상담사 배정" | X3 |
 | policy_review_due | 관리자 전원 (target: `policy_review:<제도 id>:<마지막 확인 날짜>`) | policies_review_check(매일 09:10, 임의)에서 켜진 제도의 마지막 확인 뒤 `policies.review_days`(90)일이 지났을 때. payload: policy_id, policy_name, agency, last_checked_at, review_days | (없음) 외부 지원사업 "90일이 지나면 관리자에게 갱신 알림" | X8 |
+| ops_error_alert | 운영 담당 (settings `ops.error_alert.recipient_user_ids`, 비면 관리자 전원) (target: `error:<fingerprint>:<error_events id>`) | record_error_event에서 같은 fingerprint가 10분 창 안에 5번을 넘은 순간(창마다 한 번). payload: fingerprint, source, message(개인정보 지움), count, window_minutes, first_at, last_at | (없음) 시스템 유지보수 기능 "오류 알림" | X1 |
+| access_review_due | 관리자 (target: `access_review:<YYYY>-Q<n>`) | access_review_notify(분기 첫날 09:00 KST, pg_cron). payload: quarter, deactivated_with_access, inactive_staff, inactive_days | (없음) 보안 기능 "정기 점검" (분기 1회 권한 점검) | X1 |

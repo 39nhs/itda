@@ -928,6 +928,34 @@ export const TEMPLATES: Record<string, TemplateDef> = {
   },
   // 확장 X3 재학생 연계 · X8 외부 지원사업 연계
   ...EXT_STUDENTS_TEMPLATES,
+  ops_error_alert: {
+    audience: "staff",
+    event: "(시스템) 같은 서버 오류 10분 안 5번 넘게",
+    render: (v, link) => ({
+      subject: `[오류 알림] 같은 서버 오류가 ${v.num("window_minutes") ?? 10}분 동안 ${v.num("count") ?? "여러"}번 났어요`,
+      lines: [
+        `위치: ${v.str("source", "-")}`,
+        `오류: ${v.str("message", "-")}`,
+        `처음: ${v.time("first_at", "-")} / 마지막: ${v.time("last_at", "-")}`,
+        `오류 번호: ${v.str("fingerprint", "-")}`,
+        "Vercel 로그에서 같은 시각의 기록을 확인해 주세요. 신청 오픈 중이면 장애 대응 절차를 따르세요.",
+        `시스템: ${link("/staff/system")}`,
+      ],
+    }),
+  },
+  access_review_due: {
+    audience: "staff",
+    event: "(시스템) 분기 권한 점검",
+    render: (v, link) => ({
+      subject: `[권한 점검] ${v.str("quarter", "이번 분기")} 계정 권한을 점검해 주세요`,
+      lines: [
+        `비활성화했는데 담당이 남은 계정: ${v.num("deactivated_with_access") ?? 0}개`,
+        `${v.num("inactive_days") ?? 90}일 넘게 로그인하지 않은 상담사·관리자: ${v.num("inactive_staff") ?? 0}명`,
+        "그만둔 상담사 계정은 비활성화하고 담당 졸업생을 옮겨 주세요.",
+        `점검 화면: ${link("/staff/system/access-review")}`,
+      ],
+    }),
+  },
 };
 
 const DEFAULT_TEMPLATES: Record<Audience, TemplateDef> = {

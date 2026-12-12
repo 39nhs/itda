@@ -6,6 +6,7 @@ import { StaffSidebarNav } from "@/components/layout/staff-sidebar-nav";
 import { StaffSidebarNavForUser } from "@/components/layout/staff-sidebar-nav-for-user";
 import { requireRole, STAFF_ROLES } from "@/lib/auth";
 import { t } from "@/lib/i18n";
+import { requireStaffMfa } from "@/lib/security/mfa";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const metadata: Metadata = {
@@ -66,6 +67,10 @@ export default function StaffLayout({
  */
 async function StaffGate({ children }: { children: React.ReactNode }) {
   await connection();
-  if (isSupabaseConfigured()) await requireRole(STAFF_ROLES);
+  if (isSupabaseConfigured()) {
+    await requireRole(STAFF_ROLES);
+    // 기능 스위치 staff_mfa가 켜져 있으면 2단계 인증(aal2)까지 마쳐야 한다. 아니면 /staff/mfa로 (X1)
+    await requireStaffMfa();
+  }
   return <>{children}</>;
 }

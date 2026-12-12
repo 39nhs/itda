@@ -64,6 +64,14 @@
 | `/career-check`   | 졸업 뒤 계획 확인 (재학생) | 졸업생 | `app/(graduate)/(tabs)/career-check/page.tsx` | X3, 기능 스위치 `students`(기본 꺼짐) |
 | `/policies`       | 외부 지원 제도 (자가진단)  | 졸업생 | `app/(graduate)/(tabs)/policies/page.tsx`     | X8, 홈 카드에서 연결                  |
 | `/staff/policies` | 외부 지원사업 관리         | 관리자 | `app/(staff)/staff/policies/page.tsx`         | X8, 사이드바 "외부 지원사업"          |
+## 상담사·관리자 실서비스 전 보안 (X1, MVP 화면 수에 넣지 않음)
+<!-- prettier-ignore -->
+| 경로 | 화면 | 사용자 | 파일 | 상태 |
+| --- | --- | --- | --- | --- |
+| `/staff/mfa` | 2단계 인증 등록·확인 (`?next=`, `?reason=reauth`) | 상담사·관리자 | `app/(staff-mfa)/staff/mfa/page.tsx` | 완성 (기능 스위치 `staff_mfa` 기본 꺼짐) |
+| `/staff/system/access-review` | 분기 권한 점검 | 관리자 | `app/(staff)/staff/system/access-review/page.tsx` | 완성 |
+`/staff/mfa`는 상담사 레이아웃 게이트가 보내는 곳이라 그 레이아웃 밖 경로 묶음 `(staff-mfa)`에 있다.
+`/staff/system`·`/staff/programs` 아래는 `layout.tsx`가 최근 2단계 인증 시각을 확인한다(docs/security.md "2단계 인증 켜기").
 
 ## 공통
 

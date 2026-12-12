@@ -1,0 +1,95 @@
+# X1 일일 백업 확인 (docs/backup-restore.md). production만.
+#   1. Supabase 일일 백업(또는 PITR)이 26시간 안에 있는지 Management API로 확인
+#   2. 자체 사본: deploy.yml 4a와 같은 방식(supabase db dump → gpg AES256)으로 받아 아티팩트로 30일 보관
+#   3. 사본 크기 확인 (0바이트·급감이면 실패)
+# 실패하면 GitHub 알림 메일(저장소 Watch → Actions)을 운영 담당이 받는다.
+# 시각: 매일 한국 03:00 = 18:00 UTC (전날). 03:00·26시간·50%는 임의 값.
+name: Backup
+
+on:
+  schedule:
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: backup-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+
+jobs:
+  backup:
+    name: 일일 백업 확인·자체 사본
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 1 · Supabase 백업 확인
+        env:
+          REF: ${{ vars.SUPABASE_PROJECT_REF }}
+        run: |
+          res=$(curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            "https://api.supabase.com/v1/projects/$REF/database/backups")
+          pitr=$(echo "$res" | jq -r '.pitr_enabled')
+          latest=$(echo "$res" | jq -r '[.backups[] | select(.status == "COMPLETED") | .inserted_at] | max // empty')
+          echo "pitr_enabled=$pitr latest=$latest"
+          if [ "$pitr" = "true" ]; then exit 0; fi
+          if [ -z "$latest" ]; then echo "::error::완료된 Supabase 백업이 없다"; exit 1; fi
+          age=$(( $(date -u +%s) - $(date -u -d "$latest" +%s) ))
+          if [ "$age" -gt $((26 * 3600)) ]; then
+            echo "::error::마지막 Supabase 백업이 26시간보다 오래됐다 ($latest)"; exit 1
+          fi
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: production 프로젝트 연결
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: supabase link --project-ref "${{ vars.SUPABASE_PROJECT_REF }}"
+
+      - name: 2 · 자체 사본 (pg_dump, 암호화)
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$BACKUP_PASSPHRASE" ]; then echo "::error::BACKUP_PASSPHRASE가 없다"; exit 1; fi
+          dir="$RUNNER_TEMP/backup"; mkdir -p "$dir"
+          supabase db dump --linked --role-only -f "$dir/roles.sql"
+          supabase db dump --linked -f "$dir/schema.sql"
+          supabase db dump --linked --data-only --use-copy -f "$dir/data.sql"
+          wc -c "$dir"/*.sql
+          tar -czf "$RUNNER_TEMP/backup.tgz" -C "$dir" .
+          name="backup-daily-$(date -u +%Y%m%d).tgz.gpg"
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" \
+            --symmetric --cipher-algo AES256 -o "$RUNNER_TEMP/$name" "$RUNNER_TEMP/backup.tgz"
+          shred -u "$dir"/*.sql "$RUNNER_TEMP/backup.tgz"
+          echo "BACKUP_FILE=$name" >> "$GITHUB_ENV"
+
+      - name: 3 · 사본 크기 확인
+        env:
+          MIN_BYTES: ${{ vars.BACKUP_MIN_BYTES || '1024' }}
+          PREV_BYTES: ${{ vars.BACKUP_PREV_BYTES || '0' }}
+        run: |
+          size=$(stat -c %s "$RUNNER_TEMP/$BACKUP_FILE")
+          echo "size=$size"
+          if [ "$size" -lt "$MIN_BYTES" ]; then echo "::error::백업이 너무 작다 ($size bytes)"; exit 1; fi
+          # 직전 크기(저장소 변수 BACKUP_PREV_BYTES, 운영 담당이 가끔 갱신)의 절반보다 작으면 실패
+          if [ "$PREV_BYTES" -gt 0 ] && [ "$size" -lt $((PREV_BYTES / 2)) ]; then
+            echo "::error::백업이 직전보다 50% 넘게 줄었다 ($PREV_BYTES → $size)"; exit 1
+          fi
+
+      - name: 사본 보관 (암호화본)
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-daily-${{ github.run_id }}
+          path: ${{ runner.temp }}/${{ env.BACKUP_FILE }}
+          retention-days: 30
+          if-no-files-found: error

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { FaqAssistant } from "@/components/ext-ai/faq-assistant";
 import {
   SupportPageHeader,
   SupportSkeleton,
@@ -22,6 +23,7 @@ export default function HelpPage() {
         title={title}
         intro={t("graduate.support.help.intro")}
       />
+      <FaqAssistant />
       <Suspense fallback={<SupportSkeleton rows={6} />}>
         <FaqList />
       </Suspense>

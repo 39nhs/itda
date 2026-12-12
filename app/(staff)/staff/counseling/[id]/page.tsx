@@ -3,6 +3,7 @@ import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { CounselBriefingCard } from "@/components/ext-ai/counsel-briefing-card";
 import { Badge } from "@/components/ui/badge";
 import {
   KstTime,
@@ -100,6 +101,7 @@ async function CounselingContent({
           />
         </ul>
       </nav>
+      {tab === "record" && hasSession && <CounselBriefingCard sessionId={id} />}
       {tab === "record" ? (
         <RecordTab sessionId={id} now={now} />
       ) : (

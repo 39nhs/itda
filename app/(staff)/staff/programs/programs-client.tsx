@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useId } from "react";
+import { ProgramTagSuggest } from "@/components/ext-ai/program-tag-suggest";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -360,6 +361,7 @@ export function ProgramForm({
                 options={JOB_CATEGORY.options}
                 selected={jobTags}
               />
+              <ProgramTagSuggest />
             </fieldset>
 
             <fieldset className="flex flex-col gap-3">

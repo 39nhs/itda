@@ -12,6 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { LoadError } from "@/components/staff-ops/load-error";
+import { RetentionSection } from "@/components/surveys/retention-section";
 import {
   KstTime,
   OpsLoading,
@@ -129,6 +130,7 @@ async function StatsContent({
           <DeptSection stats={stats} />
           <ProgramSection stats={stats} />
           <MonthlySection stats={stats} />
+          <RetentionSection fromIso={range.fromIso} toIso={range.toIso} />
         </>
       )}
 

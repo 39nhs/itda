@@ -270,9 +270,8 @@ describe("학과 리포트 생성 (generate_dept_reports)", () => {
       expect.objectContaining({ title: "가상 직무 교육", applicants: 5 }),
     ]);
     expect(r.employment).toMatchObject({ confirmed: "<5" });
-    // 사후관리 표(followups)가 없으면 6개월 유지 비율은 null
-    expect(r.employment.retention_6m).toBeNull();
-    expect(r.employment.retention_available).toBe(false);
+    // 사후관리 표(followups, X4)가 이제 있으므로 유지 비율을 계산한다(이 달 대상자가 없으면 0명 칸)
+    expect(r.employment.retention_available).toBe(true);
   });
 
   it('5명 미만인 칸은 "<5"로 가린다', async () => {
@@ -484,7 +483,6 @@ describe("취업통계 대응 CSV 행 (employment_stats_rows)", () => {
 
 describe("6개월 유지 비율", () => {
   it("사후관리 표(followups)가 생기면 계산하고, 5명 미만이면 가린다", async () => {
-    await t.sql(`create table public.followups (id uuid primary key)`);
     // 입사 6개월째가 리포트 달(이번 달)인 확인된 취업 1건
     await t.sql(
       `insert into public.employments (graduate_id, company, start_date, verified_by, verified_at)

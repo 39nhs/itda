@@ -9,6 +9,7 @@ import {
 } from "@/components/support/page-parts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { FollowupSettingSection } from "@/components/surveys/followup-setting";
 import { requireRole } from "@/lib/auth";
 import { getMySettings } from "@/lib/data/support";
 import { formatKstDateTime } from "@/lib/datetime";
@@ -86,6 +87,10 @@ async function SettingsContent() {
         </div>
         <ConsentForm initial={consent} />
       </SupportSection>
+
+      <Suspense fallback={null}>
+        <FollowupSettingSection />
+      </Suspense>
 
       <SupportSection
         id="settings-contact"

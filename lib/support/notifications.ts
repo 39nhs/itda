@@ -105,6 +105,10 @@ export function notificationHref(
   if (type.startsWith("counseling_") || type === "counselor_changed")
     return "/counsel";
   if (type === "employment_rejected") return "/employment";
+  // X4 프로그램 설문·사후관리 (제목·본문은 기본 문구)
+  if (type === "program_survey" && isUuid(payload?.application_id))
+    return `/surveys/${payload.application_id}`;
+  if (type === "followup_due") return "/followup";
   if (
     type === "interview_result_check" ||
     type === "checkin_reminder" ||

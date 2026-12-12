@@ -12,6 +12,7 @@ import {
 } from "@/lib/programs/labels";
 import { ProgramDetailLive } from "@/components/programs/program-detail-live";
 import { ListSkeleton } from "@/components/programs/skeletons";
+import { ProgramReviews } from "@/components/surveys/program-reviews";
 import { requireRole } from "@/lib/auth";
 import { getProgramDetail } from "@/lib/data/programs";
 import { formatKstDate, formatKstDateTime } from "@/lib/datetime";
@@ -329,6 +330,10 @@ async function DetailContent({ params }: { params: Params }) {
           </p>
         )}
       </Section>
+
+      <Suspense fallback={null}>
+        <ProgramReviews programId={program.id} />
+      </Suspense>
     </article>
   );
 }

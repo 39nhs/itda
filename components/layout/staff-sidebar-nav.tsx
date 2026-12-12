@@ -2,6 +2,7 @@
 
 import {
   ChartColumn,
+  ClipboardCheck,
   FileBarChart,
   FolderKanban,
   LayoutDashboard,
@@ -45,6 +46,13 @@ const ITEMS: (NavItem & { icon: LucideIcon; roles: Role[] })[] = [
     href: "/staff/stats",
     labelKey: "staff.nav.stats",
     icon: ChartColumn,
+    roles: STAFF,
+  },
+  // 확장 X4: 프로그램 평가·사후관리
+  {
+    href: "/staff/surveys",
+    labelKey: "staff.surveys.nav",
+    icon: ClipboardCheck,
     roles: STAFF,
   },
   // 확장 X5: 학과 리포트 (관리자·학과 교수)

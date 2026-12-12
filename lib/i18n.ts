@@ -1,14 +1,14 @@
 /**
  * 화면 문구 도우미.
  *
- * 문구는 모두 `messages/ko.json`에 키로 모은다 (설계서 "문구 가이드" > 다국어).
+ * 문구는 `messages/ko.json`과 영역별 `messages/ko/*.json`(`messages/ko.ts`가 합침)에 키로 모은다 (설계서 "문구 가이드" > 다국어).
  * - `staff.*` 키는 상담사·관리자 화면 문구, 나머지 키는 졸업생에게 보일 수 있는 문구로 본다.
  * - 서버·클라이언트 컴포넌트 어디서나 쓸 수 있다 (JSON을 번들에 넣는다).
  * - 영어 화면(확장)은 같은 구조의 `messages/en.json`을 더하고 locale 인자를 받게 늘린다.
  */
-import ko from "@/messages/ko.json";
+import ko, { type KoMessages } from "@/messages/ko";
 
-export type Messages = typeof ko;
+export type Messages = KoMessages;
 
 type Join<P extends string, K extends string> = P extends "" ? K : `${P}.${K}`;
 

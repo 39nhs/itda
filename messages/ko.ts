@@ -1,0 +1,39 @@
+/**
+ * 한국어 문구 묶음.
+ * 기본 파일 `ko.json`에 영역별 파일(`ko/*.json`)을 깊게 합친다.
+ * 영역별 파일을 나눈 이유: 여러 사람이 동시에 화면을 만들 때 한 파일에서 충돌하지 않게.
+ * - 졸업생 화면 문구는 `graduate.<영역>.*`, 상담사·관리자 문구는 `staff.<영역>.*` 아래에 둔다.
+ */
+import base from "./ko.json";
+import graduateOnboarding from "./ko/graduate-onboarding.json";
+import graduatePrograms from "./ko/graduate-programs.json";
+import graduateSupport from "./ko/graduate-support.json";
+import staffCore from "./ko/staff-core.json";
+import staffOps from "./ko/staff-ops.json";
+
+type Obj = Record<string, unknown>;
+
+function isObj(v: unknown): v is Obj {
+  return v !== null && typeof v === "object" && !Array.isArray(v);
+}
+
+function deepMerge(target: Obj, source: Obj): Obj {
+  const out: Obj = { ...target };
+  for (const [k, v] of Object.entries(source)) {
+    out[k] = isObj(v) && isObj(out[k]) ? deepMerge(out[k] as Obj, v) : v;
+  }
+  return out;
+}
+
+const parts = [graduateOnboarding, graduatePrograms, graduateSupport, staffCore, staffOps] as Obj[];
+
+export type KoMessages = typeof base &
+  typeof graduateOnboarding &
+  typeof graduatePrograms &
+  typeof graduateSupport &
+  typeof staffCore &
+  typeof staffOps;
+
+const ko = parts.reduce((acc, p) => deepMerge(acc, p), base as Obj) as KoMessages;
+
+export default ko;

@@ -10,6 +10,11 @@ import graduatePrograms from "./ko/graduate-programs.json";
 import graduateSupport from "./ko/graduate-support.json";
 import staffCore from "./ko/staff-core.json";
 import staffOps from "./ko/staff-ops.json";
+import extSurveys from "./ko/ext-surveys.json";
+import extReports from "./ko/ext-reports.json";
+import extOps from "./ko/ext-ops.json";
+import extExceptions from "./ko/ext-exceptions.json";
+import extStudents from "./ko/ext-students.json";
 
 type Obj = Record<string, unknown>;
 
@@ -25,14 +30,19 @@ function deepMerge(target: Obj, source: Obj): Obj {
   return out;
 }
 
-const parts = [graduateOnboarding, graduatePrograms, graduateSupport, staffCore, staffOps] as Obj[];
+const parts = [graduateOnboarding, graduatePrograms, graduateSupport, staffCore, staffOps, extSurveys, extReports, extOps, extExceptions, extStudents] as Obj[];
 
 export type KoMessages = typeof base &
   typeof graduateOnboarding &
   typeof graduatePrograms &
   typeof graduateSupport &
   typeof staffCore &
-  typeof staffOps;
+  typeof staffOps &
+  typeof extSurveys &
+  typeof extReports &
+  typeof extOps &
+  typeof extExceptions &
+  typeof extStudents;
 
 const ko = parts.reduce((acc, p) => deepMerge(acc, p), base as Obj) as KoMessages;
 

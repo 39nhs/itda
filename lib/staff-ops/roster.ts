@@ -3,6 +3,7 @@
  *
  * 첫 줄은 머리글이다. 한국어·영어 이름을 모두 받는다 (순서는 상관없음).
  *   학번(student_no), 이름(name), 생년월일(birth), 학과(dept), 학위(degree), 졸업일(grad_date), 이메일(email)
+ *   선택: 구분(roster_kind) — 졸업생·재학생 (확장 X3 재학생 연계, 비우면 졸업생. DB import_roster_with_kind가 검사)
  * 생년월일은 가입할 때 본인 확인에 쓰므로 import_roster_rows가 필수로 받는다(설계서 기능 표에는 빠져 있음).
  * 칸 값 검사는 DB(import_roster_rows)가 하고 오류 행을 번호로 돌려준다. 여기서는 모양만 맞춘다.
  */
@@ -50,7 +51,13 @@ const HEADER_ALIASES: Record<string, RosterColumn> = {
   email: "email",
 };
 
-export type RosterRow = Record<RosterColumn, string>;
+export type RosterRow = Record<RosterColumn, string> & {
+  /** 구분 칸 (졸업생·재학생). 머리글에 구분 칸이 있을 때만 */
+  roster_kind?: string;
+};
+
+/** 구분 칸 머리글 (확장 X3 재학생 연계) */
+const KIND_HEADERS = new Set(["구분", "roster_kind", "kind"]);
 
 export type RosterParseResult =
   | {
@@ -89,6 +96,9 @@ export function parseRosterCsv(text: string): RosterParseResult {
   if (table.length < 2) return { ok: false, error: "empty" };
 
   const header = table[0].map(headerKey);
+  const kindIdx = table[0].findIndex((h) =>
+    KIND_HEADERS.has(h.trim().replace(/\s+/g, "").toLowerCase()),
+  );
   const missing = REQUIRED_ROSTER_COLUMNS.filter((c) => !header.includes(c));
   if (missing.length > 0)
     return { ok: false, error: "missing_columns", missing };
@@ -104,6 +114,7 @@ export function parseRosterCsv(text: string): RosterParseResult {
     header.forEach((col, idx) => {
       if (col) row[col] = (cells[idx] ?? "").trim();
     });
+    if (kindIdx >= 0) row.roster_kind = (cells[kindIdx] ?? "").trim();
     row.birth = normalizeDate(row.birth);
     row.grad_date = normalizeDate(row.grad_date);
     rows.push(row);

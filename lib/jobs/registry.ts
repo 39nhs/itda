@@ -19,6 +19,10 @@ export const JOBS = {
   monthly_report: "server",
   // 표에 없음: E13 상담 슬롯 반복 일정의 2주 창을 매일 앞으로 민다 (이름·시각은 임의)
   extend_counselor_slots: "sql",
+  // 확장 X3 재학생 연계: 진로 확인 요청·학위수여일 계정 전환·환영 메일 (이름·시각 임의)
+  students_lifecycle: "sql",
+  // 확장 X8 외부 지원사업: 마지막 확인 90일 경과 → 관리자 갱신 알림 (이름·시각 임의)
+  policies_review_check: "sql",
 } as const;
 
 export type JobName = keyof typeof JOBS;

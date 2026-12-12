@@ -212,6 +212,9 @@ export function RosterUploadForm() {
           {t("staff.ops.system.roster.upload")}
         </SubmitButton>
       </ActionForm>
+      <p className="text-xs text-muted-foreground">
+        {t("staff.students.roster.kindHint")}
+      </p>
       {result && result.errors.length > 0 ? (
         <div
           className="flex flex-col gap-2"

@@ -122,3 +122,15 @@ type 이름은 영어 snake_case로 임의로 정했다. 설계서 "알림 정�
 | type | 받는 사람 | 시점 | 설계서 이벤트 | 만든 에픽 |
 | --- | --- | --- | --- | --- |
 | bulk_message | 상담사의 담당 졸업생 중 필터(상태·위험도·무응답 기간)에 맞는 사람 (target: 발송 묶음 id = bulk_messages.id). 종결, 연락 중단(`all` 꺼짐)·일괄 연락 수신 끔(`bulk_message` 꺼짐), 선택 동의 "상담사 연락" 끔, 메일 주소 없음은 예약하지 않음 | send_bulk_message 직후 (야간 금지·하루 한도는 발송기가 적용). payload: batch_id, template(템플릿 키), subject, body, counselor_id, counselor_name | (없음) 상담사·관리자 함수 표 send_bulk_message "일괄 연락" | 3차 staff-core |
+
+## 재학생 연계·외부 지원사업 (확장 X3·X8)
+
+`supabase/migrations/20261217006000_ext_students_policies.sql`. 메일 템플릿은 `lib/notify/templates-ext-students.ts`(TEMPLATES에 펼쳐 넣음). 모두 선택 동의가 필요 없는 안내로 두었다(임의 값: 설계서 알림 정책 표의 "가입 환영"과 같게 봄).
+
+<!-- prettier-ignore -->
+| type | 받는 사람 | 시점 | 설계서 이벤트 | 만든 에픽 |
+| --- | --- | --- | --- | --- |
+| pre_graduate_career_check | 예비 졸업생 (target: `career_check:<졸업생 id>`, 한 번만) | students_lifecycle(매일 03:40, 임의)에서 학위수여일 `students.career_check_months`(1)개월 전이 됐을 때. 기능 스위치 students가 켜져 있을 때만. payload: grad_date | (없음) 재학생 연계 "졸업 1개월 전 진로 상태 확인 체크인" | X3 |
+| graduate_welcome | 학위수여일에 전환된 졸업생 (target: `welcome:<졸업생 id>`, 한 번만) | students_lifecycle에서 예비 졸업생 → 활동 중으로 바꾼 뒤. payload: programs([{program_id, title}] 추천 순 `students.welcome_recommendations`(3)개까지) | (없음) 재학생 연계 "졸업 후 첫 달 환영 메일과 추천 프로그램 3개" | X3 |
+| pre_graduate_assigned | 배정된 담당 상담사 (없으면 관리자 큐) (target: `pre_graduate:<졸업생 id>`) | submit_career_check에서 "아직 정하는 중"을 처음 고른 즉시. payload: graduate_id, grad_date, dept. 같은 때 상담사 할 일(다음 연락, `students.assign_contact_days` 7일 뒤)도 만든다 | (없음) 재학생 연계 "미확정자는 담당 상담사 배정" | X3 |
+| policy_review_due | 관리자 전원 (target: `policy_review:<제도 id>:<마지막 확인 날짜>`) | policies_review_check(매일 09:10, 임의)에서 켜진 제도의 마지막 확인 뒤 `policies.review_days`(90)일이 지났을 때. payload: policy_id, policy_name, agency, last_checked_at, review_days | (없음) 외부 지원사업 "90일이 지나면 관리자에게 갱신 알림" | X8 |

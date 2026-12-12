@@ -10,13 +10,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import {
+  PoliciesHomeLink,
+  PreGraduateCard,
+} from "@/components/ext-students/home-cards";
 import { FormMessage } from "@/components/onboarding/form-parts";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireRole } from "@/lib/auth";
+import { getHomeExtras, type HomeExtras } from "@/lib/data/ext-students";
 import { getHomeData, type HomeData } from "@/lib/data/onboarding";
 import { formatKstDate, formatKstShort } from "@/lib/datetime";
 import { t } from "@/lib/i18n";
+import { showsTrainingBadge } from "@/lib/policies";
+import { showPreGraduateCard } from "@/lib/students";
 import {
   isAiReason,
   isCheckinDue,
@@ -90,7 +97,10 @@ async function HomeContent() {
   // 요청 때 읽는다 (Supabase 설정이 없는 빌드에서도 정적 화면으로 굳지 않게)
   await connection();
   const user = await requireRole(["graduate"], "/home");
-  const data = await getHomeData(user.id);
+  const [data, extras] = await Promise.all([
+    getHomeData(user.id),
+    getHomeExtras(user.id),
+  ]);
   if (!data || !data.graduate.consent_at) redirect("/signup");
   const now = new Date();
 
@@ -114,11 +124,21 @@ async function HomeContent() {
         </FormMessage>
       )}
 
+      {extras.preGraduate && showPreGraduateCard(extras.preGraduate) && (
+        <PreGraduateCard status={extras.preGraduate} />
+      )}
+
       <CheckinSection data={data} now={now} />
       <OpeningsSection data={data} now={now} />
       <ApplicationsSection data={data} now={now} />
       {interviewFirst && <InterviewCounselingCard />}
-      <RecommendationsSection data={data} now={now} hasCheckin={hasCheckin} />
+      <RecommendationsSection
+        data={data}
+        now={now}
+        hasCheckin={hasCheckin}
+        extras={extras}
+      />
+      <PoliciesHomeLink />
       <PwaHint />
     </div>
   );
@@ -324,10 +344,12 @@ function RecommendationsSection({
   data,
   now,
   hasCheckin,
+  extras,
 }: {
   data: HomeData;
   now: Date;
   hasCheckin: boolean;
+  extras: HomeExtras;
 }) {
   const items: RecommendationCardItem[] = data.recommendations.map((r) => ({
     itemType: r.item_type,
@@ -341,6 +363,14 @@ function RecommendationsSection({
     deadline: r.deadline,
     opensAt: r.opensAt,
     url: r.url,
+    // 외부 지원사업(확장 X8): 교육 프로그램에 "훈련비 지원 가능"
+    badge: showsTrainingBadge(
+      { itemType: r.item_type, kind: r.kind },
+      extras.badgePolicies,
+      extras.region,
+    )
+      ? t("graduate.policies.trainingBadge")
+      : null,
   }));
   return (
     <section

@@ -3,6 +3,7 @@
 import {
   ChartColumn,
   FolderKanban,
+  HandCoins,
   LayoutDashboard,
   Send,
   Server,
@@ -30,6 +31,12 @@ const ITEMS: (NavItem & { icon: LucideIcon })[] = [
     activePrefixes: ["/staff/selection"],
   },
   { href: "/staff/stats", labelKey: "staff.nav.stats", icon: ChartColumn },
+  // 확장 X8 외부 지원사업 (관리자)
+  {
+    href: "/staff/policies",
+    labelKey: "staff.policies.nav",
+    icon: HandCoins,
+  },
   { href: "/staff/system", labelKey: "staff.nav.system", icon: Server },
 ];
 

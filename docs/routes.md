@@ -51,6 +51,14 @@
 `/staff`는 `/staff/dashboard`로 보낸다(`next.config.ts`의 redirects).
 `/staff/counseling/schedule`은 상담을 고르지 않고 "내 일정" 탭만 연다(임의). 상담 id가 있으면 `?tab=schedule`.
 
+## 확장 화면
+
+| 경로              | 화면                       | 사용자 | 파일                                          | 비고                                  |
+| ----------------- | -------------------------- | ------ | --------------------------------------------- | ------------------------------------- |
+| `/career-check`   | 졸업 뒤 계획 확인 (재학생) | 졸업생 | `app/(graduate)/(tabs)/career-check/page.tsx` | X3, 기능 스위치 `students`(기본 꺼짐) |
+| `/policies`       | 외부 지원 제도 (자가진단)  | 졸업생 | `app/(graduate)/(tabs)/policies/page.tsx`     | X8, 홈 카드에서 연결                  |
+| `/staff/policies` | 외부 지원사업 관리         | 관리자 | `app/(staff)/staff/policies/page.tsx`         | X8, 사이드바 "외부 지원사업"          |
+
 ## 공통
 
 | 경로     | 화면   | 파일                 | 로그인 |

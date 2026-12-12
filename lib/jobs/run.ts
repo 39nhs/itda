@@ -143,6 +143,8 @@ const HANDLERS: Record<
     | "update_lifecycle"
     | "crisis_followup_check"
     | "extend_counselor_slots"
+    | "students_lifecycle"
+    | "policies_review_check"
   >,
   Handler
 > = {

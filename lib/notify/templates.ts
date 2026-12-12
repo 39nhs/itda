@@ -11,6 +11,7 @@
  * - 시각은 한국 시간(KST)으로 시간대를 붙여 쓴다.
  */
 import { formatKstShort, toDate } from "@/lib/datetime";
+import { EXT_STUDENTS_TEMPLATES } from "./templates-ext-students";
 
 export type Audience = "graduate" | "staff";
 
@@ -867,6 +868,8 @@ export const TEMPLATES: Record<string, TemplateDef> = {
       ],
     }),
   },
+  // 확장 X3 재학생 연계 · X8 외부 지원사업 연계
+  ...EXT_STUDENTS_TEMPLATES,
 };
 
 const DEFAULT_TEMPLATES: Record<Audience, TemplateDef> = {

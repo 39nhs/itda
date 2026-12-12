@@ -79,9 +79,15 @@ export type RosterImportResult = {
 };
 
 function rowErrorMessage(code: string): string {
-  const key = `staff.ops.system.roster.rowErrors.${code}` as MessageKey;
-  const msg = t(key);
-  return msg === key ? code : msg;
+  // 구분 칸(재학생) 오류 코드는 확장 X3 문구 파일에 있다
+  for (const key of [
+    `staff.ops.system.roster.rowErrors.${code}`,
+    `staff.students.roster.rowErrors.${code}`,
+  ] as MessageKey[]) {
+    const msg = t(key);
+    if (msg !== key) return msg;
+  }
+  return code;
 }
 
 export async function importRosterAction(
@@ -115,7 +121,8 @@ export async function importRosterAction(
       }),
     };
   }
-  const { data, error } = await g.supabase.rpc("import_roster_rows", {
+  // import_roster_with_kind = import_roster_rows + 구분 칸(졸업생·재학생, 확장 X3)
+  const { data, error } = await g.supabase.rpc("import_roster_with_kind", {
     p_rows: parsed.rows,
   });
   if (error) return rpcFailure(error);

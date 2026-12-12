@@ -4,7 +4,10 @@ import { createTestDb, type TestDb } from "./harness";
 
 /**
  * 체크인 리마인드 대상 (설계서 알림 정책): 마지막 체크인 30일 뒤(군 복무·해외 체류 90일, 휴식 60일),
- * 첫 리마인드 7일 뒤 무응답이면 재발송 1회만.
+ * 첫 리마인드 7일 뒤 무응답이면 재발송 1회만. 연락 빈도: 격주 14일, 필요할 때만이면 보내지 않음(임의).
+ *
+ * E4·E23 마이그레이션(graduates.next_checkin_at)이 합쳐진 DB에서는 그 값을 기준으로 고른다. 이 테스트는
+ * 체크인을 직접 넣으므로, 그 컬럼이 있으면 E4의 compute_next_checkin_at으로 다시 계산해 두 경우 모두 같은 결과를 기대한다.
  */
 describe("체크인 리마인드 대상", () => {
   let t: TestDb;
@@ -13,8 +16,21 @@ describe("체크인 리마인드 대상", () => {
   let gNew: string;
   const NOW = "2027-01-31 01:00:00+00"; // 한국 시간 2027-01-31 10:00
 
-  const targets = async () =>
-    (
+  /** next_checkin_at이 있는 DB면 submit_checkin이 하듯 다시 계산한다 */
+  const sync = async () => {
+    const [{ has }] = await t.sql<{ has: boolean }>(
+      `select exists (select 1 from information_schema.columns
+                       where table_schema = 'public' and table_name = 'graduates' and column_name = 'next_checkin_at') as has`,
+    );
+    if (has)
+      await t.sql(
+        `update public.graduates set next_checkin_at = public.compute_next_checkin_at(user_id, status)`,
+      );
+  };
+
+  const targets = async () => {
+    await sync();
+    return (
       await t.asService<{
         graduate_id: string;
         type: string;
@@ -26,6 +42,7 @@ describe("체크인 리마인드 대상", () => {
         [NOW],
       )
     ).map((r) => ({ ...r }));
+  };
 
   const checkin = async (uid: string, status: string, at: string) =>
     (
@@ -48,6 +65,10 @@ describe("체크인 리마인드 대상", () => {
     g30 = await mk(1);
     g90 = await mk(2);
     gNew = await mk(3);
+    // 테스트 데이터 준비용: E23 상태 전이표 검사를 이 세션에서 끈다 (없는 설정이면 무시됨)
+    await t.sql(
+      `select set_config('itda.skip_status_transition_check', 'on', false)`,
+    );
   });
   afterAll(() => t.close());
 
@@ -56,7 +77,8 @@ describe("체크인 리마인드 대상", () => {
     await t.sql(`delete from public.checkins`);
     // 가입한 지 오래되지 않은 사람(gNew)은 체크인 없이도 대상이 아니게 한다
     await t.sql(
-      `update public.graduates set created_at = '2027-01-20', status = 'active'`,
+      `update public.graduates set created_at = '2027-01-20', status = 'active',
+              contact_prefs = '{"channel": "email", "frequency": "monthly"}'`,
     );
   });
 
@@ -125,13 +147,15 @@ describe("체크인 리마인드 대상", () => {
 
   it("같은 회차에는 한 번만 예약하고, 보낸 지 7일이 지나도 체크인이 없으면 재발송 1회만", async () => {
     const id = await checkin(g30, "job_seeking", "2026-12-01 00:00:00+00");
-    const enqueue = async () =>
-      (
+    const enqueue = async () => {
+      await sync();
+      return (
         await t.asService<{ n: number }>(
           `select public.enqueue_checkin_reminders($1) as n`,
           [NOW],
         )
       )[0].n;
+    };
 
     expect(await enqueue()).toBe(1);
     expect(await enqueue()).toBe(0); // 이미 예약됨
@@ -170,12 +194,28 @@ describe("체크인 리마인드 대상", () => {
 
   it("새로 체크인하면 새 회차가 시작돼 이전 회차의 재발송은 나가지 않는다", async () => {
     await checkin(g30, "job_seeking", "2026-12-01 00:00:00+00");
+    await sync();
     await t.asService(`select public.enqueue_checkin_reminders($1)`, [NOW]);
     await t.sql(
       `update public.notifications set status = 'sent', sent_at = '2027-01-01 00:00:00+00' where type = 'checkin_reminder'`,
     );
     await checkin(g30, "job_seeking", "2027-01-20 00:00:00+00");
     expect(await targets()).toEqual([]);
+  });
+
+  it("연락 빈도: 격주면 14일 뒤, 필요할 때만이면 정기 리마인드를 보내지 않는다", async () => {
+    await checkin(g30, "job_seeking", "2027-01-15 00:00:00+00"); // 16일 전
+    await checkin(g90, "job_seeking", "2026-12-01 00:00:00+00"); // 61일 전
+    await t.sql(
+      `update public.graduates set contact_prefs = '{"channel": "email", "frequency": "biweekly"}' where user_id = $1`,
+      [g30],
+    );
+    await t.sql(
+      `update public.graduates set contact_prefs = '{"channel": "email", "frequency": "as_needed"}' where user_id = $1`,
+      [g90],
+    );
+    const rows = (await targets()).filter((r) => r.graduate_id !== gNew);
+    expect(rows.map((r) => [r.graduate_id, r.cycle_days])).toEqual([[g30, 14]]);
   });
 
   it("주기 숫자는 settings에서 읽는다", async () => {

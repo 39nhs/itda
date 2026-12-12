@@ -29,8 +29,13 @@ insert into public.settings (key, value, description) values
   ('jobs.alert_on_failure', '["purge_expired_data", "crisis_followup_check"]'::jsonb,
    '실패하면 관리자에게 즉시 알리는 작업 (계획서 예약 작업 표 "실패하면")'),
   ('retention.years', '3'::jsonb, '개인 식별 정보 보존 기간(년). 취업 확인·마지막 접속 기준 (설계서 개인정보와 보안 > 파기)'),
-  ('ai.reason_batch_limit', '50'::jsonb, 'refresh_recommendations 한 번에 AI로 새로 쓰는 추천 이유 최대 건수') -- 임의 값
+  ('ai.reason_batch_limit', '50'::jsonb, 'refresh_recommendations 한 번에 AI로 새로 쓰는 추천 이유 최대 건수'), -- 임의 값
+  ('reminder.biweekly_days', '14'::jsonb, '연락 빈도를 격주로 고른 졸업생의 체크인 리마인드 주기(일)') -- 임의 값
 on conflict (key) do nothing;
+
+-- 기능 스위치: 예약 작업 표에 없던 작업 (나머지 job.* 11개는 20261214000500_settings_defaults.sql)
+insert into public.feature_flags (name, enabled) values ('job.extend_counselor_slots', true)
+on conflict (name) do nothing;
 
 -- ───────────────────────────── 테이블 컬럼 추가 ─────────────────────────────
 
@@ -65,7 +70,7 @@ grant select, insert, update, delete on table public.recommendation_reason_cache
 
 -- ───────────────────────────── 1. 작업 실행 틀 ─────────────────────────────
 
--- 계획서 예약 작업 표의 11개. sql = DB 안에서 끝남(run_job), server = 서버 경로(app/api/cron/[job])가 처리
+-- 계획서 예약 작업 표의 11개 + extend_counselor_slots(E13 상담 슬롯 2주 창 밀기, 표에 없어 임의로 더함). sql = DB 안에서 끝남(run_job), server = 서버 경로(app/api/cron/[job])가 처리
 create function public.job_kind(p_job_name text)
 returns text
 language sql
@@ -73,7 +78,8 @@ immutable
 set search_path = ''
 as $$
   select case
-    when p_job_name in ('expire_confirmations', 'recompute_risk', 'purge_expired_data', 'update_lifecycle', 'crisis_followup_check')
+    when p_job_name in ('expire_confirmations', 'recompute_risk', 'purge_expired_data', 'update_lifecycle', 'crisis_followup_check',
+                        'extend_counselor_slots')
       then 'sql'
     when p_job_name in ('send_due_notifications', 'refresh_recommendations', 'send_checkin_reminders', 'weekly_digest',
                         'send_invites', 'monthly_report')
@@ -198,8 +204,15 @@ begin
 end;
 $$;
 
--- 다른 에픽이 만드는 작업 함수를 이름으로 찾아 부른다. 인자 없이 부를 수 있는 것(인자가 모두 기본값)만.
--- 없으면 {"installed": false}. 결과가 숫자면 처리 건수로, 객체면 processed/count 키를 처리 건수로 본다.
+-- 다른 에픽이 만드는 작업 함수를 찾아 부른다 (작업 이름 → 함수 이름은 아래 case).
+--   recompute_risk → recompute_risk_all(now), refresh_recommendations → refresh_recommendations_all(now),
+--   update_lifecycle → update_lifecycle(now), expire_confirmations → expire_confirmations(),
+--   extend_counselor_slots → extend_counselor_slots()
+-- 인자가 모두 기본값이면 인자 없이, 기본값 없는 timestamptz 인자 하나면 now()를 넣어 부른다. 없으면 {"installed": false}.
+-- 결과가 숫자면 처리 건수로, 객체면 processed/count/created 키를 처리 건수로 본다.
+-- pg_cron(JWT 없음)에서 불렸을 때는 이 트랜잭션 안에서만 service_role 클레임을 넣는다. 작업 함수 중
+-- extend_counselor_slots처럼 auth.role() = 'service_role'을 확인하는 것이 있기 때문이다.
+-- (이 함수와 run_job은 service_role과 소유자만 실행할 수 있다)
 create function public.invoke_job_function(p_fn text)
 returns jsonb
 language plpgsql
@@ -208,41 +221,61 @@ security definer
 set search_path = ''
 as $$
 declare
+  v_fn text;
   v_proc record;
+  v_call text;
   v_result jsonb;
   v_count bigint;
 begin
-  if p_fn not in ('expire_confirmations', 'recompute_risk', 'refresh_recommendations', 'update_lifecycle') then
+  v_fn := case p_fn
+    when 'recompute_risk' then 'recompute_risk_all'
+    when 'refresh_recommendations' then 'refresh_recommendations_all'
+    when 'update_lifecycle' then 'update_lifecycle'
+    when 'expire_confirmations' then 'expire_confirmations'
+    when 'extend_counselor_slots' then 'extend_counselor_slots'
+  end;
+  if v_fn is null then
     raise exception 'invalid_input' using detail = coalesce(p_fn, '');
   end if;
 
-  select p.prorettype, p.proretset
+  select p.prorettype, p.proretset, p.pronargs, p.pronargdefaults
     into v_proc
     from pg_catalog.pg_proc p
    where p.pronamespace = 'public'::regnamespace
-     and p.proname = p_fn
-     and p.pronargs = p.pronargdefaults
+     and p.proname = v_fn
+     and (
+       p.pronargs = p.pronargdefaults
+       or (p.pronargs = 1 and p.proargtypes[0] = 'pg_catalog.timestamptz'::pg_catalog.regtype)
+     )
    order by p.pronargs
    limit 1;
 
   if not found then
-    return jsonb_build_object('installed', false, 'processed', 0);
+    return jsonb_build_object('installed', false, 'function', v_fn, 'processed', 0);
   end if;
+
+  if coalesce(auth.role(), 'anon') <> 'service_role' then
+    perform pg_catalog.set_config('request.jwt.claims', '{"role": "service_role"}', true);
+  end if;
+
+  v_call := format('public.%I(%s)', v_fn, case when v_proc.pronargs = v_proc.pronargdefaults then '' else 'now()' end);
 
   if v_proc.proretset then
-    execute format('select count(*) from public.%I()', p_fn) into v_count;
-    return jsonb_build_object('installed', true, 'processed', v_count);
+    execute format('select count(*) from %s', v_call) into v_count;
+    return jsonb_build_object('installed', true, 'function', v_fn, 'processed', v_count);
   elsif v_proc.prorettype = 'pg_catalog.void'::pg_catalog.regtype then
-    execute format('select public.%I()', p_fn);
-    return jsonb_build_object('installed', true, 'processed', null);
+    execute format('select %s', v_call);
+    return jsonb_build_object('installed', true, 'function', v_fn, 'processed', null);
   end if;
 
-  execute format('select pg_catalog.to_jsonb(public.%I())', p_fn) into v_result;
+  execute format('select pg_catalog.to_jsonb(%s)', v_call) into v_result;
   return jsonb_build_object(
     'installed', true,
+    'function', v_fn,
     'processed', case jsonb_typeof(v_result)
                    when 'number' then v_result
-                   when 'object' then coalesce(v_result -> 'processed', v_result -> 'count', v_result -> 'processed_count')
+                   when 'object' then coalesce(v_result -> 'processed', v_result -> 'count', v_result -> 'created',
+                                               v_result -> 'processed_count')
                  end,
     'result', v_result
   );
@@ -287,7 +320,7 @@ begin
       else
         v_res := public.invoke_job_function(p_job_name);
         if not (v_res ->> 'installed')::boolean then
-          v_err := 'not_installed: public.' || p_job_name || '()';
+          v_err := 'not_installed: public.' || (v_res ->> 'function') || '()';
         end if;
         v_processed := coalesce(round((v_res ->> 'processed')::numeric)::int, 0);
     end case;
@@ -629,8 +662,8 @@ end;
 $$;
 
 -- 위기 신호 뒤 연락 결과가 기록되지 않은 건 → 관리자 알림 (설계서 위기 대응 프로토콜, E24).
--- 위기 신호는 counselor_tasks.kind = 'crisis_contact'(체크인 제출 때 만들어짐)로 본다.
--- 한국 날짜로 오늘 이전에 생긴 신호 중 끝나지 않았고, 그 뒤에 contacts 기록이 없는 것.
+-- 위기 신호는 counselor_tasks.kind = 'crisis_contact'(submit_checkin의 raise_crisis_signal이 만듦, 기한 = 같은 영업일
+-- 또는 다음 영업일 오전)로 본다. 기한(due_at)이 지났는데 끝나지 않았고, 신호 뒤에 contacts 기록도 없는 것.
 -- 같은 건은 한 번만 알린다(target_id = 'crisis_followup:<task id>'). 새로 알린 건수를 돌려준다.
 create function public.crisis_followup_check(p_now timestamptz default now())
 returns int
@@ -640,18 +673,16 @@ security definer
 set search_path = ''
 as $$
 declare
-  v_tz text := coalesce(public.get_setting('notify.quiet_hours') ->> 'tz', 'Asia/Seoul');
-  v_today timestamptz := ((p_now at time zone v_tz)::date)::timestamp at time zone v_tz;
   v_n int := 0;
   r record;
 begin
   for r in
-    select t.id, t.graduate_id, t.created_at, cu.name as counselor_name
+    select t.id, t.graduate_id, t.created_at, t.due_at, cu.name as counselor_name
       from public.counselor_tasks t
       left join public.users cu on cu.id = t.counselor_id
      where t.kind = 'crisis_contact'
        and t.done_at is null
-       and t.created_at < v_today
+       and coalesce(t.due_at, t.created_at) < p_now
        and not exists (
          select 1 from public.contacts c where c.graduate_id = t.graduate_id and c.created_at >= t.created_at
        )
@@ -664,7 +695,8 @@ begin
     perform public.notify_admins(
       'crisis_followup_missing',
       'crisis_followup:' || r.id,
-      jsonb_build_object('task_id', r.id, 'graduate_id', r.graduate_id, 'counselor_name', r.counselor_name, 'signal_at', r.created_at)
+      jsonb_build_object('task_id', r.id, 'graduate_id', r.graduate_id, 'counselor_name', r.counselor_name,
+                         'signal_at', r.created_at, 'due_at', r.due_at)
     );
     v_n := v_n + 1;
   end loop;
@@ -673,68 +705,107 @@ end;
 $$;
 
 -- 체크인 리마인드 대상 (설계서 알림 정책 "체크인 리마인드", "리마인드 재발송").
---   첫 리마인드: 마지막 체크인(없으면 가입) 뒤 reminder.checkin_days(30)일. 마지막 체크인이 군 복무·해외 체류면
---              reminder.long_cycle_days(90)일, 휴식이면 reminder.resting_days(60)일.
+--   대상 상태: 활동 중·휴식·면접 중·연락 끊김 (초대됨·취업 확인 대기·취업·종결은 보내지 않음)
+--   첫 리마인드 시각:
+--     - graduates.next_checkin_at이 있으면(E4·E23이 마지막 체크인과 상태로 계산: 30일, 휴식 60일, 군 복무·해외 90일) 그 값
+--     - 그 컬럼이 아직 없는 DB에서는 같은 규칙(settings reminder.*)으로 여기서 계산
+--   연락 빈도(온보딩 4단계, graduates.contact_prefs.frequency, 임의 판단):
+--     - as_needed(필요할 때만): 정기 리마인드를 보내지 않는다
+--     - biweekly(격주): 마지막 체크인 reminder.biweekly_days(14)일 뒤와 위 시각 중 이른 쪽
 --   재발송: 첫 리마인드를 보낸(sent) 뒤 reminder.resend_after_days(7)일이 지나도 새 체크인이 없으면 1회만.
---   회차 키는 마지막 체크인 id라서, 새 체크인을 하면 다음 회차가 시작되고 같은 회차에는 두 번 보내지 않는다.
---   대상 상태: 초대됨·활동 중·휴식·면접 중·연락 끊김. 연말연시 중단은 확장이라 넣지 않았다.
---   동의(선택 동의, 수신 설정)는 여기서 거르지 않고 claim_due_notifications가 판정한다.
+--   회차 키 = 마지막 체크인 id(없으면 'signup'). 새 체크인을 하면 다음 회차가 시작되고 같은 회차에는 두 번 보내지 않는다.
+--   연말연시 중단은 확장이라 넣지 않았다. 동의(선택 동의, 수신 설정)는 claim_due_notifications가 판정한다.
 create function public.checkin_reminder_targets(p_now timestamptz default now())
 returns table (graduate_id uuid, type text, target_id text, base_at timestamptz, cycle_days int)
-language sql
+language plpgsql
 stable
 security definer
 set search_path = ''
 as $$
-  with cfg as (
-    select
-      coalesce((public.get_setting('reminder.checkin_days'))::int, 30) as d_default,
-      coalesce((public.get_setting('reminder.long_cycle_days'))::int, 90) as d_long,
-      coalesce((public.get_setting('reminder.resting_days'))::int, 60) as d_rest,
-      coalesce((public.get_setting('reminder.resend_after_days'))::int, 7) as d_resend
-  ),
-  cyc as (
-    select
-      g.user_id,
-      coalesce(lc.created_at, g.created_at) as base_at,
-      'checkin_reminder:' || coalesce(lc.id::text, 'signup') as target_id,
-      case
-        when lc.status in ('military', 'abroad') then cfg.d_long
-        when g.status = 'resting' or lc.status = 'resting' then cfg.d_rest
-        else cfg.d_default
-      end as cycle_days,
-      cfg.d_resend
-    from public.graduates g
-    join public.users u on u.id = g.user_id and u.is_active
-    cross join cfg
-    left join lateral (
-      select c.id, c.status, c.created_at
-        from public.checkins c
-       where c.graduate_id = g.user_id
-       order by c.created_at desc
-       limit 1
-    ) lc on true
-    where g.status in ('invited', 'active', 'resting', 'interviewing', 'lost_contact')
-      and g.approval_status <> 'rejected'
-  )
-  select c.user_id, 'checkin_reminder', c.target_id, c.base_at, c.cycle_days
-    from cyc c
-   where c.base_at + pg_catalog.make_interval(days => c.cycle_days) <= p_now
-     and not exists (
-       select 1 from public.notifications n
-        where n.user_id = c.user_id and n.type = 'checkin_reminder' and n.target_id = c.target_id
-     )
-  union all
-  select c.user_id, 'checkin_reminder_resend', c.target_id, c.base_at, c.cycle_days
-    from cyc c
-    join public.notifications n
-      on n.user_id = c.user_id and n.type = 'checkin_reminder' and n.target_id = c.target_id
-   where n.status = 'sent'
-     and n.sent_at + pg_catalog.make_interval(days => c.d_resend) <= p_now
-     and not exists (
-       select 1 from public.notifications r
-        where r.user_id = c.user_id and r.type = 'checkin_reminder_resend' and r.target_id = c.target_id
-     )
+declare
+  v_has_next boolean := exists (
+    select 1 from information_schema.columns c
+     where c.table_schema = 'public' and c.table_name = 'graduates' and c.column_name = 'next_checkin_at'
+  );
+  v_due text;
+begin
+  -- 정기 리마인드 시각(normal_due). cycle_days는 표시용(메일 "n일이 지났어요")
+  v_due := case when v_has_next
+    then 'g.next_checkin_at'
+    else 'coalesce(lc.created_at, g.consent_at, g.created_at) + pg_catalog.make_interval(days => x.cycle_days)'
+  end;
+
+  return query execute format($q$
+    with cfg as (
+      select
+        coalesce((public.get_setting('reminder.checkin_days'))::int, 30) as d_default,
+        coalesce((public.get_setting('reminder.long_cycle_days'))::int, 90) as d_long,
+        coalesce((public.get_setting('reminder.resting_days'))::int, 60) as d_rest,
+        coalesce((public.get_setting('reminder.biweekly_days'))::int, 14) as d_biweekly,
+        coalesce((public.get_setting('reminder.resend_after_days'))::int, 7) as d_resend
+    ),
+    base as (
+      select
+        g.user_id,
+        coalesce(lc.created_at, g.consent_at, g.created_at) as base_at,
+        'checkin_reminder:' || coalesce(lc.id::text, 'signup') as target_id,
+        x.cycle_days,
+        coalesce(g.contact_prefs ->> 'frequency', 'monthly') as frequency,
+        %s as normal_due,
+        cfg.d_biweekly,
+        cfg.d_resend
+      from public.graduates g
+      join public.users u on u.id = g.user_id and u.is_active
+      cross join cfg
+      left join lateral (
+        select c.id, c.status, c.created_at
+          from public.checkins c
+         where c.graduate_id = g.user_id
+         order by c.created_at desc
+         limit 1
+      ) lc on true
+      cross join lateral (
+        select case
+          when g.status = 'resting' or lc.status = 'resting' then cfg.d_rest
+          when lc.status in ('military', 'abroad') then cfg.d_long
+          else cfg.d_default
+        end as cycle_days
+      ) x
+      where g.status in ('active', 'resting', 'interviewing', 'lost_contact')
+        and g.approval_status <> 'rejected'
+    ),
+    cyc as (
+      select b.*,
+        case
+          when b.frequency = 'as_needed' or b.normal_due is null then null
+          when b.frequency = 'biweekly'
+            then least(b.normal_due, b.base_at + pg_catalog.make_interval(days => b.d_biweekly))
+          else b.normal_due
+        end as due_at,
+        case when b.frequency = 'biweekly' then least(b.cycle_days, b.d_biweekly) else b.cycle_days end as shown_days
+      from base b
+    )
+    select c.user_id, 'checkin_reminder'::text, c.target_id, c.base_at, c.shown_days
+      from cyc c
+     where c.due_at <= $1
+       and not exists (
+         select 1 from public.notifications n
+          where n.user_id = c.user_id and n.type = 'checkin_reminder' and n.target_id = c.target_id
+       )
+    union all
+    select c.user_id, 'checkin_reminder_resend'::text, c.target_id, c.base_at, c.shown_days
+      from cyc c
+      join public.notifications n
+        on n.user_id = c.user_id and n.type = 'checkin_reminder' and n.target_id = c.target_id
+     where c.due_at is not null
+       and n.status = 'sent'
+       and n.sent_at + pg_catalog.make_interval(days => c.d_resend) <= $1
+       and not exists (
+         select 1 from public.notifications r
+          where r.user_id = c.user_id and r.type = 'checkin_reminder_resend' and r.target_id = c.target_id
+       )
+  $q$, v_due) using p_now;
+end;
 $$;
 
 -- 리마인드 알림 예약. 예약한 건수를 돌려준다. 같은 회차는 한 번만(enqueue_notification 유니크).
@@ -925,7 +996,8 @@ end;
 $$;
 
 -- 추천 이유 AI 문장 채우기 준비 (refresh_recommendations 서버 경로의 2단계).
---   1) 졸업생마다 점수 상위 p_per_graduate개(관심 없음 제외, 신청 마감 전 운영 중 프로그램)의 캐시 키를 만든다.
+--   1) 졸업생마다 홈 추천(home_rank, E15) 또는 점수 상위 p_per_graduate개(관심 없음 제외, 신청 마감 전 운영 중 프로그램)의
+--      캐시 키를 만든다.
 --      키 = p_key_prefix || 졸업생 id || ':' || 프로그램 id || ':' || 마지막 체크인 id(없으면 'none')
 --      (lib/ai recommendationReasonCacheKey와 같은 형식. 서버가 접두어 'reco-reason:p<프롬프트 버전>:'를 넘긴다)
 --   2) 캐시에 문장이 있으면 recommendations.reason에 다시 넣는다 (refresh_recommendations가 템플릿으로 덮어썼을 때)
@@ -965,6 +1037,15 @@ declare
   v_limit int := coalesce(p_limit, (public.get_setting('ai.reason_batch_limit'))::int, 50);
   v_day_start timestamptz := ((p_now at time zone 'Asia/Seoul')::date)::timestamp at time zone 'Asia/Seoul';
   v_daily_limit int := coalesce((public.get_setting('ai.daily_call_limit'))::int, 30);
+  -- E15 마이그레이션이 더한 컬럼 (있을 때만 쓴다)
+  v_has_rank boolean := exists (
+    select 1 from information_schema.columns c
+     where c.table_schema = 'public' and c.table_name = 'recommendations' and c.column_name = 'home_rank'
+  );
+  v_has_source boolean := exists (
+    select 1 from information_schema.columns c
+     where c.table_schema = 'public' and c.table_name = 'recommendations' and c.column_name = 'reason_source'
+  );
 begin
   if p_key_prefix is null or p_key_prefix !~ '^reco-reason:' then
     raise exception 'invalid_input' using detail = 'p_key_prefix';
@@ -981,24 +1062,31 @@ begin
   ) on commit drop;
   truncate pg_temp.reason_candidates;
 
-  insert into pg_temp.reason_candidates
-  select x.id, x.graduate_id, x.item_id,
-         p_key_prefix || x.graduate_id || ':' || x.item_id || ':' || coalesce(x.checkin_id::text, 'none'),
-         x.reason, x.score, x.checkin_id
-    from (
-      select rec.id, rec.graduate_id, rec.item_id, rec.reason, rec.score, lc.id as checkin_id,
-             row_number() over (partition by rec.graduate_id order by rec.score desc nulls last, rec.created_at, rec.id) as rn
-        from public.recommendations rec
-        join public.programs p on p.id = rec.item_id
-        left join lateral (
-          select c.id from public.checkins c where c.graduate_id = rec.graduate_id order by c.created_at desc limit 1
-        ) lc on true
-       where rec.item_type = 'program'
-         and rec.dismissed_at is null
-         and p.status = 'active'
-         and p.apply_closes_at > p_now
-    ) x
-   where x.rn <= coalesce(p_per_graduate, 3);
+  -- E15(refresh_recommendations_all)가 홈 노출 순서(home_rank)를 매기면 그 항목만, 없으면 점수 상위 p_per_graduate개
+  execute format($q$
+    insert into pg_temp.reason_candidates
+    select x.id, x.graduate_id, x.item_id,
+           $1 || x.graduate_id || ':' || x.item_id || ':' || coalesce(x.checkin_id::text, 'none'),
+           x.reason, x.score, x.checkin_id
+      from (
+        select rec.id, rec.graduate_id, rec.item_id, rec.reason, rec.score, lc.id as checkin_id,
+               row_number() over (partition by rec.graduate_id order by %s rec.score desc nulls last, rec.created_at, rec.id) as rn
+          from public.recommendations rec
+          join public.programs p on p.id = rec.item_id
+          left join lateral (
+            select c.id from public.checkins c where c.graduate_id = rec.graduate_id order by c.created_at desc limit 1
+          ) lc on true
+         where rec.item_type = 'program'
+           and rec.dismissed_at is null
+           and p.status = 'active'
+           and p.apply_closes_at > $2
+           %s
+      ) x
+     where x.rn <= $3
+  $q$,
+    case when v_has_rank then 'rec.home_rank nulls last,' else '' end,
+    case when v_has_rank then 'and rec.home_rank is not null' else '' end
+  ) using p_key_prefix, p_now, coalesce(p_per_graduate, 3);
 
   update public.recommendations rec
      set reason = c.reason
@@ -1006,6 +1094,15 @@ begin
     join public.recommendation_reason_cache c on c.cache_key = k.cache_key
    where rec.id = k.recommendation_id
      and rec.reason is distinct from c.reason;
+  if v_has_source then
+    execute $q$
+      update public.recommendations rec
+         set reason_source = 'ai'
+        from pg_temp.reason_candidates k
+        join public.recommendation_reason_cache c on c.cache_key = k.cache_key
+       where rec.id = k.recommendation_id and rec.reason = c.reason and rec.reason_source <> 'ai'
+    $q$;
+  end if;
 
   if not coalesce((select f.enabled from public.feature_flags f where f.name = 'ai_recommendation_reason'), false) then
     return;
@@ -1047,6 +1144,14 @@ begin
   update public.recommendations r set reason = p_reason where r.id = p_recommendation_id returning * into v_rec;
   if not found then
     raise exception 'not_found';
+  end if;
+  -- E15의 reason_source(template/ai)가 있으면 맞춘다. 'ai'면 refresh_recommendations_all이 점수 요소가 같을 때 문장을 남긴다
+  if exists (
+    select 1 from information_schema.columns c
+     where c.table_schema = 'public' and c.table_name = 'recommendations' and c.column_name = 'reason_source'
+  ) then
+    execute 'update public.recommendations set reason_source = $1 where id = $2'
+      using case when p_cache_key is null then 'template' else 'ai' end, p_recommendation_id;
   end if;
   if p_cache_key is not null then
     insert into public.recommendation_reason_cache (cache_key, graduate_id, item_id, reason, model)

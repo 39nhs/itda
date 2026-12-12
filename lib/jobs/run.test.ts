@@ -45,8 +45,8 @@ function deps(db: JobDb, extra: Partial<JobDeps> = {}): JobDeps {
 }
 
 describe("runJob", () => {
-  it("계획서 예약 작업 11개를 모두 안다", () => {
-    expect(JOB_NAMES).toHaveLength(11);
+  it("계획서 예약 작업 11개와 상담 슬롯 밀기를 안다", () => {
+    expect(JOB_NAMES).toHaveLength(12);
   });
 
   it("DB 작업은 run_job RPC 하나로 돌리고 결과를 옮긴다", async () => {
@@ -186,38 +186,35 @@ describe("runJob", () => {
     });
   });
 
-  it("send_invites: 대상에게 초대 메일을 보내고 보낸 사람만 mark_invited", async () => {
+  it("send_invites: 대상에게 초대 메일을 보내고 보낸 학번만 record_invites_sent", async () => {
     const { db, called } = fakeDb({
       invite_targets: () => [
-        {
-          student_no: "T1",
-          name: "가나",
-          email: "t1@example.test",
-          invite_url: "https://x/i/1",
-          expires_at: null,
-        },
-        {
-          student_no: "T2",
-          name: "다라",
-          email: null,
-          invite_url: "https://x/i/2",
-          expires_at: null,
-        },
+        { student_no: "T1", name: "가나", email: "t1@example.test", round: 1 },
+        { student_no: "T2", name: "다라", email: null, round: 2 },
+        { student_no: "T3", name: "마바", email: "t3@example.test", round: 2 },
       ],
     });
-    const send = vi.fn(async () => ({
-      status: "sent" as const,
-      providerId: null,
-    }));
+    const send = vi
+      .fn<EmailSender["send"]>()
+      .mockResolvedValueOnce({ status: "sent", providerId: null })
+      .mockResolvedValueOnce({
+        status: "failed",
+        reason: "http_500",
+        permanent: false,
+      });
     const out = await runJob("send_invites", deps(db, { sender: { send } }));
     expect(out).toMatchObject({
       status: "ok",
-      processed: 2,
-      detail: { sent: 1, skipped: 1, failed: 0 },
+      processed: 3,
+      detail: { sent: 1, skipped: 1, failed: 1 },
     });
-    expect(called("mark_invited").map((c) => c.args)).toEqual([
-      { p_student_no: "T1" },
+    expect(called("invite_targets")[0].args).toEqual({ p_student_nos: null });
+    expect(called("record_invites_sent").map((c) => c.args)).toEqual([
+      { p_student_nos: ["T1"] },
     ]);
-    expect(send.mock.calls[0]).toBeDefined();
+    const msg = send.mock.calls[0][0];
+    expect(msg.to).toBe("t1@example.test");
+    expect(msg.text).toContain("https://itda.example.test/signup");
+    expect(msg.idempotencyKey).toBe("invite:T1:1");
   });
 });

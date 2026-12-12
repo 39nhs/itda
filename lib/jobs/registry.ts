@@ -1,5 +1,5 @@
 /**
- * 예약 작업 목록 (계획서 "데이터·예약 작업 파이프라인" 표 11개).
+ * 예약 작업 목록 (계획서 "데이터·예약 작업 파이프라인" 표 11개 + extend_counselor_slots).
  * DB 함수 public.job_kind와 같은 분류다. 바꾸면 두 곳을 같이 고친다.
  *
  * - sql: DB 안에서 끝난다. 서버는 RPC run_job 하나만 부른다 (pg_cron도 같은 함수를 부른다).
@@ -17,6 +17,8 @@ export const JOBS = {
   update_lifecycle: "sql",
   crisis_followup_check: "sql",
   monthly_report: "server",
+  // 표에 없음: E13 상담 슬롯 반복 일정의 2주 창을 매일 앞으로 민다 (이름·시각은 임의)
+  extend_counselor_slots: "sql",
 } as const;
 
 export type JobName = keyof typeof JOBS;

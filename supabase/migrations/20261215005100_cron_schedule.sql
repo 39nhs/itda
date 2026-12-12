@@ -1,5 +1,5 @@
 -- pglite:skip
--- 예약 작업 일정 (계획서 "데이터·예약 작업 파이프라인" 표 11개). PGlite에는 pg_cron·pg_net이 없어 테스트에서 건너뛴다.
+-- 예약 작업 일정 (계획서 "데이터·예약 작업 파이프라인" 표 11개 + extend_counselor_slots). PGlite에는 pg_cron·pg_net이 없어 테스트에서 건너뛴다.
 -- 이 파일에는 pg_cron·pg_net에 기대는 것만 둔다. 작업 본문과 기록 함수는 20261215005000_notify_jobs.sql.
 --
 -- 시각: pg_cron은 UTC로 돈다. 한국 시각(KST, UTC+9) − 9시간으로 적었다. 예: 한국 03:00 = 전날 18:00 UTC.
@@ -35,13 +35,17 @@ select cron.schedule(
   $$
 );
 
--- 매일 한국 03:00 = 18:00 UTC (전날): 위험도 재계산
+-- 매일 한국 02:00 = 17:00 UTC (전날): 상담 슬롯 반복 일정의 2주 창 밀기 (E13 extend_counselor_slots).
+-- 계획서 예약 작업 표에 없는 작업이라 이름(함수 이름 그대로)과 시각(02:00)은 임의 값이다.
+select cron.schedule('extend_counselor_slots', '0 17 * * *', $$select public.run_job('extend_counselor_slots')$$);
+
+-- 매일 한국 03:00 = 18:00 UTC (전날): 위험도 재계산 (recompute_risk_all)
 select cron.schedule('recompute_risk', '0 18 * * *', $$select public.run_job('recompute_risk')$$);
 
--- 매일 한국 03:30 = 18:30 UTC (전날): 라이프사이클 상태 전이 (03:30은 임의 값)
+-- 매일 한국 03:30 = 18:30 UTC (전날): 라이프사이클 상태 전이 update_lifecycle(now) (03:30은 임의 값)
 select cron.schedule('update_lifecycle', '30 18 * * *', $$select public.run_job('update_lifecycle')$$);
 
--- 매일 한국 04:00 = 19:00 UTC (전날): 추천 점수(SQL) + 추천 이유 AI 문장(서버)
+-- 매일 한국 04:00 = 19:00 UTC (전날): 추천 점수(SQL refresh_recommendations_all) + 추천 이유 AI 문장(서버)
 select cron.schedule(
   'refresh_recommendations',
   '0 19 * * *',
@@ -58,7 +62,7 @@ select cron.schedule(
   $$
 );
 
--- 매일 한국 09:00 = 00:00 UTC: 초대 메일 7·21일 재발송 (09:00은 임의 값)
+-- 매일 한국 09:00 = 00:00 UTC: 초대 메일 첫 발송·7·21일 재발송 (invite_targets → 발송 → record_invites_sent, 09:00은 임의 값)
 select cron.schedule(
   'send_invites',
   '0 0 * * *',

@@ -175,16 +175,23 @@ describe("예약 작업 실행 틀", () => {
 
   describe("run_job (DB 안에서 끝나는 작업)", () => {
     it("다른 에픽 함수가 아직 없으면 not_installed 오류로 기록한다", async () => {
+      // E5 마이그레이션이 합쳐진 뒤에도 같은 조건을 만들려고 이 테스트 DB에서만 지운다
+      await t.sql(
+        `drop function if exists public.recompute_risk_all(timestamptz)`,
+      );
       const [{ r }] = await t.asService<{ r: { error: string } }>(
         `select public.run_job('recompute_risk') as r`,
       );
-      expect(r.error).toBe("not_installed: public.recompute_risk()");
+      expect(r.error).toBe("not_installed: public.recompute_risk_all()");
       const [run] = await runs("recompute_risk");
       expect(run.finished_at).not.toBeNull();
-      expect(run.error).toBe("not_installed: public.recompute_risk()");
+      expect(run.error).toBe("not_installed: public.recompute_risk_all()");
     });
 
     it("함수가 있으면 이름으로 불러 돌려준 숫자를 처리 건수로 남긴다 (기본값 인자 허용)", async () => {
+      await t.sql(
+        `drop function if exists public.update_lifecycle(timestamptz)`,
+      );
       await t.sql(`create function public.update_lifecycle(p_now timestamptz default now()) returns int
                    language sql as $$ select 5 $$`);
       try {
@@ -198,15 +205,18 @@ describe("예약 작업 실행 틀", () => {
       }
     });
 
-    it("작업 본문이 실패하면 본문의 변경만 되돌리고 오류를 기록한다", async () => {
-      await t.sql(`create function public.expire_confirmations() returns jsonb language plpgsql as $$
+    it("작업 본문이 실패하면 본문의 변경만 되돌리고 오류를 기록한다 (기본값 없는 now 인자에는 now()를 넣는다)", async () => {
+      await t.sql(
+        `drop function if exists public.update_lifecycle(timestamptz)`,
+      );
+      await t.sql(`create function public.update_lifecycle(p_now timestamptz) returns jsonb language plpgsql as $$
                    begin
                      insert into public.events (name) values ('should_rollback');
                      raise exception 'kaboom';
                    end $$`);
       try {
         const [{ r }] = await t.asService<{ r: { error: string } }>(
-          `select public.run_job('expire_confirmations') as r`,
+          `select public.run_job('update_lifecycle') as r`,
         );
         expect(r.error).toBe("kaboom");
         expect(
@@ -214,9 +224,9 @@ describe("예약 작업 실행 틀", () => {
             `select 1 from public.events where name = 'should_rollback'`,
           ),
         ).toHaveLength(0);
-        expect((await runs("expire_confirmations"))[0].error).toBe("kaboom");
+        expect((await runs("update_lifecycle"))[0].error).toBe("kaboom");
       } finally {
-        await t.sql(`drop function public.expire_confirmations()`);
+        await t.sql(`drop function public.update_lifecycle(timestamptz)`);
       }
     });
 
@@ -254,22 +264,25 @@ describe("예약 작업 실행 틀", () => {
       await t.sql(`delete from public.contacts`);
     });
 
-    const task = async (createdAt: string) =>
+    const task = async (createdAt: string, dueAt: string = createdAt) =>
       (
         await t.sql<{ id: string }>(
           `insert into public.counselor_tasks (counselor_id, graduate_id, kind, due_at, created_at)
-           values ($1, $2, 'crisis_contact', $3, $3) returning id`,
-          [counselor, grad, createdAt],
+           values ($1, $2, 'crisis_contact', $3, $4) returning id`,
+          [counselor, grad, dueAt, createdAt],
         )
       )[0].id;
+    const check = async () =>
+      (
+        await t.asService<{ n: number }>(
+          `select public.crisis_followup_check($1) as n`,
+          [NOW],
+        )
+      )[0].n;
 
-    it("전날 생긴 위기 신호에 연락 기록이 없으면 관리자에게 한 번만 알린다", async () => {
-      const id = await task("2026-12-14 02:00:00+00");
-      const [{ n }] = await t.asService<{ n: number }>(
-        `select public.crisis_followup_check($1) as n`,
-        [NOW],
-      );
-      expect(n).toBe(1);
+    it("기한이 지난 위기 연락 할 일에 연락 기록이 없으면 관리자에게 한 번만 알린다", async () => {
+      const id = await task("2026-12-14 02:00:00+00", "2026-12-14 09:00:00+00");
+      expect(await check()).toBe(1);
       const rows = await t.sql<{
         user_id: string;
         target_id: string;
@@ -283,35 +296,28 @@ describe("예약 작업 실행 틀", () => {
         target_id: `crisis_followup:${id}`,
       });
       expect(rows[0].payload.graduate_id).toBe(grad);
-
-      const [{ n: again }] = await t.asService<{ n: number }>(
-        `select public.crisis_followup_check($1) as n`,
-        [NOW],
-      );
-      expect(again).toBe(0);
+      expect(await check()).toBe(0);
     });
 
-    it("연락 결과가 기록됐거나 할 일을 끝냈거나 오늘 생긴 신호는 알리지 않는다", async () => {
-      await task("2026-12-14 02:00:00+00");
+    it("신호 뒤 연락 결과가 기록됐으면 알리지 않는다", async () => {
+      await task("2026-12-14 02:00:00+00", "2026-12-14 09:00:00+00");
       await t.sql(
         `insert into public.contacts (graduate_id, counselor_id, channel, result, created_at)
          values ($1, $2, 'phone', 'reached', '2026-12-14 05:00:00+00')`,
         [grad, counselor],
       );
+      expect(await check()).toBe(0);
+    });
+
+    it("할 일을 끝냈거나 아직 기한 전이면 알리지 않는다", async () => {
       const done = await task("2026-12-13 02:00:00+00");
       await t.sql(
-        `update public.counselor_tasks set done_at = now() where id = $1`,
+        `update public.counselor_tasks set done_at = '2026-12-13 03:00:00+00' where id = $1`,
         [done],
       );
-      // 오늘(한국 날짜 12-15) 00:30 KST에 생긴 신호
-      await t.sql(`delete from public.contacts`);
-      await t.sql(`delete from public.counselor_tasks where id <> $1`, [done]);
-      await task("2026-12-14 15:30:00+00");
-      const [{ n }] = await t.asService<{ n: number }>(
-        `select public.crisis_followup_check($1) as n`,
-        [NOW],
-      );
-      expect(n).toBe(0);
+      // 밤에 생긴 신호: 기한은 다음 영업일 오전 (NOW보다 뒤)
+      await task("2026-12-14 15:30:00+00", "2026-12-15 03:00:00+00");
+      expect(await check()).toBe(0);
     });
 
     it("run_job으로 돌리면 job_runs에 새로 알린 건수가 남는다", async () => {

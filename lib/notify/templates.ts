@@ -468,10 +468,7 @@ export const TEMPLATES: Record<string, TemplateDef> = {
     event: "프로그램 변경·취소",
     render: (v, link) => ({
       subject: `${v.str("program_title", PROGRAM)} 내용이 바뀌었어요`,
-      lines: [
-        ...changeLines(v),
-        `자세히 보기: ${link(programPath(v))}`,
-      ],
+      lines: [...changeLines(v), `자세히 보기: ${link(programPath(v))}`],
     }),
   },
   program_cancelled: {
@@ -610,7 +607,10 @@ export const TEMPLATES: Record<string, TemplateDef> = {
           `취소된 일시: ${v.time("scheduled_at", "예약 화면에서 확인해 주세요")}`,
           "불편을 드려 죄송해요.",
           ...(alts.length > 0
-            ? ["바로 예약할 수 있는 시간:", ...alts.map((s) => `· ${new Vars({ t: s }).time("t", s)}`)]
+            ? [
+                "바로 예약할 수 있는 시간:",
+                ...alts.map((s) => `· ${new Vars({ t: s }).time("t", s)}`),
+              ]
             : []),
           `다시 예약하기: ${link("/counsel")}`,
         ],

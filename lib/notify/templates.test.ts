@@ -63,7 +63,25 @@ const SAMPLE: Record<string, unknown> = {
   no_response_count: 2,
   job_name: "purge_expired_data",
   error: "boom",
-  changes: "장소가 바뀌었어요",
+  changes: {
+    location: { old: "본관", new: "별관 2층" },
+    starts_at: { old: "2027-01-09T00:00:00Z", new: "2027-01-10T00:00:00Z" },
+  },
+  apply_opens_at: "2027-01-05T01:00:00Z",
+  alternatives: [
+    {
+      program_id: "p2",
+      title: "가상 대체 교육",
+      starts_at: "2027-01-09T05:00:00Z",
+    },
+  ],
+  approval_required: true,
+  has_proof: true,
+  late: true,
+  late_cancel_count: 2,
+  reapply_allowed: true,
+  reason: "증빙을 확인했어요",
+  appeal_path: "/applications",
 };
 
 const RESULT_VARIANTS = [
@@ -72,6 +90,8 @@ const RESULT_VARIANTS = [
   "rejected",
   "confirmed",
   "submitted",
+  "forfeited",
+  "cancelled",
 ];
 
 function renders() {
@@ -88,7 +108,10 @@ function renders() {
       SAMPLE,
       { ...SAMPLE, cancelled: true, can_reapply: true, late_cancel: true },
     ];
-    for (const result of RESULT_VARIANTS) payloads.push({ ...SAMPLE, result });
+    for (const result of RESULT_VARIANTS)
+      payloads.push({ ...SAMPLE, result, status: result });
+    for (const decision of ["accepted", "rejected"])
+      payloads.push({ ...SAMPLE, decision });
     for (const payload of payloads) {
       const e = renderEmail(type, payload, {
         appUrl: APP,
@@ -169,9 +192,9 @@ describe("메일 템플릿", () => {
       { appUrl: APP, recipientRole: "counselor" },
     );
     expect(s).toMatchObject({ usedDefault: true, template: "default.staff" });
-    expect(renderEmail("application_result", {}, { appUrl: APP }).usedDefault).toBe(
-      false,
-    );
+    expect(
+      renderEmail("application_result", {}, { appUrl: APP }).usedDefault,
+    ).toBe(false);
   });
 
   it("HTML은 이스케이프하고 링크를 건다", () => {
@@ -193,8 +216,8 @@ describe("메일 템플릿", () => {
     const types = new Set(
       doc
         .split("\n")
-        .filter((l) => l.startsWith("| `"))
-        .map((l) => /^\| `([a-z0-9_]+)`/.exec(l)?.[1]),
+        .map((l) => /^\|\s*`?([a-z][a-z0-9_]*)`?\s*\|/.exec(l)?.[1])
+        .filter((t) => t && t !== "type"),
     );
     expect(Object.keys(TEMPLATES).filter((t) => !types.has(t))).toEqual([]);
   });

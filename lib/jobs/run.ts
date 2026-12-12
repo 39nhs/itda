@@ -75,38 +75,41 @@ async function enqueueThenSend(
 }
 
 /**
- * send_invites: 초대 대상 목록은 운영자 에픽(E26)이 만든다. 약속한 형태:
- *   - RPC invite_targets() → { student_no, name, email, invite_url, expires_at }[]
- *   - RPC mark_invited(p_student_no text) → 보낸 뒤 호출 (invite_count, last_invited_at 갱신)
- * 아직 없으면 not_installed 오류로 기록하고 끝낸다. 명단의 미가입자는 users 행이 없어 notifications를 거치지 않고 바로 보낸다.
+ * send_invites (운영자 에픽 E26의 DB 함수를 쓴다):
+ *   1. invite_targets() → 오늘 보낼 차례인 명단 (첫 발송 + invite.resend_days 재발송)
+ *   2. 초대 메일 발송 (명단의 미가입자는 users 행이 없어 notifications를 거치지 않고 바로 보낸다)
+ *   3. record_invites_sent(보낸 학번들) → 회차·마지막 발송 시각·링크 만료일 기록 (같은 날 두 번 기록하지 않음)
+ * 3회 무응답("연락 안 됨")은 invite_no_response()가 화면에 보여 준다. 함수가 없으면 not_installed로 끝낸다.
  */
 async function sendInvites(deps: JobDeps): Promise<HandlerResult> {
   type Target = {
     student_no: string;
     name: string | null;
     email: string | null;
-    invite_url: string | null;
-    expires_at: string | null;
+    round: number | null;
   };
   let targets: Target[];
   try {
-    targets = (await deps.db.rpc<Target[]>("invite_targets", {})) ?? [];
+    targets =
+      (await deps.db.rpc<Target[]>("invite_targets", {
+        p_student_nos: null,
+      })) ?? [];
   } catch (error) {
     if (isMissingFunction(error))
       return { processed: 0, error: "not_installed: public.invite_targets()" };
     throw error;
   }
-  let sent = 0;
+  const sentNos: string[] = [];
   let skipped = 0;
   let failed = 0;
   for (const target of targets) {
-    if (!target.email || !target.invite_url) {
+    if (!target.email) {
       skipped += 1;
       continue;
     }
     const email = renderEmail(
       "invite",
-      { invite_url: target.invite_url, expires_at: target.expires_at },
+      { invite_url: `${deps.appUrl.replace(/\/+$/, "")}/signup` },
       { appUrl: deps.appUrl, recipientName: target.name },
     );
     const res = await deps.sender.send({
@@ -114,20 +117,20 @@ async function sendInvites(deps: JobDeps): Promise<HandlerResult> {
       subject: email.subject,
       text: email.text,
       html: email.html,
-      idempotencyKey: `invite:${target.student_no}:${target.expires_at ?? ""}`,
+      idempotencyKey: `invite:${target.student_no}:${target.round ?? 0}`,
     });
-    if (res.status === "sent") {
-      sent += 1;
-      await deps.db.rpc("mark_invited", { p_student_no: target.student_no });
-    } else if (res.status === "skipped") {
-      skipped += 1;
-    } else {
-      failed += 1;
-    }
+    if (res.status === "sent") sentNos.push(target.student_no);
+    else if (res.status === "skipped") skipped += 1;
+    else failed += 1;
   }
+  let recorded: unknown = null;
+  if (sentNos.length > 0)
+    recorded = await deps.db.rpc("record_invites_sent", {
+      p_student_nos: sentNos,
+    });
   return {
     processed: targets.length,
-    detail: { sent, skipped, failed },
+    detail: { sent: sentNos.length, skipped, failed, recorded },
   };
 }
 
@@ -139,6 +142,7 @@ const HANDLERS: Record<
     | "purge_expired_data"
     | "update_lifecycle"
     | "crisis_followup_check"
+    | "extend_counselor_slots"
   >,
   Handler
 > = {

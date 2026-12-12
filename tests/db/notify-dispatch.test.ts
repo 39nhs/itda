@@ -327,7 +327,9 @@ describe("알림 발송 대상 고르기와 결과 기록", () => {
     });
 
     it("앱 안 알림함 전용(in_app)은 메일 없이 바로 sent가 된다", async () => {
-      const id = await enqueue(grad, "application_result", { channel: "in_app" });
+      const id = await enqueue(grad, "application_result", {
+        channel: "in_app",
+      });
       const [row] = await claim(NIGHT_KST);
       expect(row.decision).toBe("in_app");
       expect((await status(id)).status).toBe("sent");

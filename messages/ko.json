@@ -1,0 +1,102 @@
+{
+  "common": {
+    "appName": "잇다",
+    "appDescription": "졸업 후에도 학교의 취업 지원과 이어지는 곳",
+    "skipToContent": "본문으로 건너뛰기",
+    "comingSoon": "준비 중",
+    "comingSoonDescription": "이 화면은 지금 만들고 있어요. 곧 열어 드릴게요.",
+    "loading": "불러오는 중이에요",
+    "backToHome": "홈으로",
+    "timezoneNote": "시각은 모두 한국 시간(KST) 기준이에요."
+  },
+  "auth": {
+    "login": {
+      "title": "로그인",
+      "description": "가입할 때 쓴 이메일로 로그인해요."
+    }
+  },
+  "graduate": {
+    "nav": {
+      "mainLabel": "주요 메뉴",
+      "home": "홈",
+      "programs": "프로그램",
+      "applications": "내 신청",
+      "counsel": "상담",
+      "subLabel": "보조 메뉴",
+      "notifications": "알림함",
+      "settings": "설정",
+      "help": "도움말"
+    },
+    "landing": {
+      "eyebrow": "졸업생을 위한 학교 취업 지원",
+      "title": "졸업 후에도, 학교가 함께 준비할게요",
+      "lead": "요즘 어떻게 지내세요? 3분이면 돼요. 지금 상황을 알려 주시면 맞는 프로그램과 상담을 이어 드려요.",
+      "cta": "3분 체크인 시작",
+      "ctaHint": "학번과 이메일로 본인 확인을 한 뒤 바로 시작해요.",
+      "login": "이미 가입했어요",
+      "supportsTitle": "졸업 후에도 받을 수 있는 지원 3가지",
+      "supports": {
+        "counseling": {
+          "title": "1:1 진로 상담",
+          "body": "취업지원 상담사와 대면, 전화, 화상 중 편한 방식으로 이야기해요. 빈 시간을 골라 바로 예약할 수 있어요."
+        },
+        "programs": {
+          "title": "인턴십·교육 프로그램",
+          "body": "교내 인턴십, 직무 교육, 취업캠프를 졸업 후에도 신청할 수 있어요. 신청 인원과 정원을 그대로 보여 드려요."
+        },
+        "recommendations": {
+          "title": "나에게 맞는 추천",
+          "body": "희망 직무와 준비 단계에 맞는 프로그램과 채용공고를 골라 드려요. 왜 추천했는지도 함께 알려 드려요."
+        }
+      },
+      "stepsTitle": "이렇게 시작해요",
+      "steps": {
+        "verify": "학번과 이메일로 본인 확인",
+        "checkin": "5가지 질문에 답하는 3분 체크인",
+        "recommend": "맞춤 추천을 보고 신청하거나 상담 예약"
+      },
+      "privacyTitle": "답은 담당 상담사만 봐요",
+      "privacyBody": "체크인 답은 담당 상담사만 볼 수 있어요. 알림과 연락은 원할 때만 받고, 설정에서 언제든 끌 수 있어요.",
+      "helpLink": "자주 묻는 질문 보기",
+      "footer": "진로취업지원팀이 운영해요."
+    },
+    "onboarding": {
+      "checkinBanner": "체크인을 마치면 맞춤 추천이 열려요"
+    },
+    "pages": {
+      "signup": { "title": "가입·동의" },
+      "checkin": { "title": "3분 체크인" },
+      "home": { "title": "홈" },
+      "programs": { "title": "프로그램" },
+      "programDetail": { "title": "프로그램 상세" },
+      "apply": { "title": "신청" },
+      "applications": { "title": "내 신청 현황" },
+      "counsel": { "title": "상담 예약" },
+      "employment": { "title": "취업 소식 알리기" },
+      "notifications": { "title": "알림함" },
+      "settings": { "title": "설정" },
+      "help": { "title": "도움말" }
+    }
+  },
+  "staff": {
+    "areaName": "상담사·관리자",
+    "nav": {
+      "label": "상담사·관리자 메뉴",
+      "dashboard": "대시보드",
+      "outreach": "일괄 연락",
+      "programs": "프로그램·공고 관리",
+      "stats": "통계",
+      "system": "시스템"
+    },
+    "pages": {
+      "dashboard": { "title": "대시보드" },
+      "graduateDetail": { "title": "졸업생 상세" },
+      "counseling": { "title": "상담 기록" },
+      "outreach": { "title": "일괄 연락" },
+      "selection": { "title": "선발 관리" },
+      "programs": { "title": "프로그램·공고 관리" },
+      "stats": { "title": "통계" },
+      "system": { "title": "시스템" }
+    }
+  }
+}

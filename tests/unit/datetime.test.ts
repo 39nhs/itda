@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+import {
+  KST_LABEL,
+  formatKstDate,
+  formatKstDateTime,
+  formatKstShort,
+  formatKstTime,
+  kstDateKey,
+  toDate,
+  toKstIsoString,
+} from "@/lib/datetime";
+
+describe("시각 표시 도우미 (UTC → KST)", () => {
+  it("UTC 값을 한국 시간으로 바꾸고 시간대를 붙인다", () => {
+    expect(KST_LABEL).toBe("KST");
+    expect(formatKstDateTime("2026-12-13T06:05:00Z")).toBe(
+      "2026년 12월 13일 (일) 15:05 KST",
+    );
+    expect(formatKstShort("2026-12-13T06:05:00Z")).toBe(
+      "12월 13일 (일) 15:05 KST",
+    );
+    expect(formatKstTime("2026-12-13T01:00:00Z")).toBe("10:00 KST");
+  });
+
+  it("UTC 저녁은 한국 날짜로 다음 날이 된다", () => {
+    expect(formatKstDateTime("2026-12-13T15:30:00Z")).toBe(
+      "2026년 12월 14일 (월) 00:30 KST",
+    );
+    expect(formatKstDate("2026-12-13T15:30:00Z")).toBe("2026년 12월 14일 (월)");
+    expect(kstDateKey("2026-12-13T15:30:00Z")).toBe("2026-12-14");
+    expect(kstDateKey("2026-12-13T14:59:59Z")).toBe("2026-12-13");
+  });
+
+  it("연말 경계도 한국 시간으로 넘어간다", () => {
+    expect(formatKstDateTime("2026-12-31T15:00:00Z")).toBe(
+      "2027년 1월 1일 (금) 00:00 KST",
+    );
+  });
+
+  it("Supabase가 돌려주는 형식(+00:00, 마이크로초)을 읽는다", () => {
+    expect(formatKstDateTime("2026-12-13T06:05:00.123456+00:00")).toBe(
+      "2026년 12월 13일 (일) 15:05 KST",
+    );
+    expect(formatKstDateTime("2026-12-13 06:05:00+00")).toBe(
+      "2026년 12월 13일 (일) 15:05 KST",
+    );
+  });
+
+  it("시간대가 없는 문자열은 서버 시간대와 상관없이 UTC로 본다", () => {
+    expect(formatKstDateTime("2026-12-13T06:05:00")).toBe(
+      "2026년 12월 13일 (일) 15:05 KST",
+    );
+    expect(formatKstDateTime("2026-12-13 06:05")).toBe(
+      "2026년 12월 13일 (일) 15:05 KST",
+    );
+  });
+
+  it("다른 시간대 표기도 같은 순간으로 맞춘다", () => {
+    expect(formatKstDateTime("2026-12-13T15:05:00+09:00")).toBe(
+      "2026년 12월 13일 (일) 15:05 KST",
+    );
+  });
+
+  it("Date와 밀리초 숫자도 받는다", () => {
+    const d = new Date(Date.UTC(2027, 1, 1, 0, 0));
+    expect(formatKstDateTime(d)).toBe("2027년 2월 1일 (월) 09:00 KST");
+    expect(formatKstDateTime(d.getTime())).toBe(
+      "2027년 2월 1일 (월) 09:00 KST",
+    );
+  });
+
+  it("날짜만 있는 값(DATE 컬럼)은 날짜가 바뀌지 않는다", () => {
+    expect(formatKstDate("2027-02-01")).toBe("2027년 2월 1일 (월)");
+  });
+
+  it("<time dateTime>용 ISO 문자열을 +09:00으로 만든다", () => {
+    expect(toKstIsoString("2026-12-13T15:30:00Z")).toBe(
+      "2026-12-14T00:30:00+09:00",
+    );
+  });
+
+  it("잘못된 값은 오류로 알린다", () => {
+    expect(() => toDate("어제")).toThrow(RangeError);
+    expect(() => formatKstDateTime(Number.NaN)).toThrow(RangeError);
+  });
+});

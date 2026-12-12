@@ -1,0 +1,40 @@
+# 의존성 업데이트 (계획서 CI/CD 7단계). 보안 업데이트는 주기와 상관없이 바로 올라온다.
+version: 2
+updates:
+  - package-ecosystem: npm # pnpm-lock.yaml도 함께 갱신한다
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Seoul
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore
+      include: scope
+    labels:
+      - dependencies
+    groups:
+      # 자잘한 PR이 쌓이지 않게 minor·patch를 묶는다. major는 따로 올라와 사람이 읽는다.
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # next와 eslint-config-next, react와 react-dom은 짝을 맞춰 사람이 올린다
+      - dependency-name: next
+        update-types: ["version-update:semver-major"]
+      - dependency-name: react
+        update-types: ["version-update:semver-major"]
+      - dependency-name: react-dom
+        update-types: ["version-update:semver-major"]
+  # 워크플로를 .github/workflows로 옮기면(docs/ci/README.md) 액션 버전도 관리된다
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Seoul
+    labels:
+      - dependencies

@@ -5,16 +5,20 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "check:bundle": "node scripts/check-build-secrets.mjs",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --passWithNoTests",
+    "test:e2e": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
     "format": "prettier --write .",
     "check": "pnpm lint && pnpm typecheck && pnpm test",
     "db:start": "pnpm dlx supabase start",
     "db:reset": "pnpm dlx supabase db reset",
     "db:test": "pnpm dlx supabase test db",
-    "db:types": "pnpm dlx supabase gen types typescript --local > lib/supabase/database.types.ts"
+    "db:types": "pnpm dlx supabase gen types typescript --local > lib/supabase/database.types.ts",
+    "prepare": "lefthook install || exit 0"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -26,12 +30,14 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "lefthook": "^2.3.2",
     "prettier": "^3.10.2",
     "tailwindcss": "4.3.3",
     "typescript": "^5",

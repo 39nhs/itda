@@ -1,0 +1,54 @@
+# 계획서 CI/CD 8단계: 화면이 바뀐 PR에서 Lighthouse CI.
+# 통과 기준: 접근성 90 이상(실패 처리), 모바일 4G 기준 화면 로딩 2초 이내(LCP, 처음에는 경고).
+# 검사할 주소와 기준은 저장소 루트의 .lighthouserc.json에 있다.
+name: Lighthouse
+
+on:
+  pull_request:
+    paths:
+      - "app/**"
+      - "components/**"
+      - "public/**"
+      - "messages/**"
+      - "next.config.ts"
+      - "postcss.config.*"
+      - ".lighthouserc.json"
+  workflow_dispatch:
+
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # 로그인 없이 열리는 화면만 잰다. 가짜 값으로 빌드한다.
+  NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+  APP_ENV: local
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  lighthouse:
+    name: 접근성·성능
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+      - name: Lighthouse CI (pnpm start로 띄워 측정)
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          configPath: ./.lighthouserc.json
+          # 보고서를 공개 저장소(temporary-public-storage)에 올리지 않고 아티팩트로만 남긴다.
+          temporaryPublicStorage: false
+          uploadArtifacts: true
+          artifactName: lighthouse-${{ github.run_id }}

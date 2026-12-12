@@ -1,3 +1,5 @@
+# 계획서 CI/CD 2·3·5단계: 정적 검사, 단위·DB 테스트(PGlite), 빌드와 키 노출 검사.
+# 4단계(실제 Supabase로 DB 테스트)는 db.yml, 7단계(보안)는 security.yml이 맡는다.
 name: CI
 
 on:
@@ -9,10 +11,21 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
+env:
+  # 빌드·테스트용 가짜 값. 실제 키는 CI에 넣지 않는다.
+  NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+  APP_ENV: local
+  NEXT_TELEMETRY_DISABLED: "1"
+
 jobs:
-  check:
-    name: 정적 검사·단위 테스트·빌드
+  static:
+    name: 정적 검사 (타입, ESLint)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -21,7 +34,54 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm typecheck
+      - name: 타입 검사
+        run: pnpm typecheck
+      - name: ESLint
+        run: pnpm lint
+      - name: Prettier (PR에서 바뀐 파일만)
+        if: github.event_name == 'pull_request'
+        run: |
+          base="${{ github.base_ref }}"
+          git fetch --no-tags --depth=1 origin "+refs/heads/${base}:refs/remotes/origin/${base}"
+          files=$(git diff --name-only --diff-filter=ACMR "origin/${base}" HEAD)
+          if [ -n "$files" ]; then
+            echo "$files" | xargs -d '\n' pnpm exec prettier --check --ignore-unknown --no-error-on-unmatched-pattern
+          fi
+
+  test:
+    name: 단위·DB 테스트 (Vitest, PGlite)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - run: pnpm test
+
+  build:
+    name: 빌드·키 노출 검사
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # 표식 값으로 빌드한 뒤 결과물에서 찾는다. 하나라도 나오면 서버 전용 값이 번들에 섞인 것이다.
+      SUPABASE_SERVICE_ROLE_KEY: ci-sentinel-service-role-${{ github.run_id }}
+      ANTHROPIC_API_KEY: ci-sentinel-anthropic-${{ github.run_id }}
+      RESEND_API_KEY: ci-sentinel-resend-${{ github.run_id }}
+      CRON_SECRET: ci-sentinel-cron-${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - name: 빌드 결과물에 service role 키 등 서버 전용 값이 없는지 검사
+        # .next/static(브라우저로 가는 파일): 값, 변수 이름, service_role JWT·sb_secret_ 모양 모두 금지
+        # .next 전체: 실제 값 금지
+        run: pnpm check:bundle

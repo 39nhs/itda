@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { NoticeBanners } from "@/components/ext-ops/notice-banners";
 import { StaffSidebarNav } from "@/components/layout/staff-sidebar-nav";
 import { StaffSidebarNavForUser } from "@/components/layout/staff-sidebar-nav-for-user";
 import { requireRole, STAFF_ROLES } from "@/lib/auth";
@@ -72,5 +73,13 @@ async function StaffGate({ children }: { children: React.ReactNode }) {
     // 기능 스위치 staff_mfa가 켜져 있으면 2단계 인증(aal2)까지 마쳐야 한다. 아니면 /staff/mfa로 (X1)
     await requireStaffMfa();
   }
-  return <>{children}</>;
+  return (
+    <>
+      {/* X14 공지 배너: 상담사·관리자 대상 공지 */}
+      <Suspense fallback={null}>
+        <NoticeBanners audience="staff" className="mb-6" />
+      </Suspense>
+      {children}
+    </>
+  );
 }

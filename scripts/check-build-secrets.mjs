@@ -20,6 +20,7 @@ const SERVER_ONLY_VARS = [
   // X1: CAPTCHA 서버 검증 키, Sentry DSN(공개 키지만 브라우저로 보내지 않는다)
   "TURNSTILE_SECRET_KEY",
   "SENTRY_DSN",
+  "QUEUE_PASS_SECRET",
 ];
 
 function parseArgs(argv) {

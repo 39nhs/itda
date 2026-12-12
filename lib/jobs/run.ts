@@ -9,6 +9,7 @@ import type { AiDeps } from "@/lib/ai";
 import {
   consoleLogger,
   dispatchDueNotifications,
+  loadTemplateOverrides,
   type Logger,
 } from "@/lib/notify/dispatch";
 import type { EmailSender } from "@/lib/notify/resend";
@@ -102,6 +103,11 @@ async function sendInvites(deps: JobDeps): Promise<HandlerResult> {
   const sentNos: string[] = [];
   let skipped = 0;
   let failed = 0;
+  // 관리자가 편집한 초대 문구(X14)가 있으면 그것으로 보낸다
+  const override = targets.some((x) => x.email)
+    ? ((await loadTemplateOverrides(deps.db, deps.logger)).get("invite") ??
+      null)
+    : null;
   for (const target of targets) {
     if (!target.email) {
       skipped += 1;
@@ -110,7 +116,7 @@ async function sendInvites(deps: JobDeps): Promise<HandlerResult> {
     const email = renderEmail(
       "invite",
       { invite_url: `${deps.appUrl.replace(/\/+$/, "")}/signup` },
-      { appUrl: deps.appUrl, recipientName: target.name },
+      { appUrl: deps.appUrl, recipientName: target.name, override },
     );
     const res = await deps.sender.send({
       to: target.email,
@@ -145,6 +151,7 @@ const HANDLERS: Record<
     | "extend_counselor_slots"
     | "students_lifecycle"
     | "policies_review_check"
+    | "purge_expired_invites"
   >,
   Handler
 > = {

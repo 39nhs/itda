@@ -1,5 +1,5 @@
 /**
- * 예약 작업 목록 (계획서 "데이터·예약 작업 파이프라인" 표 11개 + extend_counselor_slots).
+ * 예약 작업 목록 (계획서 "데이터·예약 작업 파이프라인" 표 11개 + extend_counselor_slots + purge_expired_invites).
  * DB 함수 public.job_kind와 같은 분류다. 바꾸면 두 곳을 같이 고친다.
  *
  * - sql: DB 안에서 끝난다. 서버는 RPC run_job 하나만 부른다 (pg_cron도 같은 함수를 부른다).
@@ -23,6 +23,8 @@ export const JOBS = {
   students_lifecycle: "sql",
   // 확장 X8 외부 지원사업: 마지막 확인 90일 경과 → 관리자 갱신 알림 (이름·시각 임의)
   policies_review_check: "sql",
+  // X14 데이터 정리: 만료된 초대 링크 정리 (purge_expired_data 옆, 매월 1일. 이름·시각은 임의)
+  purge_expired_invites: "sql",
 } as const;
 
 export type JobName = keyof typeof JOBS;

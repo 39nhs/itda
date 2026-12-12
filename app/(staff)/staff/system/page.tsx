@@ -41,6 +41,7 @@ import {
 } from "@/lib/data/staff-ops";
 import { t, type MessageKey } from "@/lib/i18n";
 import { JOB_NAMES, isJobName } from "@/lib/jobs/registry";
+import { ExtOpsTab } from "./ext-ops/ext-ops-tab";
 import {
   CounselorsPanel,
   FlagToggle,
@@ -57,10 +58,11 @@ const title = t("staff.pages.system.title");
 export const metadata: Metadata = { title };
 
 type SearchParams = Record<string, string | string[] | undefined>;
-type Tab = "jobs" | "flags" | "audit" | "ops";
+type Tab = "jobs" | "flags" | "audit" | "ops" | "advanced";
 type OpsSectionName = "roster" | "registrations" | "counselors" | "settings";
 
-const TABS: Tab[] = ["jobs", "flags", "audit", "ops"];
+// advanced: X14 운영 고도화 (./ext-ops)
+const TABS: Tab[] = ["jobs", "flags", "audit", "ops", "advanced"];
 const OPS_SECTIONS: OpsSectionName[] = [
   "roster",
   "registrations",
@@ -113,7 +115,10 @@ async function SystemContent({
           value,
           href:
             value === "jobs" ? "/staff/system" : `/staff/system?tab=${value}`,
-          label: t(`staff.ops.system.tabs.${value}`),
+          label:
+            value === "advanced"
+              ? t("staff.extops.tabLabel")
+              : t(`staff.ops.system.tabs.${value}`),
         }))}
       />
       {tab === "ops" ? (
@@ -138,6 +143,7 @@ async function SystemContent({
         ) : null}
         {tab === "ops" && section === "counselors" ? <CounselorsTab /> : null}
         {tab === "ops" && section === "settings" ? <SettingsTab /> : null}
+        {tab === "advanced" ? <ExtOpsTab sp={sp} /> : null}
       </div>
     </>
   );

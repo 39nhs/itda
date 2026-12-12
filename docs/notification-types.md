@@ -113,3 +113,12 @@ type 이름은 영어 snake_case로 임의로 정했다. 설계서 "알림 정�
 | risk_urgent | 담당 상담사 | 긴급 등급 진입 즉시. payload: graduate_id, reasons | 긴급 등급 진입 | E5 (feat/graduate-backend 이름에 맞춤) |
 | crisis_signal | 담당 상담사 | 마음 상태 1·위기 표현 즉시. payload: graduate_id. 메모 문장은 메일에 넣지 않음 | 마음 상태 1 응답·위기 표현 | E24 (feat/graduate-backend 이름에 맞춤) |
 | interview_result_check | 면접 중인 졸업생 | 면접 중 14일 뒤. 동의 필요(임의) | 면접 결과 확인 | E23 (feat/graduate-backend 이름에 맞춤) |
+
+## 상담사 핵심 화면 (3차: 대시보드·졸업생 상세·상담 기록·일괄 연락)
+
+`supabase/migrations/20261216004000_staff_core_screens.sql`. 일괄 연락 화면(`/staff/outreach`)이 `send_bulk_message`로 예약한다. 메일 템플릿은 `lib/notify/templates.ts`의 `bulk_message`(payload의 제목·본문을 그대로 씀).
+
+<!-- prettier-ignore -->
+| type | 받는 사람 | 시점 | 설계서 이벤트 | 만든 에픽 |
+| --- | --- | --- | --- | --- |
+| bulk_message | 상담사의 담당 졸업생 중 필터(상태·위험도·무응답 기간)에 맞는 사람 (target: 발송 묶음 id = bulk_messages.id). 종결, 연락 중단(`all` 꺼짐)·일괄 연락 수신 끔(`bulk_message` 꺼짐), 선택 동의 "상담사 연락" 끔, 메일 주소 없음은 예약하지 않음 | send_bulk_message 직후 (야간 금지·하루 한도는 발송기가 적용). payload: batch_id, template(템플릿 키), subject, body, counselor_id, counselor_name | (없음) 상담사·관리자 함수 표 send_bulk_message "일괄 연락" | 3차 staff-core |

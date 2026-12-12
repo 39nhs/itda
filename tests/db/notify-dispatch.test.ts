@@ -108,12 +108,19 @@ describe("알림 발송 대상 고르기와 결과 기록", () => {
       `update public.graduates set consent_optional = '{"notifications": true}' where user_id = $1`,
       [grad],
     );
+    await t.sql(
+      `select set_config('itda.skip_status_transition_check', 'on', false)`,
+    );
   });
   afterAll(() => t.close());
 
   beforeEach(async () => {
     await t.sql(`delete from public.notifications`);
     await t.sql(`delete from public.notification_prefs`);
+    // 연락 중단은 E23 트리거가 종결로 바꾸므로 테스트마다 되돌린다 (상태 전이표 검사는 세션에서 끔)
+    await t.sql(
+      `update public.graduates set status = 'active' where status <> 'active'`,
+    );
   });
 
   it("낮 시간의 졸업생 메일은 보낼 것(send)으로 고르고 상태는 pending으로 둔다", async () => {

@@ -336,7 +336,7 @@ $$;
 -- ───────────────────────────── 2. 알림 발송 ─────────────────────────────
 
 -- 발송할 때가 된(scheduled_at <= p_now) pending 알림을 골라 판정한다 (send_due_notifications의 1단계).
---   skipped  : 비활성 계정, 종결 상태, 연락 중단(notification_prefs 'all' 꺼짐), 종류별 수신 끔,
+--   skipped  : 비활성 계정, 연락 중단(notification_prefs 'all' 꺼짐 — E23은 이때 종결로 바꾼다), 종결 상태, 종류별 수신 끔,
 --              선택 동의가 필요한 type인데 동의 없음, payload.expires_at 지남, 알림톡(확장), 메일 주소 없음
 --   deferred : 졸업생 메일이 야간(notify.quiet_hours, 한국 시간) → 끝나는 시각으로,
 --              오늘(한국 날짜) 보낸 메일이 notify.daily_limit 이상 → 다음 날 야간이 끝나는 시각으로 미룸
@@ -432,10 +432,10 @@ begin
 
     if not r.is_active then
       decision := 'skipped'; reason := 'inactive';
-    elsif r.grad_status = 'closed' then
-      decision := 'skipped'; reason := 'closed';
     elsif r.pref_all is false then
       decision := 'skipped'; reason := 'contact_stopped';
+    elsif r.grad_status = 'closed' then
+      decision := 'skipped'; reason := 'closed';
     elsif r.pref_type is false then
       decision := 'skipped'; reason := 'pref_off';
     elsif r.role = 'graduate' and r.type = any (v_consent)

@@ -52,6 +52,17 @@ describe("prepare_recommendation_reasons / save_recommendation_reason", () => {
       );
       recs.push(rec);
     }
+    // E15가 합쳐진 DB면 홈 노출 순서(home_rank)가 있는 항목만 대상이다. 점수 순으로 매겨 둔다
+    const [{ has }] = await t.sql<{ has: boolean }>(
+      `select exists (select 1 from information_schema.columns
+                       where table_schema = 'public' and table_name = 'recommendations' and column_name = 'home_rank') as has`,
+    );
+    if (has)
+      await t.sql(
+        `update public.recommendations r set home_rank = x.n
+           from (select id, row_number() over (order by score desc) as n from public.recommendations) x
+          where x.id = r.id`,
+      );
     // 관심 없음을 누른 추천은 제외
     await t.sql(
       `update public.recommendations set dismissed_at = now() where id = $1`,

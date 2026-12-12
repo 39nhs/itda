@@ -18,6 +18,7 @@ create table auth.users (
   email text unique,
   raw_user_meta_data jsonb not null default '{}'::jsonb,
   raw_app_meta_data jsonb not null default '{}'::jsonb,
+  last_sign_in_at timestamptz, -- 실제 Supabase auth.users에 있는 컬럼 (purge_expired_data의 마지막 접속)
   created_at timestamptz not null default now()
 );
 

@@ -78,3 +78,38 @@ type 이름은 영어 snake_case로 임의로 정했다. 설계서 "알림 정�
 | crisis_signal | 담당 상담사 (없으면 관리자 큐) (target: crisis_signals.id) | submit_checkin에서 마음 상태 1 또는 settings `crisis.keywords` 키워드가 나온 즉시, 메일. payload: graduate_id, signal_id, sources(mood/keyword), due_at, after_hours. 메모 문장은 넣지 않음 | 마음 상태 1 응답·위기 표현 | E24 |
 | risk_urgent | 담당 상담사 (없으면 관리자 큐) (target: `graduate_id:YYYY-MM-DD`, 같은 날 한 번) | recompute_risk에서 등급이 긴급으로 바뀐 즉시. payload: graduate_id, reasons(조건 코드 목록) | 긴급 등급 진입 | E5 |
 | interview_result_check | 면접 중인 졸업생 (target: `interview:<status_history.id>`, 면접 중 진입 한 번당 한 번) | update_lifecycle에서 면접 중으로 바뀐 지 14일(settings `lifecycle.interview_followup_days`) 지났을 때. payload: entered_at. 같은 때 상담사 할 일(면접 결과)도 만든다 | 면접 결과 확인 | E23 |
+
+## 발송·예약 작업 (E17·E19)
+
+메일 발송은 `send_due_notifications`(10분마다)가 한다. `claim_due_notifications`가 `scheduled_at <= now()`이고 pending인 알림을 골라 판정하고, 서버(`lib/notify`)가 Resend로 보낸 뒤 `record_notification_result`로 결과를 남긴다.
+
+- 졸업생 메일만: 22~08시(한국 시간, `notify.quiet_hours`) 금지 → 08시로 미룸, 하루 `notify.daily_limit`(3)건 → 다음 날 08시로 미룸. 예외 type은 `notify.urgent_types` = `waitlist_promoted`, `confirm_due_soon`.
+- 건너뜀(skipped, `notifications.status_reason`): 연락 중단(`notification_prefs` type `all` 꺼짐) `contact_stopped`, 종류별 끔 `pref_off`, 선택 동의 필요 type(`notify.consent_types`)인데 동의 없음 `no_consent`, 종결 `closed`, 비활성 `inactive`, payload `expires_at` 지남 `expired`, 메일 주소 없음 `no_email`, Resend 키 없음 `no_api_key`, 테스트 환경 팀 주소 없음 `no_test_recipient`.
+- 실패: 일시 실패는 `notify.max_retries`(3)번까지 다음 회차에 다시 보내고 넘으면 failed. 받는 주소 오류는 반송(`bounced_at`)으로 바로 failed. 반송 `notify.bounce_limit`(3)번이면 `contact_check_needed()`에 나온다("연락처 확인 필요").
+- 앱 안 알림함 전용 알림은 `channel = 'in_app'`으로 예약하면 메일 없이 바로 sent가 된다.
+- 메일 템플릿은 `lib/notify/templates.ts`. 이 파일의 모든 type(위 에픽 섹션 포함)을 덮는다. 템플릿이 없는 type은 기본 템플릿("새 소식이 있어요" + 알림함 링크)으로 나가고 서버 로그에 경고가 남는다. 새 type을 더하면 템플릿도 더한다.
+- payload에 `expires_at`(ISO 시각)을 넣으면 그 시각이 지나거나 미룬 시각이 그 뒤일 때 보내지 않는다.
+
+<!-- prettier-ignore -->
+| type | 받는 사람 | 시점 | 설계서 이벤트 | 만든 에픽 |
+| --- | --- | --- | --- | --- |
+| invite | 명단의 미가입 졸업생 | send_invites(매일 09:00): invite_targets() 대상. notifications를 거치지 않고 바로 보냄. payload: invite_url | 가입 초대 | E17 (대상·기록은 E26) |
+| checkin_reminder | 졸업생 (target: `checkin_reminder:<마지막 체크인 id 또는 signup>`) | send_checkin_reminders(매일 10:00): graduates.next_checkin_at이 지남(격주는 14일, 필요할 때만은 보내지 않음). 동의 필요. payload: cycle_days | 체크인 리마인드 | E17 |
+| checkin_reminder_resend | 졸업생 (target: 첫 리마인드와 같음) | 첫 리마인드를 보낸 지 7일 지나도 새 체크인이 없으면 1회. 동의 필요. payload: cycle_days | 리마인드 재발송 | E17 |
+| weekly_digest | 상담사 (target: `weekly_digest:<ISO 주>`) | weekly_digest(매주 월 09:00). payload: urgent_count, no_response_count, counseling_count, deadline_count, task_count | 주간 요약 (무응답 표시 포함) | E17 |
+| monthly_report | 관리자 (target: `monthly_report:<YYYY-MM>`) | monthly_report(매월 1일 09:00). payload: monthly_report_data(지난달 학과별 현황, 프로그램별 경쟁률·수료율) | 월간 보고 | E17 |
+| crisis_followup_missing | 관리자 (target: `crisis_followup:<할 일 id>`) | crisis_followup_check(영업일 09:00): 기한이 지난 열린 위기 연락 할 일 중 신호 뒤 연락 기록이 없는 것. payload: task_id, graduate_id, counselor_name, signal_at, due_at | 위기 연락 미기록 | E17 |
+| job_failed | 관리자 (target: `job_failed:<job_runs id>`) | purge_expired_data·crisis_followup_check가 실패한 즉시 (`jobs.alert_on_failure`). payload: job_name, run_id, error | (없음) 계획서 예약 작업 표 "실패하면 관리자에게 즉시 알림" | E19 |
+
+템플릿만 만들어 두고 아직 예약하는 곳이 없는 type (만드는 에픽이 이 이름을 쓰면 바로 맞는 메일이 나간다):
+
+<!-- prettier-ignore -->
+| type | 받는 사람 | 시점 | 설계서 이벤트 | 만든 에픽 |
+| --- | --- | --- | --- | --- |
+| welcome | 졸업생 | 가입 직후. payload: counselor_name | 가입 환영 | (미정) 템플릿만 E17 |
+| recommendation_digest | 졸업생 | 주 1회 묶음. 동의 필요. payload: programs([{title}] 3개까지) | 추천 프로그램 도착 | (미정) 템플릿만 E17 |
+| program_starting | 확정자 | 시작 1일 전. payload: program_id, program_title, starts_at, location, materials, contact | 프로그램 시작 전 | (미정) 템플릿만 E17 |
+| no_response_flag | 담당 상담사 | 60일 무응답(지금은 주간 요약에 숫자로 포함). payload: count | 무응답 표시 | (미정) 템플릿만 E17 |
+| risk_urgent | 담당 상담사 | 긴급 등급 진입 즉시. payload: graduate_id, reasons | 긴급 등급 진입 | E5 (feat/graduate-backend 이름에 맞춤) |
+| crisis_signal | 담당 상담사 | 마음 상태 1·위기 표현 즉시. payload: graduate_id. 메모 문장은 메일에 넣지 않음 | 마음 상태 1 응답·위기 표현 | E24 (feat/graduate-backend 이름에 맞춤) |
+| interview_result_check | 면접 중인 졸업생 | 면접 중 14일 뒤. 동의 필요(임의) | 면접 결과 확인 | E23 (feat/graduate-backend 이름에 맞춤) |

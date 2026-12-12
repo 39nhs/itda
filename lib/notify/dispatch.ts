@@ -1,0 +1,166 @@
+/**
+ * send_due_notifications 본문: DB가 고른 알림을 메일로 보내고 결과를 기록한다.
+ *
+ * 1. claim_due_notifications(RPC): 동의·연락 중단·야간 금지·하루 한도를 DB가 판정하고, 건너뜀·미룸·앱 안 알림은 바로 기록
+ * 2. decision = send 인 건만 템플릿으로 메일을 만들어 보낸다
+ * 3. record_notification_result(RPC): sent / failed(재시도) / bounced(반송) / skipped
+ *
+ * 템플릿이 없는 type은 기본 템플릿으로 보내고 경고 로그를 남긴다 (다른 에픽이 다른 이름을 쓸 수 있음).
+ * 한 건이 실패해도 나머지는 계속 보낸다.
+ */
+import type { JobDb } from "@/lib/jobs/db";
+import type { EmailSender } from "./resend";
+import { renderEmail } from "./templates";
+
+export interface ClaimedNotification {
+  id: string;
+  user_id: string;
+  type: string;
+  target_id: string | null;
+  channel: string;
+  email: string | null;
+  name: string | null;
+  role: string | null;
+  payload: Record<string, unknown> | null;
+  retry_count: number;
+  decision: "send" | "deferred" | "skipped" | "in_app";
+  reason: string | null;
+  next_at: string | null;
+}
+
+export interface DispatchSummary {
+  claimed: number;
+  sent: number;
+  failed: number;
+  bounced: number;
+  skipped: number;
+  deferred: number;
+  inApp: number;
+  /** 템플릿이 없어 기본 템플릿으로 보낸 type 목록 */
+  defaultTemplateTypes: string[];
+  /** 결과 기록(RPC)에 실패한 건수 */
+  recordErrors: number;
+}
+
+export interface Logger {
+  info(message: string, meta?: Record<string, unknown>): void;
+  warn(message: string, meta?: Record<string, unknown>): void;
+  error(message: string, meta?: Record<string, unknown>): void;
+}
+
+export const consoleLogger: Logger = {
+  info: (m, meta) => console.info(`[notify] ${m}`, meta ?? ""),
+  warn: (m, meta) => console.warn(`[notify] ${m}`, meta ?? ""),
+  error: (m, meta) => console.error(`[notify] ${m}`, meta ?? ""),
+};
+
+export interface DispatchDeps {
+  db: JobDb;
+  sender: EmailSender;
+  appUrl: string;
+  logger?: Logger;
+  /** 한 번에 고를 최대 건수. 없으면 settings notify.batch_size */
+  limit?: number | null;
+  /** 테스트용 기준 시각 (ISO). 없으면 DB now() */
+  now?: string;
+}
+
+export async function dispatchDueNotifications(
+  deps: DispatchDeps,
+): Promise<DispatchSummary> {
+  const log = deps.logger ?? consoleLogger;
+  const args: Record<string, unknown> = { p_limit: deps.limit ?? null };
+  if (deps.now) args.p_now = deps.now;
+  const rows =
+    (await deps.db.rpc<ClaimedNotification[]>(
+      "claim_due_notifications",
+      args,
+    )) ?? [];
+
+  const summary: DispatchSummary = {
+    claimed: rows.length,
+    sent: 0,
+    failed: 0,
+    bounced: 0,
+    skipped: 0,
+    deferred: 0,
+    inApp: 0,
+    defaultTemplateTypes: [],
+    recordErrors: 0,
+  };
+
+  for (const row of rows) {
+    if (row.decision === "deferred") {
+      summary.deferred += 1;
+      continue;
+    }
+    if (row.decision === "skipped") {
+      summary.skipped += 1;
+      continue;
+    }
+    if (row.decision === "in_app") {
+      summary.inApp += 1;
+      continue;
+    }
+
+    const email = renderEmail(row.type, row.payload, {
+      appUrl: deps.appUrl,
+      recipientName: row.name,
+      recipientRole: row.role,
+    });
+    if (email.usedDefault) {
+      if (!summary.defaultTemplateTypes.includes(row.type))
+        summary.defaultTemplateTypes.push(row.type);
+      log.warn("템플릿이 없는 알림 type이라 기본 템플릿으로 보냅니다", {
+        type: row.type,
+        notificationId: row.id,
+      });
+    }
+
+    const result = await deps.sender.send({
+      to: row.email ?? "",
+      subject: email.subject,
+      text: email.text,
+      html: email.html,
+      idempotencyKey: `notification:${row.id}:${row.retry_count}`,
+    });
+
+    let p_result: "sent" | "failed" | "bounced" | "skipped";
+    let p_reason: string | null = null;
+    let p_provider_id: string | null = null;
+    if (result.status === "sent") {
+      p_result = "sent";
+      p_provider_id = result.providerId;
+      summary.sent += 1;
+    } else if (result.status === "skipped") {
+      p_result = "skipped";
+      p_reason = result.reason;
+      summary.skipped += 1;
+    } else if (result.permanent) {
+      p_result = "bounced";
+      p_reason = result.reason;
+      summary.bounced += 1;
+    } else {
+      p_result = "failed";
+      p_reason = result.reason;
+      summary.failed += 1;
+    }
+
+    try {
+      await deps.db.rpc("record_notification_result", {
+        p_id: row.id,
+        p_result,
+        p_reason,
+        p_provider_id,
+      });
+    } catch (error) {
+      summary.recordErrors += 1;
+      log.error("발송 결과 기록 실패", {
+        notificationId: row.id,
+        error: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  return summary;
+}

@@ -49,6 +49,9 @@
 | `/staff/programs`              | 프로그램·공고 관리         | 관리자        | `app/(staff)/staff/programs/page.tsx`              | 완성 |
 | `/staff/stats`                 | 통계                       | 상담사·관리자 | `app/(staff)/staff/stats/page.tsx`                 | 완성 |
 | `/staff/system`                | 시스템 (+ "운영" 탭)       | 관리자        | `app/(staff)/staff/system/page.tsx`                | 완성 |
+| 경로                           | 화면                       | 사용자        | 파일                                               | 상태    |
+| ------------------------------ | -------------------------- | ------------- | -------------------------------------------------- | ------- |
+| `/staff/reports`               | 학과 리포트 (확장 X5)      | 관리자·교수   | `app/(reports)/staff/reports/page.tsx`             | 완료    |
 
 `/staff`는 `/staff/dashboard`로 보낸다(`next.config.ts`의 redirects).
 `/staff/counseling/schedule`은 `[id]` 경로에 id 대신 `schedule`을 넣은 것으로, 상담을 고르지 않고 "내 일정" 탭만 연다(임의).

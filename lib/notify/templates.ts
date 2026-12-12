@@ -841,6 +841,27 @@ export const TEMPLATES: Record<string, TemplateDef> = {
       };
     },
   },
+  // 확장 X5: 매월 1일 학과 리포트. 교수는 학과별(payload.dept), 관리자는 달마다 한 번(payload.dept_count)
+  dept_report: {
+    audience: "staff",
+    event: "(없음) 학과 리포트 도착",
+    render: (v, link) => {
+      const month = v.str("month", "지난달");
+      const dept = v.str("dept", "");
+      const query = dept
+        ? `?dept=${encodeURIComponent(dept)}&month=${encodeURIComponent(month)}`
+        : "";
+      return {
+        subject: dept
+          ? `[학과 리포트] ${dept} ${month} 리포트가 준비됐어요`
+          : `[학과 리포트] ${month} 학과 리포트 ${v.num("dept_count") ?? 0}개가 준비됐어요`,
+        lines: [
+          "개인을 알아볼 수 없는 학과 집계만 담았고, 5명 미만인 칸은 가렸어요.",
+          `리포트 보기: ${link(`/staff/reports${query}`)}`,
+        ],
+      };
+    },
+  },
   crisis_followup_missing: {
     audience: "staff",
     event: "위기 연락 미기록",

@@ -10,7 +10,8 @@ import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
-export type Role = "graduate" | "counselor" | "admin";
+/** professor: 학과 교수·조교 (확장 X5). 학과 리포트(/staff/reports)만 쓴다. */
+export type Role = "graduate" | "counselor" | "admin" | "professor";
 
 export type CurrentUser = {
   id: string;
@@ -32,7 +33,13 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     .eq("id", auth.user.id)
     .maybeSingle();
   if (!row) {
-    return { id: auth.user.id, email: auth.user.email ?? null, name: null, role: "graduate", isActive: true };
+    return {
+      id: auth.user.id,
+      email: auth.user.email ?? null,
+      name: null,
+      role: "graduate",
+      isActive: true,
+    };
   }
   return {
     id: row.id as string,
@@ -52,13 +59,29 @@ export async function requireUser(next?: string): Promise<CurrentUser> {
   return user;
 }
 
-/** 역할이 맞아야 한다. 졸업생이 상담사 화면에 오면 /home, 상담사가 졸업생 화면에 오면 /staff/dashboard로 보낸다. */
-export async function requireRole(roles: Role[], next?: string): Promise<CurrentUser> {
+/** 역할의 첫 화면: 졸업생 /home, 교수 /staff/reports, 상담사·관리자 /staff/dashboard */
+export function homePathForRole(role: Role): string {
+  if (role === "graduate") return "/home";
+  if (role === "professor") return "/staff/reports";
+  return "/staff/dashboard";
+}
+
+/**
+ * 역할이 맞아야 한다. 맞지 않으면 그 역할의 첫 화면으로 보낸다
+ * (졸업생 → /home, 교수 → /staff/reports, 상담사·관리자 → /staff/dashboard).
+ */
+export async function requireRole(
+  roles: Role[],
+  next?: string,
+): Promise<CurrentUser> {
   const user = await requireUser(next);
   if (!roles.includes(user.role)) {
-    redirect(user.role === "graduate" ? "/home" : "/staff/dashboard");
+    redirect(homePathForRole(user.role));
   }
   return user;
 }
 
 export const STAFF_ROLES: Role[] = ["counselor", "admin"];
+
+/** 학과 리포트 화면(/staff/reports)을 쓰는 역할 */
+export const REPORT_ROLES: Role[] = ["admin", "professor"];

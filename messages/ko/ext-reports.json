@@ -1,1 +1,156 @@
-{}
+{
+  "staff": {
+    "reports": {
+      "nav": "학과 리포트",
+      "title": "학과 리포트",
+      "description": "매월 1일에 지난달 학과 리포트를 만들어요. 개인을 알아볼 수 없는 집계만 담고, 5명 미만인 칸은 가려요.",
+      "under5": "5명 미만",
+      "dash": "-",
+      "loading": "불러오는 중이에요",
+      "loadError": "리포트를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.",
+      "filter": {
+        "label": "리포트 고르기",
+        "dept": "학과",
+        "month": "달",
+        "apply": "보기"
+      },
+      "noDepts": "아직 담당 학과가 지정되지 않았어요. 관리자에게 학과 지정을 요청해 주세요.",
+      "noReports": "아직 만들어진 리포트가 없어요. 리포트는 매월 1일에 지난달 기준으로 만들어져요.",
+      "noReport": "{dept} {month} 리포트가 없어요. 다른 달을 골라 주세요.",
+      "heading": "{dept} · {month}",
+      "generatedAt": "만든 시각",
+      "maskNote": "1~4명인 칸은 \"5명 미만\"으로 가렸어요. 비율도 분모나 분자가 5명 미만이면 가려요.",
+      "summary": {
+        "title": "학과 요약",
+        "notEmployed": "미취업 졸업생 수 (달 말 기준)",
+        "change": "지난달 대비 변화",
+        "checkinRate": "체크인 응답률",
+        "graduates": "졸업생 수",
+        "changeValue": "{sign}{value}명"
+      },
+      "status": {
+        "title": "상태 분포",
+        "description": "달 말 기준 라이프사이클 상태별 인원이에요.",
+        "status": "상태",
+        "count": "인원"
+      },
+      "programs": {
+        "title": "프로그램 참여",
+        "applied": "신청",
+        "selected": "선발",
+        "completed": "수료",
+        "top": "학과 졸업생에게 인기 있던 프로그램",
+        "topEmpty": "이 달에 신청한 프로그램이 없어요.",
+        "program": "프로그램",
+        "applicants": "신청 인원"
+      },
+      "counseling": {
+        "title": "상담",
+        "description": "관리자에게만 보이는 항목이에요.",
+        "sessions": "상담 건수",
+        "counseled": "상담한 졸업생",
+        "applyRate": "상담 후 30일 안 신청 비율"
+      },
+      "employment": {
+        "title": "취업 확인",
+        "confirmed": "이번 달 취업 확인 수",
+        "retention": "6개월 유지 비율",
+        "retentionUnavailable": "사후관리 기능이 켜지면 계산해요"
+      },
+      "count": "{n}명",
+      "cases": "{n}건",
+      "rate": "{n}%",
+      "regenerate": {
+        "title": "리포트 다시 만들기",
+        "description": "지난달 리포트를 지금 데이터로 다시 만들어요. 알림은 보내지 않아요.",
+        "submit": "다시 만들기",
+        "pending": "만드는 중이에요",
+        "done": "{month} 리포트 {n}개를 만들었어요."
+      },
+      "recommend": {
+        "title": "추천 요청",
+        "description": "학과가 졸업생에게 추천하고 싶은 공고를 적어 주세요. 관리자가 검토한 뒤 채용공고로 올려요.",
+        "dept": "학과",
+        "company": "회사·기관",
+        "jobTitle": "공고 제목",
+        "tags": "직무 태그",
+        "tagsHint": "쉼표로 나눠 적어 주세요 (10개까지)",
+        "region": "지역",
+        "regionNone": "고르지 않음",
+        "deadline": "마감일",
+        "sourceUrl": "공고 링크",
+        "note": "추천 이유",
+        "noteHint": "졸업생 개인 이름은 적지 말아 주세요.",
+        "submit": "추천 요청 보내기",
+        "pending": "보내는 중이에요",
+        "done": "추천 요청을 보냈어요. 관리자가 검토한 뒤 알려 드려요.",
+        "duplicate": "같은 요청이 이미 검토를 기다리고 있어요.",
+        "listTitle": "추천 요청 목록",
+        "empty": "아직 추천 요청이 없어요.",
+        "requestedAt": "요청 시각",
+        "statusLabel": "상태",
+        "statuses": {
+          "pending": "검토 대기",
+          "approved": "공고 등록",
+          "rejected": "반려"
+        },
+        "reviewReason": "검토 메모",
+        "approve": "승인하고 공고 등록",
+        "reject": "반려",
+        "reasonLabel": "반려 사유",
+        "reasonPlaceholder": "반려할 때는 사유를 적어 주세요",
+        "approved": "승인했어요. 채용공고에 올렸어요.",
+        "rejected": "반려했어요.",
+        "errors": {
+          "company": "회사·기관 이름을 100자 안으로 적어 주세요.",
+          "title": "공고 제목을 100자 안으로 적어 주세요.",
+          "source_url": "공고 링크는 http:// 또는 https://로 시작해야 해요.",
+          "note": "추천 이유는 500자 안으로, HTML 없이 적어 주세요.",
+          "region": "지역을 다시 골라 주세요.",
+          "tags": "태그는 10개까지, 하나에 30자 안으로 적어 주세요.",
+          "deadline": "마감일을 다시 확인해 주세요."
+        }
+      },
+      "professors": {
+        "title": "교수 계정·학과",
+        "description": "학과 교수·조교 계정에 볼 학과를 지정해요. 교수는 지정된 학과의 집계 리포트와 추천 요청만 볼 수 있어요.",
+        "email": "계정 이메일",
+        "depts": "학과",
+        "deptsHint": "쉼표로 나눠 적어 주세요",
+        "submit": "지정하기",
+        "pending": "저장하는 중이에요",
+        "done": "교수 계정과 학과를 저장했어요.",
+        "unchanged": "바뀐 내용이 없어요.",
+        "userNotFound": "이 이메일로 가입한 계정이 없어요. 먼저 계정을 만들어 주세요.",
+        "empty": "아직 교수 계정이 없어요.",
+        "name": "이름",
+        "inactive": "비활성"
+      },
+      "employmentExport": {
+        "title": "취업통계 대응 CSV",
+        "description": "상담사가 확인한 취업 정보(회사, 직무, 입사일, 확인 방법)를 학번과 함께 내려받아요. 관리자만 받을 수 있고, 내려받으면 감사 로그에 남아요.",
+        "from": "확인일 시작",
+        "to": "확인일 끝",
+        "reason": "내려받는 사유",
+        "reasonPlaceholder": "예: 2027년 취업통계조사 대조",
+        "submit": "CSV 내려받기",
+        "pending": "만드는 중이에요",
+        "done": "{n}건을 내려받았어요.",
+        "fileTitle": "취업통계 대응 취업 확인 목록",
+        "columns": {
+          "studentNo": "학번",
+          "company": "회사",
+          "jobTitle": "직무",
+          "startDate": "입사일",
+          "verifyMethod": "확인 방법",
+          "verifiedAt": "확인 시각(KST)",
+          "endDate": "퇴사일"
+        },
+        "methods": {
+          "proof": "증빙 확인",
+          "counselor": "본인 등록 + 상담사 확인"
+        }
+      }
+    }
+  }
+}

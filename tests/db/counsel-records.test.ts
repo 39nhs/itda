@@ -30,7 +30,7 @@ describe("log_contact", () => {
       "phone",
       "referred",
     ]);
-    expect(r).toMatchObject({ duplicate: false, risk_recomputed: false });
+    expect(r).toMatchObject({ duplicate: false, risk_recomputed: true });
     const [row] = await t.sql<{ result: string; counselor_id: string }>(
       `select result, counselor_id from public.contacts where id = $1`,
       [r.contact_id],
@@ -64,27 +64,24 @@ describe("log_contact", () => {
     ).rejects.toThrow(/invalid_input/);
   });
 
-  it("recompute_risk가 있으면 부른다", async () => {
-    await t.sql(`
-      create function public.recompute_risk(p_graduate_id uuid) returns void
-      language sql security definer set search_path = '' as $$
-        update public.risk_scores set computed_at = now(), reasons = '["recomputed"]' where graduate_id = p_graduate_id
-      $$`);
-    try {
-      const r = await call(t, w.c1, "log_contact($1, $2, $3)", [
-        w.gradA,
-        "email",
-        "no_answer",
-      ]);
-      expect(r.risk_recomputed).toBe(true);
-      const [row] = await t.sql<{ reasons: string[] }>(
-        `select reasons from public.risk_scores where graduate_id = $1`,
-        [w.gradA],
-      );
-      expect(row.reasons).toEqual(["recomputed"]);
-    } finally {
-      await t.sql(`drop function public.recompute_risk(uuid)`);
-    }
+  it("recompute_risk(E5)를 부른다", async () => {
+    // recompute_risk는 20261215003000_graduate_backend.sql에 있다 (E5)
+    await t.sql(
+      `update public.risk_scores set computed_at = '2000-01-01', reasons = '["old"]' where graduate_id = $1`,
+      [w.gradA],
+    );
+    const r = await call(t, w.c1, "log_contact($1, $2, $3)", [
+      w.gradA,
+      "email",
+      "no_answer",
+    ]);
+    expect(r.risk_recomputed).toBe(true);
+    const [row] = await t.sql<{ reasons: { code: string }[]; year: number }>(
+      `select reasons, extract(year from computed_at)::int as year from public.risk_scores where graduate_id = $1`,
+      [w.gradA],
+    );
+    expect(row.year).toBeGreaterThan(2000);
+    expect(row.reasons.every((x) => typeof x.code === "string")).toBe(true);
   });
 });
 

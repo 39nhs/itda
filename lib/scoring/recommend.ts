@@ -299,7 +299,8 @@ export function recommend(
 
   for (const p of input.programs) {
     const reasons: ExclusionReason[] = [];
-    if (now >= toTime(p.apply_closes_at)) reasons.push("closed");
+    if (p.status === "운영 취소" || now >= toTime(p.apply_closes_at))
+      reasons.push("closed");
     if (!checkEligibility(input.graduate, p.eligibility, input.now).eligible)
       reasons.push("not_eligible");
     if (

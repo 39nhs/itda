@@ -84,6 +84,9 @@ export type ProgramType = (typeof PROGRAM_TYPES)[number];
 /** programs.selection_type */
 export type SelectionType = "선착순" | "선발형" | "추천형";
 
+/** programs.status (추가 컬럼). 운영 취소된 프로그램은 추천하지 않는다. */
+export type ProgramStatus = "운영" | "신청 일시 중지" | "운영 취소";
+
 /** applications.status */
 export const APPLICATION_STATUSES = [
   "접수",
@@ -158,6 +161,8 @@ export interface Program {
   region?: string | null;
   employment_type?: EmploymentType | null;
   created_at?: DateLike | null;
+  /** programs.status. 없으면 운영 중으로 본다. "운영 취소"는 추천에서 마감(closed)으로 뺀다. */
+  status?: ProgramStatus | null;
 }
 
 export interface JobPosting {

@@ -67,3 +67,14 @@ type 이름은 영어 snake_case로 임의로 정했다. 설계서 "알림 정�
 | registration_approved             | 졸업생      | 관리자가 가입(확인 대기)을 승인한 즉시                                                                  | 없음 (임의 값: 가입 승인 큐)                                  | E26       |
 | registration_rejected             | 졸업생      | 관리자가 가입(확인 대기)을 거절한 즉시                                                                  | 없음 (임의 값: 가입 승인 큐)                                  | E26       |
 | counselor_changed                 | 졸업생      | 담당 상담사가 바뀐 즉시 (재배정 한 번마다 target_id 새로 만듦)                                          | 담당 상담사 변경                                              | E26       |
+
+## 체크인·위험도·추천·라이프사이클·위기 대응 (E4·E5·E15·E23·E24)
+
+`supabase/migrations/20261215003000_graduate_backend.sql`. 직원에게 가는 알림은 담당 상담사가 받고, 담당이 없으면(학과 기본 상담사도 없으면) 활성 관리자 전원이 `payload.admin_queue = true`로 받는다.
+
+<!-- prettier-ignore -->
+| type | 받는 사람 | 시점 | 설계서 이벤트 | 만든 에픽 |
+| --- | --- | --- | --- | --- |
+| crisis_signal | 담당 상담사 (없으면 관리자 큐) (target: crisis_signals.id) | submit_checkin에서 마음 상태 1 또는 settings `crisis.keywords` 키워드가 나온 즉시, 메일. payload: graduate_id, signal_id, sources(mood/keyword), due_at, after_hours. 메모 문장은 넣지 않음 | 마음 상태 1 응답·위기 표현 | E24 |
+| risk_urgent | 담당 상담사 (없으면 관리자 큐) (target: `graduate_id:YYYY-MM-DD`, 같은 날 한 번) | recompute_risk에서 등급이 긴급으로 바뀐 즉시. payload: graduate_id, reasons(조건 코드 목록) | 긴급 등급 진입 | E5 |
+| interview_result_check | 면접 중인 졸업생 (target: `interview:<status_history.id>`, 면접 중 진입 한 번당 한 번) | update_lifecycle에서 면접 중으로 바뀐 지 14일(settings `lifecycle.interview_followup_days`) 지났을 때. payload: entered_at. 같은 때 상담사 할 일(면접 결과)도 만든다 | 면접 결과 확인 | E23 |

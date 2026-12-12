@@ -13,7 +13,8 @@ export type RiskConditionCode =
   | "no_response_60d"
   | "low_mood"
   | "resting"
-  | "no_counseling";
+  | "no_counseling"
+  | "crisis_signal";
 
 /** 경과 기간 점수로 보고 군 복무·해외 체류 중 멈출 수 있는 항목 */
 export type ElapsedItem = "unemployed" | "no_response";
@@ -74,6 +75,7 @@ export const RISK_CONDITION_LABELS: Record<RiskConditionCode, string> = {
   low_mood: "마음 상태 낮음",
   resting: "쉬는 중",
   no_counseling: "상담 이력 없음",
+  crisis_signal: "위기 신호",
 };
 
 export interface RiskInput {
@@ -84,6 +86,11 @@ export interface RiskInput {
   latestCheckin: Pick<Checkin, "status" | "mood" | "created_at"> | null;
   /** 상담 이력으로 인정하는 counseling_sessions 수 (어떤 상태를 셀지는 호출하는 쪽이 정한다) */
   counselingCount: number;
+  /**
+   * 위기 대응 프로토콜: 마음 상태 1 또는 위기 표현 뒤 상담사가 아직 연락(위기 연락 할 일 완료)하지 않았으면 true.
+   * 점수는 더하지 않고 등급만 긴급으로 올린다("대시보드 '긴급'"). 이유 태그 crisis_signal(0점)을 붙인다.
+   */
+  crisisOpen?: boolean;
   now: DateLike;
 }
 
@@ -157,6 +164,10 @@ export function computeRisk(
   // 5. 상담 이력 없음
   if (input.counselingCount <= 0) add("no_counseling", c.noCounselingPoints);
 
+  // 6. 위기 신호 (점수 없음, 등급만 긴급)
+  if (input.crisisOpen) add("crisis_signal", 0);
+
   const score = reasons.reduce((s, r) => s + r.points, 0);
-  return { score, level: riskLevel(score, c), reasons, paused };
+  const level = input.crisisOpen ? "긴급" : riskLevel(score, c);
+  return { score, level, reasons, paused };
 }

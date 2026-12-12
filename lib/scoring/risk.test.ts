@@ -304,4 +304,19 @@ describe("위험도: 경계값과 세부 규칙", () => {
     expect(computeRisk(demo, { urgentMin: 7 }).level).toBe("주의");
     expect(computeRisk(demo, { lowMoodPoints: 4 }).score).toBe(7);
   });
+
+  it("위기 신호가 열려 있으면 점수는 그대로, 등급만 긴급 (태그 crisis_signal 0점)", () => {
+    const r = computeRisk({
+      ...make({ checkin: { mood: 1 } }),
+      crisisOpen: true,
+    });
+    expect(r.score).toBe(3);
+    expect(r.level).toBe("긴급");
+    expect(r.reasons.at(-1)).toEqual({
+      code: "crisis_signal",
+      label: "위기 신호",
+      points: 0,
+    });
+    expect(computeRisk(make({ checkin: { mood: 1 } })).level).toBe("주의");
+  });
 });

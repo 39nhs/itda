@@ -328,6 +328,21 @@ describe("추천 제외 조건", () => {
     ]);
   });
 
+  it("운영 취소된 프로그램은 마감으로 뺀다", () => {
+    const r2 = recommend(
+      base({
+        programs: [
+          program("x", { status: "운영 취소" }),
+          program("y", { status: "신청 일시 중지" }),
+        ],
+      }),
+    );
+    expect(r2.excluded).toEqual([
+      { item_type: "program", item_id: "x", reasons: ["closed"] },
+    ]);
+    expect(r2.ranked.map((i) => i.item_id)).toEqual(["y"]);
+  });
+
   it("제한 기간이 끝났으면 선발형도 추천", () => {
     const r2 = recommend(
       base({

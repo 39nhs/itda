@@ -1,1 +1,378 @@
-{}
+{
+  "staff": {
+    "extops": {
+      "tabLabel": "운영 고도화",
+      "sections": {
+        "label": "운영 고도화 메뉴",
+        "status": "시스템 상태",
+        "maintenance": "점검·대기열",
+        "mail": "메일 발송 큐",
+        "notices": "공지 배너",
+        "templates": "알림 문구",
+        "calendar": "운영 캘린더",
+        "cleanup": "데이터 정리",
+        "changelog": "변경 내역",
+        "viewAs": "졸업생 화면 보기"
+      },
+      "common": {
+        "dash": "–",
+        "save": "저장",
+        "saving": "저장 중…",
+        "delete": "삭제",
+        "cancel": "취소",
+        "saved": "저장했어요.",
+        "kstNote": "시각은 모두 한국 시간(KST)이에요.",
+        "bannedTerm": "졸업생에게 보이는 문구에 쓰지 않는 말이 있어요: {terms}",
+        "staffBannedTerm": "화면에 쓰지 않는 말이 있어요: {terms}",
+        "badTime": "시각 형식이 맞지 않아요.",
+        "viewExpired": "보기 시간이 끝났어요. 시스템 메뉴에서 사유를 적고 다시 시작해 주세요."
+      },
+      "status": {
+        "title": "시스템 상태",
+        "description": "DB, 메일, AI, 예약 작업의 마지막 성공 시각과 최근 오류 수예요.",
+        "window": "최근 {hours}시간 집계",
+        "db": "DB",
+        "dbOk": "응답함",
+        "dbLastWrite": "마지막 작업 기록",
+        "mail": "메일",
+        "mailLastSent": "마지막 발송 성공",
+        "mailSentRecent": "최근 보낸 메일",
+        "mailFailed": "최근 실패",
+        "mailBounced": "최근 반송",
+        "mailPending": "보낼 차례를 기다리는 메일",
+        "mailOverdue": "보낼 시각이 30분 넘게 지난 메일",
+        "mailOverdueWarn": "보낼 시각이 지난 메일이 있어요. 예약 작업 send_due_notifications가 돌고 있는지 확인해 주세요.",
+        "ai": "AI",
+        "aiLastCall": "마지막 호출 성공",
+        "aiCalls": "최근 호출",
+        "aiTokens": "최근 사용 토큰",
+        "aiSwitches": "기능 스위치: 상담 요약 {summary} · 추천 이유 {reason}",
+        "on": "켜짐",
+        "off": "꺼짐",
+        "aiErrorsNote": "AI 호출 실패는 따로 기록하지 않아요. 실패한 요약은 상담 화면의 다시 요약 버튼으로 처리해요.",
+        "count": "{count}건",
+        "none": "기록 없음",
+        "jobs": "예약 작업",
+        "col": {
+          "job": "작업",
+          "lastRun": "마지막 실행",
+          "lastSuccess": "마지막 성공",
+          "errors": "최근 오류",
+          "lastError": "마지막 오류"
+        },
+        "running": "실행 중",
+        "neverRun": "아직 실행 기록 없음",
+        "loadFailed": "상태를 읽지 못했어요. DB 연결을 확인해 주세요."
+      },
+      "maintenance": {
+        "title": "점검 모드",
+        "description": "전체 또는 신청 기능만 막고 안내 문구를 보여 줘요. 관리자는 점검 중에도 모든 화면을 쓸 수 있어요. 바꾼 뒤 최대 15초 안에 모든 서버에 반영돼요.",
+        "current": "지금 상태",
+        "scopeLabel": "막을 범위",
+        "scope": {
+          "off": "꺼짐",
+          "apply": "신청 기능만",
+          "all": "전체 (관리자 외)"
+        },
+        "message": "안내 문구 (졸업생에게 보여요)",
+        "messageHint": "예: 신청 화면을 점검하고 있어요. 다시 여는 시각은 공지로 알려 드려요.",
+        "messageRequired": "점검을 켤 때는 안내 문구를 적어 주세요.",
+        "endsAt": "예상 종료 시각 (선택, 한국 시간)",
+        "save": "점검 모드 저장",
+        "done": "점검 모드를 저장했어요: {scope}",
+        "confirmAll": "전체 점검은 관리자 외 모든 사용자의 접속을 막아요."
+      },
+      "queue": {
+        "title": "접속 대기열",
+        "description": "신청 오픈 때 DB가 버거우면 켜요. 켠 시각부터 {interval}초마다 {batch}명씩 신청 화면에 들여보내고, 들어간 사람은 {pass}분 동안 다시 기다리지 않아요. 숫자는 규칙 설정값 ops.queue에서 바꿔요.",
+        "state": "지금: {state}",
+        "turnOn": "대기열 켜기",
+        "turnOff": "대기열 끄기",
+        "done": "접속 대기열을 {state} 했어요.",
+        "on": "켜짐",
+        "off": "꺼짐",
+        "restartNote": "껐다가 다시 켜면 순서가 처음부터 다시 매겨져요."
+      },
+      "mail": {
+        "title": "메일 발송 큐",
+        "description": "보낼 차례를 기다리는 메일과 실패한 메일이에요. 메일 주소는 가려서 보여요.",
+        "filterLabel": "보기",
+        "filter": {
+          "all": "대기·실패",
+          "pending": "대기",
+          "failed": "실패",
+          "bounced": "반송"
+        },
+        "empty": "해당하는 메일이 없어요.",
+        "col": {
+          "user": "받는 사람",
+          "email": "메일",
+          "type": "알림 종류",
+          "status": "상태",
+          "reason": "이유",
+          "retry": "재시도",
+          "scheduled": "보낼 시각",
+          "action": "처리"
+        },
+        "status": {
+          "pending": "대기",
+          "failed": "실패",
+          "sent": "보냄",
+          "skipped": "건너뜀"
+        },
+        "bounced": "반송",
+        "requeue": "다시 보내기",
+        "requeueTitle": "이 메일을 다시 보낼까요?",
+        "requeueBody": "대기로 되돌려 다음 발송 회차(10분 안)에 보내요. 반송된 메일이면 주소를 먼저 확인해 주세요.",
+        "requeueDone": "대기로 되돌렸어요. 다음 발송 회차에 보내요.",
+        "requeueAlready": "이미 대기 중인 메일이에요.",
+        "sendNowTitle": "지금 보내기",
+        "sendNowHint": "다음 회차를 기다리지 않고 발송 작업(send_due_notifications)을 바로 돌려요. 야간·하루 한도 규칙은 그대로 지켜요.",
+        "bouncedTitle": "반송된 주소",
+        "bouncedDescription": "반송이 규칙 설정값 notify.bounce_limit번 이상 쌓이면 \"연락처 확인 필요\"로 표시돼요. 주소를 고친 뒤 실패한 메일을 다시 보내요.",
+        "bouncedEmpty": "반송된 주소가 없어요.",
+        "bounceCount": "반송 수",
+        "lastBounced": "마지막 반송",
+        "needsCheck": "연락처 확인 필요"
+      },
+      "notices": {
+        "title": "공지 배너",
+        "description": "기간을 정해 졸업생 홈 위나 상담사 화면 위에 공지를 띄워요. 장애 때는 \"주의\"로 올려요.",
+        "add": "새 공지",
+        "edit": "고치기",
+        "body": "공지 내용 (300자까지)",
+        "audience": "보일 곳",
+        "audienceOptions": {
+          "graduate": "졸업생 홈",
+          "staff": "상담사·관리자 화면",
+          "all": "둘 다"
+        },
+        "tone": "종류",
+        "toneOptions": {
+          "info": "안내",
+          "warning": "주의"
+        },
+        "startsAt": "시작 (한국 시간)",
+        "endsAt": "끝 (한국 시간)",
+        "save": "공지 저장",
+        "saved": "공지를 저장했어요.",
+        "deleted": "공지를 지웠어요.",
+        "deleteTitle": "이 공지를 지울까요?",
+        "deleteBody": "지우면 바로 화면에서 사라져요.",
+        "empty": "등록한 공지가 없어요.",
+        "invalidPeriod": "끝나는 시각은 시작 시각보다 뒤여야 해요.",
+        "state": {
+          "active": "보이는 중",
+          "scheduled": "예정",
+          "ended": "끝남"
+        },
+        "col": {
+          "body": "내용",
+          "audience": "보일 곳",
+          "period": "기간",
+          "state": "상태",
+          "action": "처리"
+        },
+        "bannerLabel": "공지"
+      },
+      "templates": {
+        "title": "알림 문구",
+        "description": "알림 메일의 제목과 본문을 바꿔요. 저장한 문구가 있으면 발송기가 그것을 먼저 쓰고, 없으면 기본 문구를 써요.",
+        "varsHint": "쓸 수 있는 변수: {{이름}}(받는 사람 이름), {{프로그램}}(프로그램 이름). 본문에 링크가 없으면 기본 문구의 첫 링크를 \"바로 가기\"로 붙이고, 인사말과 수신 설정 안내는 항상 붙어요.",
+        "col": {
+          "type": "알림 종류",
+          "event": "이벤트",
+          "audience": "받는 사람",
+          "state": "문구"
+        },
+        "audience": {
+          "graduate": "졸업생",
+          "staff": "상담사·관리자"
+        },
+        "state": {
+          "custom": "편집함",
+          "code": "기본 문구"
+        },
+        "edit": "편집",
+        "editTitle": "{type} 문구 편집",
+        "codeSubject": "기본 제목: {subject}",
+        "subject": "제목",
+        "body": "본문",
+        "save": "문구 저장",
+        "saved": "문구를 저장했어요.",
+        "reset": "기본 문구로 되돌리기",
+        "resetDone": "기본 문구로 되돌렸어요.",
+        "unknownType": "모르는 알림 종류예요.",
+        "issues": {
+          "subject_required": "제목을 적어 주세요.",
+          "body_required": "본문을 적어 주세요.",
+          "subject_too_long": "제목은 {max}자까지 쓸 수 있어요.",
+          "body_too_long": "본문은 {max}자까지 쓸 수 있어요.",
+          "unknown_var": "모르는 변수예요: {name}",
+          "banned_term": "쓰지 않는 말이 있어요: {term}"
+        }
+      },
+      "calendar": {
+        "title": "연간 운영 캘린더",
+        "description": "해마다 반복하는 8가지 일정의 날짜예요(한국 날짜). 기본 날짜는 임의로 정한 값이라 학사 일정에 맞춰 바꿔 주세요.",
+        "periods": "날짜",
+        "periodsHint": "MM-DD~MM-DD, 여러 개는 쉼표로. 하루면 MM-DD만.",
+        "day": "매월 며칠 (1~28)",
+        "note": "메모 (담당자·연락처 등)",
+        "save": "캘린더 저장",
+        "saved": "운영 캘린더를 저장했어요.",
+        "invalid": "{item}의 날짜 형식이 맞지 않아요: {value}",
+        "invalidDay": "매월 날짜는 1~28 사이로 적어 주세요.",
+        "today": "오늘 해당",
+        "pauseNow": "지금은 연말연시 체크인 요청 중단 기간이에요. 체크인 리마인드를 예약하지 않아요.",
+        "system": "시스템",
+        "admin": "관리자",
+        "items": {
+          "degree_conferral": {
+            "when": "2월·8월 (학위수여 직후)",
+            "system": "새 졸업생 초대 메일 발송, 온보딩 시작",
+            "admin": "졸업생 명단 업로드, 미취업 여부 1차 표시"
+          },
+          "hiring_season": {
+            "when": "3월·9월 (공채 시즌 시작)",
+            "system": "직무별 공고 추천 늘림, 모의면접 슬롯 공개 안내",
+            "admin": "상반기·하반기 프로그램 일괄 등록"
+          },
+          "apply_peak": {
+            "when": "4월·10월",
+            "system": "프로그램 신청 오픈이 몰림, 동시 접속 대비",
+            "admin": "정원·선발 방식 최종 확인"
+          },
+          "half_report": {
+            "when": "6월·12월",
+            "system": "반기 리포트 생성",
+            "admin": "학과 리포트 검토, 프로그램 평가"
+          },
+          "followup_close": {
+            "when": "7월·1월",
+            "system": "사후관리 6개월 대상자 종료 처리",
+            "admin": "멘토 모집 안내"
+          },
+          "year_end_pause": {
+            "when": "12월 하순~1월 초",
+            "system": "체크인 요청 일시 중단(연말 휴무)",
+            "admin": "내년도 규칙(가점, 제한) 검토"
+          },
+          "quarterly": {
+            "when": "매 분기",
+            "system": "외부 지원사업 정보 갱신 알림",
+            "admin": "지원사업 정보 갱신, 질문 은행 점검"
+          },
+          "monthly": {
+            "when": "매월",
+            "system": "학과 리포트, 보존 기간 지난 데이터 파기",
+            "admin": "리포트 배포"
+          }
+        }
+      },
+      "cleanup": {
+        "title": "데이터 정리",
+        "description": "매월 1일에 보존 기간(3년)이 지난 개인정보를 익명화하고(purge_expired_data), 만료된 초대 링크와 지난 대기열 번호표를 정리해요(purge_expired_invites). 아래는 최근 실행 결과예요.",
+        "empty": "아직 실행 기록이 없어요.",
+        "col": {
+          "job": "작업",
+          "startedAt": "실행",
+          "processed": "처리",
+          "result": "결과"
+        },
+        "ok": "성공",
+        "failed": "실패: {error}",
+        "detail": {
+          "used_links_cleared": "가입한 명단의 링크 정리 {count}건",
+          "requests_closed": "가입한 학번의 발송 예약 닫음 {count}건",
+          "requests_deleted": "오래된 발송 예약 삭제 {count}건",
+          "queue_tickets_deleted": "지난 대기열 번호표 삭제 {count}건"
+        },
+        "runNow": "지금 실행"
+      },
+      "changelog": {
+        "title": "변경 내역",
+        "description": "배포한 업데이트를 기록해요. 같은 버전을 다시 저장하면 고쳐져요.",
+        "version": "버전",
+        "releasedOn": "배포일",
+        "entryTitle": "제목",
+        "body": "내용",
+        "save": "변경 내역 저장",
+        "saved": "변경 내역을 저장했어요.",
+        "empty": "기록한 변경 내역이 없어요.",
+        "addTitle": "변경 내역 추가"
+      },
+      "viewAs": {
+        "title": "졸업생 화면 보기",
+        "description": "문의에 답할 때 졸업생이 보는 내용을 읽기 전용으로 확인해요. 실제 로그인은 바꾸지 않고, 시작과 열람이 모두 감사 로그에 남아요. 한 번 시작하면 60분 동안 볼 수 있어요.",
+        "studentNo": "학번",
+        "reason": "사유 (감사 로그에 남아요)",
+        "reasonHint": "예: 신청 결과 문의 대응",
+        "start": "읽기 전용으로 보기",
+        "pageTitle": "졸업생 화면 보기 (읽기 전용)",
+        "readOnly": "읽기 전용 화면이에요. 여기서는 아무것도 바꿀 수 없어요.",
+        "started": "{time} 시작 · 사유: {reason}",
+        "back": "시스템 메뉴로",
+        "empty": "없음",
+        "sections": {
+          "profile": "프로필",
+          "checkin": "최근 체크인",
+          "applications": "내 신청",
+          "wishlists": "관심 담은 프로그램",
+          "recommendations": "맞춤 추천",
+          "counseling": "상담 예약",
+          "employments": "취업 정보",
+          "notifications": "알림함 (최근 20건)"
+        },
+        "fields": {
+          "name": "이름",
+          "dept": "학과",
+          "status": "상태",
+          "approval": "가입 확인",
+          "nextCheckin": "다음 체크인",
+          "checkinStatus": "현재 상황",
+          "stage": "준비 단계",
+          "desiredJobs": "희망 직무",
+          "needs": "필요한 도움",
+          "createdAt": "제출",
+          "waitlist": "대기 {no}번",
+          "confirmDue": "확정 마감 {time}",
+          "opensAt": "오픈 {time}",
+          "verified": "확인됨",
+          "unverified": "확인 대기",
+          "read": "읽음",
+          "unread": "안 읽음"
+        }
+      }
+    }
+  },
+  "graduate": {
+    "extops": {
+      "maintenance": {
+        "pageTitle": "점검 안내",
+        "allTitle": "잠시 점검하고 있어요",
+        "allBody": "더 나은 서비스를 위해 점검하고 있어요. 점검이 끝나면 다시 이용할 수 있어요.",
+        "applyTitle": "신청 기능을 잠시 점검하고 있어요",
+        "applyBody": "점검 중에 저장된 신청은 그대로 유효해요. 다시 여는 시각은 공지로 알려 드려요.",
+        "endsAt": "예상 종료: {time}",
+        "notNow": "지금은 점검 중이 아니에요.",
+        "home": "처음 화면으로",
+        "login": "로그인"
+      },
+      "queue": {
+        "pageTitle": "입장 순서 기다리기",
+        "title": "신청 화면에 들어갈 순서를 기다리고 있어요",
+        "body": "지금 접속이 많아 차례대로 들어가고 있어요. 이 화면을 열어 두면 차례가 되었을 때 자동으로 넘어가요. 기다리는 동안 신청 기회가 줄어들지 않아요.",
+        "ahead": "내 앞에 {ahead}명이 있어요",
+        "wait": "예상 대기 시간: 약 {minutes}분",
+        "checking": "순서를 확인하고 있어요",
+        "ready": "차례가 되었어요. 신청 화면으로 이동해요.",
+        "error": "순서를 확인하지 못했어요. 잠시 뒤 다시 확인할게요.",
+        "goApply": "신청 화면으로"
+      },
+      "notice": {
+        "label": "공지"
+      }
+    }
+  }
+}

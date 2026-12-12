@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { NoticeBanners } from "@/components/ext-ops/notice-banners";
 import { StaffSidebarNav } from "@/components/layout/staff-sidebar-nav";
 import { requireRole, STAFF_ROLES } from "@/lib/auth";
 import { t } from "@/lib/i18n";
@@ -63,5 +64,13 @@ export default function StaffLayout({
 async function StaffGate({ children }: { children: React.ReactNode }) {
   await connection();
   if (isSupabaseConfigured()) await requireRole(STAFF_ROLES);
-  return <>{children}</>;
+  return (
+    <>
+      {/* X14 공지 배너: 상담사·관리자 대상 공지 */}
+      <Suspense fallback={null}>
+        <NoticeBanners audience="staff" className="mb-6" />
+      </Suspense>
+      {children}
+    </>
+  );
 }

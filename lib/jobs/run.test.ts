@@ -45,8 +45,8 @@ function deps(db: JobDb, extra: Partial<JobDeps> = {}): JobDeps {
 }
 
 describe("runJob", () => {
-  it("계획서 예약 작업 11개와 상담 슬롯 밀기를 안다", () => {
-    expect(JOB_NAMES).toHaveLength(12);
+  it("계획서 예약 작업 11개와 상담 슬롯 밀기, 만료된 초대 정리(X14)를 안다", () => {
+    expect(JOB_NAMES).toHaveLength(13);
   });
 
   it("DB 작업은 run_job RPC 하나로 돌리고 결과를 옮긴다", async () => {

@@ -17,10 +17,17 @@ import {
   type SessionClaims,
   type SessionRole,
 } from "@/lib/security/session";
+import { siteGate } from "@/lib/ext-ops/site-gate";
 import { getSupabaseEnv } from "./env";
 
 /** 로그인 없이 볼 수 있는 경로. */
-const PUBLIC_PATHS = ["/", "/login", "/signup", "/help"] as const;
+const PUBLIC_PATHS = [
+  "/",
+  "/login",
+  "/signup",
+  "/help",
+  "/maintenance",
+] as const;
 const PUBLIC_PREFIXES = ["/auth/", "/api/"] as const;
 
 export function isPublicPath(pathname: string): boolean {
@@ -111,6 +118,13 @@ export async function updateSession(
     for (const cookie of response.cookies.getAll())
       redirect.cookies.set(cookie);
     return redirect;
+  }
+
+  // 점검 모드·접속 대기열 (X14, lib/ext-ops/site-gate.ts). 관리자는 통과한다.
+  const gated = await siteGate(request, supabase, signedIn ? claims : null);
+  if (gated) {
+    for (const cookie of response.cookies.getAll()) gated.cookies.set(cookie);
+    return gated;
   }
 
   return response;

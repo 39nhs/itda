@@ -17,6 +17,7 @@ const SERVER_ONLY_VARS = [
   "ANTHROPIC_API_KEY",
   "RESEND_API_KEY",
   "CRON_SECRET",
+  "QUEUE_PASS_SECRET",
 ];
 
 function parseArgs(argv) {

@@ -10,6 +10,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { NoticeBanners } from "@/components/ext-ops/notice-banners";
 import { FormMessage } from "@/components/onboarding/form-parts";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -102,6 +103,10 @@ async function HomeContent() {
 
   return (
     <div className="flex flex-col gap-8">
+      {/* X14 공지 배너: 관리자가 기간을 정해 올린 졸업생 대상 공지 */}
+      <Suspense fallback={null}>
+        <NoticeBanners audience="graduate" />
+      </Suspense>
       <h1 className="text-2xl leading-snug font-bold tracking-tight text-balance">
         {user.name
           ? t("graduate.onboarding.home.greeting", { name: user.name })

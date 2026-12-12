@@ -14,12 +14,20 @@ import type { ActionResult } from "@/lib/programs/errors";
 import { parseRpcError } from "@/lib/programs/errors";
 import { APPEAL_REASON_MAX, isOwnEvidencePath } from "@/lib/programs/evidence";
 import type { ApplicationResult, CancelResult } from "@/lib/programs/types";
+import { isApplyBlocked } from "@/lib/data/ext-ops";
 import {
   rateLimitedFor,
   type RateLimitAction,
 } from "@/lib/security/rate-limit";
 import { asRpcClient } from "@/lib/security/rpc";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+
+/** 점검 모드(X14)에서 신청 기능을 막았을 때 거절하는 RPC. DB 트리거도 신청 저장을 막는다 */
+const MAINTENANCE_BLOCKED = new Set([
+  "apply_to_program",
+  "confirm_selection",
+  "choose_between",
+]);
 
 const uuid = z.uuid();
 
@@ -39,6 +47,8 @@ async function callRpc<T>(
   limit: Limit,
 ): Promise<ActionResult<T>> {
   await requireRole(["graduate"]);
+  if (MAINTENANCE_BLOCKED.has(fn) && (await isApplyBlocked()))
+    return { ok: false, error: { code: "paused", detail: "maintenance" } };
   try {
     const supabase = await createServerSupabaseClient();
     const wait = await rateLimitedFor(

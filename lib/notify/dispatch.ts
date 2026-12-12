@@ -6,6 +6,8 @@
  * 3. record_notification_result(RPC): sent / failed(재시도) / bounced(반송) / skipped
  *
  * 템플릿이 없는 type은 기본 템플릿으로 보내고 경고 로그를 남긴다 (다른 에픽이 다른 이름을 쓸 수 있음).
+ * 관리자가 편집한 DB 템플릿(notification_templates, X14)이 있으면 그것을 먼저 쓴다. 회차마다 한 번 읽고,
+ * 읽기에 실패하면 코드 템플릿으로 보낸다.
  * 한 건이 실패해도 나머지는 계속 보낸다.
  */
 import type { JobDb } from "@/lib/jobs/db";
@@ -77,6 +79,11 @@ export async function dispatchDueNotifications(
       args,
     )) ?? [];
 
+  // 보낼 메일이 있을 때만 읽는다
+  const overrides = rows.some((r) => r.decision === "send")
+    ? await loadTemplateOverrides(deps.db, log)
+    : new Map<string, TemplateOverride>();
+
   const summary: DispatchSummary = {
     claimed: rows.length,
     sent: 0,
@@ -107,8 +114,9 @@ export async function dispatchDueNotifications(
       appUrl: deps.appUrl,
       recipientName: row.name,
       recipientRole: row.role,
+      override: overrides.get(row.type) ?? null,
     });
-    if (email.usedDefault) {
+    if (email.usedDefault && !email.overridden) {
       if (!summary.defaultTemplateTypes.includes(row.type))
         summary.defaultTemplateTypes.push(row.type);
       log.warn("템플릿이 없는 알림 type이라 기본 템플릿으로 보냅니다", {
@@ -163,4 +171,28 @@ export async function dispatchDueNotifications(
   }
 
   return summary;
+}
+
+export type TemplateOverride = { subject: string; body: string };
+
+/** 관리자가 편집한 템플릿 (RPC notification_template_overrides). 없거나 실패하면 빈 표. */
+export async function loadTemplateOverrides(
+  db: JobDb,
+  log: Logger = consoleLogger,
+): Promise<Map<string, TemplateOverride>> {
+  try {
+    const rows =
+      (await db.rpc<{ type: string; subject: string; body: string }[]>(
+        "notification_template_overrides",
+        {},
+      )) ?? [];
+    return new Map(
+      rows.map((r) => [r.type, { subject: r.subject, body: r.body }]),
+    );
+  } catch (error) {
+    log.warn("편집한 알림 문구를 읽지 못해 기본 문구로 보냅니다", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return new Map();
+  }
 }

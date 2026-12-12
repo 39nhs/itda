@@ -11,6 +11,7 @@
  * - 시각은 한국 시간(KST)으로 시간대를 붙여 쓴다.
  */
 import { formatKstShort, toDate } from "@/lib/datetime";
+import { fillTemplateVars, firstUrl } from "@/lib/ext-ops/template-vars";
 
 export type Audience = "graduate" | "staff";
 
@@ -21,6 +22,11 @@ export interface TemplateContext {
   recipientName?: string | null;
   /** 받는 사람 역할. 템플릿이 없을 때 기본 템플릿을 고르는 데 쓴다. */
   recipientRole?: string | null;
+  /**
+   * 관리자가 편집한 제목·본문 (notification_templates, X14). 있으면 코드 템플릿 대신 쓴다.
+   * 변수 {{이름}}·{{프로그램}}을 채우고, 본문에 링크가 없으면 코드 템플릿의 첫 링크를 "바로 가기"로 붙인다.
+   */
+  override?: { subject: string; body: string } | null;
 }
 
 export interface RenderedEmail {
@@ -31,6 +37,8 @@ export interface RenderedEmail {
   text: string;
   html: string;
   usedDefault: boolean;
+  /** DB 템플릿(관리자 편집)으로 만들었는지 */
+  overridden?: boolean;
 }
 
 type Payload = Record<string, unknown>;
@@ -917,7 +925,23 @@ export function renderEmail(
       : "graduate";
   const def = found ?? DEFAULT_TEMPLATES[fallbackAudience];
   const link = (path: string) => `${trimSlash(ctx.appUrl)}${path}`;
-  const body = def.render(new Vars(payload ?? {}), link);
+  const vars = new Vars(payload ?? {});
+  let body = def.render(vars, link);
+  if (ctx.override) {
+    const values = {
+      name: ctx.recipientName,
+      program: vars.str("program_title", ""),
+    };
+    const lines = fillTemplateVars(ctx.override.body, values).split(/\r?\n/);
+    const url = firstUrl(body.lines);
+    if (url && !firstUrl(lines)) lines.push("", `바로 가기: ${url}`);
+    body = {
+      subject: fillTemplateVars(ctx.override.subject, values)
+        .replace(/\s+/g, " ")
+        .trim(),
+      lines,
+    };
+  }
 
   const name = ctx.recipientName?.trim();
   const greeting =
@@ -936,6 +960,7 @@ export function renderEmail(
     text,
     html: toHtml(lines),
     usedDefault: !found,
+    overridden: Boolean(ctx.override),
   };
 }
 

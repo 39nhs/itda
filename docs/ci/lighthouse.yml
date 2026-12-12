@@ -1,0 +1,50 @@
+# 계획서 "CI/CD 파이프라인" 8단계: 화면이 바뀐 PR에서 Lighthouse CI.
+# 통과 기준(lighthouserc.json): 접근성 90 이상(실패), 모바일 4G 기준 화면 로딩 2초(LCP, 경고).
+# 미리보기 주소 대신 CI 안에서 pnpm build && pnpm start로 띄운 앱을 검사해 Vercel 상태와 상관없이 같은 조건으로 잰다.
+name: Lighthouse
+
+on:
+  pull_request:
+    paths:
+      - "app/**"
+      - "components/**"
+      - "messages/**"
+      - "public/**"
+      - "lighthouserc.json"
+
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    name: Lighthouse CI (접근성 90)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-anon-key-placeholder
+      APP_ENV: local
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Lighthouse CI
+        run: pnpm dlx @lhci/cli@0.15.x autorun
+        env:
+          # 결과를 PR 상태로 보고 싶으면 Lighthouse CI GitHub App을 설치하고 이 값을 넣는다(선택).
+          LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-report
+          path: .lighthouseci/
+          retention-days: 7

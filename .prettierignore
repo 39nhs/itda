@@ -1,0 +1,19 @@
+# 생성물·잠금 파일
+pnpm-lock.yaml
+.next/
+out/
+build/
+coverage/
+node_modules/
+next-env.d.ts
+lib/supabase/database.types.ts
+playwright-report/
+test-results/
+.lighthouseci/
+
+# Claude Docs 원본을 내보낸 스펙 사본. 원본과 같게 두려고 서식을 바꾸지 않는다.
+docs/design.md
+docs/plan.md
+
+# SQL은 Prettier가 다루지 않는다.
+supabase/migrations/

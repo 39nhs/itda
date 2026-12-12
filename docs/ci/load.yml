@@ -1,0 +1,61 @@
+# 계획서 "CI/CD 파이프라인" 9단계: 수동 실행. staging에 가상 사용자 300명이 정원 30 프로그램에 동시에 신청한다.
+# 통과 기준: 확정 정확히 정원(30), 중복 0, apply_to_program 응답 95% 구간 1초 이내.
+# 운영(production)에는 돌리지 않는다(계획서 리스크 "무료 요금제 한도").
+name: Load (k6)
+
+on:
+  workflow_dispatch:
+    inputs:
+      program_id:
+        description: "신청이 하나도 없는 부하 테스트 전용 프로그램 id (정원 30)"
+        required: true
+      vus:
+        description: "가상 사용자 수"
+        default: "300"
+
+concurrency:
+  group: load-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  apply-burst:
+    name: k6 동시 신청
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: staging
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      PROGRAM_ID: ${{ inputs.program_id }}
+      VUS: ${{ inputs.vus }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # staging 시드의 부하 테스트용 가상 졸업생으로 로그인해 토큰 목록을 만든다.
+      - name: 사용자 토큰 만들기
+        env:
+          LOAD_USER_EMAIL_PATTERN: ${{ vars.LOAD_USER_EMAIL_PATTERN }}
+          LOAD_USER_PASSWORD: ${{ secrets.LOAD_USER_PASSWORD }}
+          LOAD_USER_COUNT: ${{ inputs.vus }}
+          OUT: ${{ runner.temp }}/tokens.json
+        run: node tests/load/make-tokens.mjs
+
+      - uses: grafana/setup-k6-action@v1
+      - name: k6 run
+        env:
+          USER_TOKENS_FILE: ${{ runner.temp }}/tokens.json
+        run: k6 run --summary-export "$RUNNER_TEMP/k6-summary.json" tests/load/apply-burst.js
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k6-summary
+          path: ${{ runner.temp }}/k6-summary.json
+          retention-days: 30

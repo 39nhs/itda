@@ -1,0 +1,17 @@
+# 계획서 "CI/CD 파이프라인" 7단계의 Dependabot. npm(pnpm) 의존성을 주 1회 확인한다.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Seoul
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      # 부 버전·수정 버전은 한 PR로 묶고, 주 버전은 따로 연다.
+      minor-and-patch:
+        update-types: [minor, patch]

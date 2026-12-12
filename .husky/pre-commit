@@ -1,0 +1,3 @@
+# 계획서 CI/CD 1단계 "커밋 전 검사": 바뀐 파일에만 ESLint·Prettier, 그리고 gitleaks(설치돼 있으면).
+pnpm exec lint-staged
+sh scripts/gitleaks-staged.sh

@@ -1,0 +1,60 @@
+# 계획서 "CI/CD 파이프라인" 6단계: 미리보기 배포가 준비되면 그 주소에서 Playwright 핵심 시나리오를 돈다.
+# Vercel GitHub 연동이 PR마다 미리보기를 배포하고 deployment_status 이벤트를 보낸다.
+# 수동 실행(workflow_dispatch)으로 아무 주소에나 돌릴 수도 있다.
+name: E2E
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: "검사할 주소 (예: https://itda-git-feat-x.vercel.app)"
+        required: true
+
+concurrency:
+  group: e2e-${{ github.event.deployment.sha || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: Playwright (크롬·WebKit·360px 모바일)
+    # 미리보기 배포가 성공했을 때만. production 배포는 deploy.yml의 스모크가 맡는다.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment.environment != 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: staging
+    env:
+      E2E_BASE_URL: ${{ github.event.deployment_status.environment_url || inputs.base_url }}
+      # Vercel 배포 보호(Deployment Protection)를 넘기는 값. 보호를 끄면 비워 둔다.
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+      # 시나리오가 시드 계정으로 로그인할 때 쓴다(staging 시드의 가상 계정).
+      E2E_GRADUATE_EMAIL: ${{ vars.E2E_GRADUATE_EMAIL }}
+      E2E_STAFF_EMAIL: ${{ vars.E2E_STAFF_EMAIL }}
+      E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.deployment.sha || github.sha }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Playwright 브라우저 설치
+        run: pnpm exec playwright install --with-deps chromium webkit
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

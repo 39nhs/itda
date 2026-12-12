@@ -1,0 +1,281 @@
+/**
+ * 예약 작업 실행기. pg_cron이 부르는 서버 경로(app/api/cron/[job])와 관리자 "다시 실행" 서버 액션이 같이 쓴다.
+ *
+ * - sql 작업: RPC run_job 하나 (job_runs 기록·잠금·기능 스위치는 DB 함수가 맡음)
+ * - server 작업: begin_job_run → 본문 → finish_job_run. 본문이 던진 오류는 job_runs.error로 남긴다.
+ * - 꺼져 있거나(job_disabled) 이미 돌고 있으면(job_running) 예외 대신 status = "skipped".
+ */
+import type { AiDeps } from "@/lib/ai";
+import {
+  consoleLogger,
+  dispatchDueNotifications,
+  type Logger,
+} from "@/lib/notify/dispatch";
+import type { EmailSender } from "@/lib/notify/resend";
+import { renderEmail } from "@/lib/notify/templates";
+import { isMissingFunction, RpcError, type JobDb } from "./db";
+import { jobKind, type JobName } from "./registry";
+
+export interface JobDeps {
+  db: JobDb;
+  sender: EmailSender;
+  appUrl: string;
+  logger?: Logger;
+  /** 추천 이유 AI 호출 설정 (테스트에서 가짜 createMessage를 넣는다) */
+  ai?: AiDeps;
+  /** 추천 이유 AI 문장 채우기. 기본은 lib/jobs/recommendation-reasons (server-only라 주입받는다) */
+  fillReasons?: (deps: {
+    db: JobDb;
+    ai?: AiDeps;
+  }) => Promise<Record<string, unknown>>;
+}
+
+export interface RunOptions {
+  /** 관리자 다시 실행: 기능 스위치를 무시한다 (동시 실행 막기는 그대로) */
+  force?: boolean;
+  triggeredBy?: string | null;
+}
+
+export type JobOutcome = {
+  job: JobName;
+  status: "ok" | "error" | "skipped";
+  runId: string | null;
+  processed: number;
+  error: string | null;
+  skipped?: "job_disabled" | "job_running";
+  detail?: Record<string, unknown>;
+};
+
+interface HandlerResult {
+  processed: number;
+  detail?: Record<string, unknown>;
+  /** 끝까지 돌았지만 기록할 문제 (예: 다른 에픽 함수가 아직 없음) */
+  error?: string | null;
+}
+
+type Handler = (deps: JobDeps) => Promise<HandlerResult>;
+
+const SKIP_CODES = new Set(["job_disabled", "job_running"]);
+
+function message(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/** 알림을 예약한 뒤 바로 보낸다. 발송은 send_due_notifications 작업으로 돌려 같은 알림을 두 곳에서 보내지 않게 한다. */
+async function enqueueThenSend(
+  deps: JobDeps,
+  enqueueFn: string,
+): Promise<HandlerResult> {
+  const enqueued = await deps.db.rpc<number>(enqueueFn, {});
+  const send = await runJob("send_due_notifications", deps);
+  return {
+    processed: Number(enqueued ?? 0),
+    detail: { enqueued, send },
+  };
+}
+
+/**
+ * send_invites: 초대 대상 목록은 운영자 에픽(E26)이 만든다. 약속한 형태:
+ *   - RPC invite_targets() → { student_no, name, email, invite_url, expires_at }[]
+ *   - RPC mark_invited(p_student_no text) → 보낸 뒤 호출 (invite_count, last_invited_at 갱신)
+ * 아직 없으면 not_installed 오류로 기록하고 끝낸다. 명단의 미가입자는 users 행이 없어 notifications를 거치지 않고 바로 보낸다.
+ */
+async function sendInvites(deps: JobDeps): Promise<HandlerResult> {
+  type Target = {
+    student_no: string;
+    name: string | null;
+    email: string | null;
+    invite_url: string | null;
+    expires_at: string | null;
+  };
+  let targets: Target[];
+  try {
+    targets = (await deps.db.rpc<Target[]>("invite_targets", {})) ?? [];
+  } catch (error) {
+    if (isMissingFunction(error))
+      return { processed: 0, error: "not_installed: public.invite_targets()" };
+    throw error;
+  }
+  let sent = 0;
+  let skipped = 0;
+  let failed = 0;
+  for (const target of targets) {
+    if (!target.email || !target.invite_url) {
+      skipped += 1;
+      continue;
+    }
+    const email = renderEmail(
+      "invite",
+      { invite_url: target.invite_url, expires_at: target.expires_at },
+      { appUrl: deps.appUrl, recipientName: target.name },
+    );
+    const res = await deps.sender.send({
+      to: target.email,
+      subject: email.subject,
+      text: email.text,
+      html: email.html,
+      idempotencyKey: `invite:${target.student_no}:${target.expires_at ?? ""}`,
+    });
+    if (res.status === "sent") {
+      sent += 1;
+      await deps.db.rpc("mark_invited", { p_student_no: target.student_no });
+    } else if (res.status === "skipped") {
+      skipped += 1;
+    } else {
+      failed += 1;
+    }
+  }
+  return {
+    processed: targets.length,
+    detail: { sent, skipped, failed },
+  };
+}
+
+const HANDLERS: Record<
+  Exclude<
+    JobName,
+    | "expire_confirmations"
+    | "recompute_risk"
+    | "purge_expired_data"
+    | "update_lifecycle"
+    | "crisis_followup_check"
+  >,
+  Handler
+> = {
+  async send_due_notifications(deps) {
+    const summary = await dispatchDueNotifications({
+      db: deps.db,
+      sender: deps.sender,
+      appUrl: deps.appUrl,
+      logger: deps.logger,
+    });
+    return {
+      processed: summary.claimed,
+      detail: { ...summary },
+      error:
+        summary.recordErrors > 0
+          ? `record_errors: ${summary.recordErrors}`
+          : null,
+    };
+  },
+  async send_checkin_reminders(deps) {
+    return enqueueThenSend(deps, "enqueue_checkin_reminders");
+  },
+  async weekly_digest(deps) {
+    return enqueueThenSend(deps, "enqueue_weekly_digest");
+  },
+  async monthly_report(deps) {
+    return enqueueThenSend(deps, "enqueue_monthly_report");
+  },
+  async refresh_recommendations(deps) {
+    // 1단계: 규칙 점수 (E15 refresh_recommendations, 있으면)
+    const scoring = await deps.db.rpc<{
+      installed: boolean;
+      processed: number | null;
+    }>("invoke_job_function", { p_fn: "refresh_recommendations" });
+    // 2단계: 추천 이유 AI 문장
+    const reasons = deps.fillReasons
+      ? await deps.fillReasons({ db: deps.db, ai: deps.ai })
+      : null;
+    return {
+      processed: Number(scoring?.processed ?? 0),
+      detail: { scoring, reasons },
+      error: scoring?.installed
+        ? null
+        : "not_installed: public.refresh_recommendations()",
+    };
+  },
+  send_invites: sendInvites,
+};
+
+export async function runJob(
+  name: JobName,
+  deps: JobDeps,
+  options: RunOptions = {},
+): Promise<JobOutcome> {
+  const log = deps.logger ?? consoleLogger;
+  const force = options.force ?? false;
+  const triggeredBy = options.triggeredBy ?? null;
+
+  if (jobKind(name) === "sql") {
+    const r = await deps.db.rpc<{
+      run_id?: string;
+      processed?: number;
+      error?: string | null;
+      skipped?: "job_disabled" | "job_running";
+    }>("run_job", {
+      p_job_name: name,
+      p_force: force,
+      p_triggered_by: triggeredBy,
+    });
+    if (r?.skipped)
+      return {
+        job: name,
+        status: "skipped",
+        runId: null,
+        processed: 0,
+        error: null,
+        skipped: r.skipped,
+      };
+    return {
+      job: name,
+      status: r?.error ? "error" : "ok",
+      runId: r?.run_id ?? null,
+      processed: r?.processed ?? 0,
+      error: r?.error ?? null,
+    };
+  }
+
+  let runId: string;
+  try {
+    runId = await deps.db.rpc<string>("begin_job_run", {
+      p_job_name: name,
+      p_force: force,
+      p_triggered_by: triggeredBy,
+    });
+  } catch (error) {
+    if (error instanceof RpcError && SKIP_CODES.has(error.message)) {
+      return {
+        job: name,
+        status: "skipped",
+        runId: null,
+        processed: 0,
+        error: null,
+        skipped: error.message as "job_disabled" | "job_running",
+      };
+    }
+    throw error;
+  }
+
+  const handler = HANDLERS[name as keyof typeof HANDLERS];
+  let result: HandlerResult;
+  try {
+    result = await handler(deps);
+  } catch (error) {
+    const err = message(error);
+    log.error(`작업 실패: ${name}`, { runId, error: err });
+    await deps.db.rpc("finish_job_run", {
+      p_run_id: runId,
+      p_processed: 0,
+      p_error: err,
+      p_detail: null,
+    });
+    return { job: name, status: "error", runId, processed: 0, error: err };
+  }
+
+  const err = result.error ?? null;
+  await deps.db.rpc("finish_job_run", {
+    p_run_id: runId,
+    p_processed: result.processed,
+    p_error: err,
+    p_detail: result.detail ?? null,
+  });
+  return {
+    job: name,
+    status: err ? "error" : "ok",
+    runId,
+    processed: result.processed,
+    error: err,
+    detail: result.detail,
+  };
+}

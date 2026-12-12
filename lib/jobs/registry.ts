@@ -1,0 +1,33 @@
+/**
+ * 예약 작업 목록 (계획서 "데이터·예약 작업 파이프라인" 표 11개).
+ * DB 함수 public.job_kind와 같은 분류다. 바꾸면 두 곳을 같이 고친다.
+ *
+ * - sql: DB 안에서 끝난다. 서버는 RPC run_job 하나만 부른다 (pg_cron도 같은 함수를 부른다).
+ * - server: 메일·AI가 필요해 서버(app/api/cron/[job])가 처리한다.
+ */
+export const JOBS = {
+  expire_confirmations: "sql",
+  send_due_notifications: "server",
+  recompute_risk: "sql",
+  refresh_recommendations: "server",
+  send_checkin_reminders: "server",
+  weekly_digest: "server",
+  purge_expired_data: "sql",
+  send_invites: "server",
+  update_lifecycle: "sql",
+  crisis_followup_check: "sql",
+  monthly_report: "server",
+} as const;
+
+export type JobName = keyof typeof JOBS;
+export type JobKind = (typeof JOBS)[JobName];
+
+export const JOB_NAMES = Object.keys(JOBS) as JobName[];
+
+export function isJobName(value: unknown): value is JobName {
+  return typeof value === "string" && Object.hasOwn(JOBS, value);
+}
+
+export function jobKind(name: JobName): JobKind {
+  return JOBS[name];
+}

@@ -19,3 +19,4 @@ blob-report/
 lighthouse-results/
 supabase/.temp/
 supabase/.branches/
+docs/notification-types.md

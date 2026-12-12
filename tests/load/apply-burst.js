@@ -28,7 +28,8 @@
 //   CONFIRMED_STATUSES                  기본 "confirmed,확정". 응답·DB에서 확정으로 볼 상태 값
 //   ALLOWED_REJECTIONS                  기본 "waitlist_full". 오류 응답이어도 정상으로 볼 RPC 오류 코드
 //                                       (대기 한도가 VUS - CAPACITY보다 작으면 waitlist_full이 나온다)
-//   RPC_PROGRAM_ARG                     기본 "program_id". apply_to_program 인자 이름
+//   RPC_PROGRAM_ARG                     기본 "p_program_id". apply_to_program 인자 이름
+//                                       (20261215001000_program_apply_engine.sql: apply_to_program(p_program_id uuid))
 //   SUPABASE_SERVICE_ROLE_KEY           선택. 있으면 teardown()에서 applications를 직접 세어 DB 기준으로 확인한다
 //                                       (k6는 서버 쪽 스크립트다. 이 키를 브라우저 코드에 넣지 않는다)
 //
@@ -46,7 +47,7 @@ const PROGRAM_ID = __ENV.PROGRAM_ID || "";
 const CAPACITY = parseInt(__ENV.CAPACITY || "30", 10);
 const VUS = parseInt(__ENV.VUS || "300", 10);
 const DOUBLE_SUBMIT = (__ENV.DOUBLE_SUBMIT || "1") === "1";
-const RPC_PROGRAM_ARG = __ENV.RPC_PROGRAM_ARG || "program_id";
+const RPC_PROGRAM_ARG = __ENV.RPC_PROGRAM_ARG || "p_program_id";
 const list = (value) =>
   value
     .split(",")
@@ -138,8 +139,9 @@ function resolveTokens() {
   return [];
 }
 
-// 응답 모양이 확정되기 전이라 문자열·객체·배열을 모두 받는다.
-// 예: "confirmed" / {"status":"confirmed","waitlist_no":null} / [{"status":"확정"}]
+// apply_to_program은 {"application_id", "program_id", "status", "waitlist_no", ...} jsonb를 돌려준다.
+// status: "confirmed"(확정) / "waitlisted"(대기) / "submitted"(선발형 접수). 오류는 HTTP 400 본문의 message에
+// 오류 코드(waitlist_full 등)가 들어 있다. 다른 모양(문자열·배열)도 그대로 받아 둔다.
 function resultStatus(res) {
   let body;
   try {

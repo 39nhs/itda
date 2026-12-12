@@ -8,8 +8,9 @@
  * 2) verifyCodeAction: 메일 코드 확인(verifyOtp) → register_graduate(명단 대조)
  *    registerIdentityAction: 이미 로그인했는데 졸업생 정보가 없을 때 명단 대조만
  * 3) saveConsentAction: save_consent (필수 동의 확인, 선택 4개)
- * 4) saveContactAction: graduates.contact_prefs (채널·빈도·연락 금지 시간). update_notification_prefs RPC가
- *    아직 없어 RLS가 허용한 본인 컬럼(contact_prefs)을 직접 고친다.
+ * 4) saveContactAction: graduates.contact_prefs (채널·빈도·연락 금지 시간). update_notification_prefs는 알림 종류별
+ *    켜고 끄기라 맞지 않아, RLS가 본인에게 열어 둔 컬럼(contact_prefs)을 직접 고친다.
+ *    빈도(frequency)는 체크인 리마인드 대상 계산(checkin_reminder_targets)이 읽는다.
  * 단계를 마치면 /signup 으로 다시 보내 서버가 DB 상태로 다음 단계를 정한다.
  */
 import { redirect } from "next/navigation";

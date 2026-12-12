@@ -283,7 +283,7 @@
         "appealReason": "사유",
         "appealReasonHint": "{max}자까지 적을 수 있어요.",
         "appealFile": "증빙 파일 (선택)",
-        "appealFileHint": "PDF, JPG, PNG 파일을 {mb}MB까지 올릴 수 있어요.",
+        "appealFileHint": "PDF나 사진(JPG, PNG, HEIC 등) 파일을 {mb}MB까지 올릴 수 있어요.",
         "appealSubmit": "이의 신청 보내기",
         "appealSubmitting": "보내는 중이에요",
         "appealSent": "이의 신청을 보냈어요. 답변이 오면 알려 드려요.",
@@ -294,7 +294,7 @@
         },
         "appealAnswer": "답변: {answer}",
         "fileTooLarge": "파일은 {mb}MB까지 올릴 수 있어요.",
-        "fileType": "PDF, JPG, PNG 파일만 올릴 수 있어요.",
+        "fileType": "PDF나 사진 파일만 올릴 수 있어요. 빈 파일은 올릴 수 없어요.",
         "uploadFailed": "파일을 올리지 못했어요. 다시 시도해 주세요."
       }
     }

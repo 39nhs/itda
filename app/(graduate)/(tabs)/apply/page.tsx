@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { APPLY_FAQ_IDS, FaqPopover } from "@/components/help/faq-popover";
 import { ApplyBoard } from "@/components/programs/apply-board";
 import { ListSkeleton } from "@/components/programs/skeletons";
 import { requireRole } from "@/lib/auth";
@@ -23,9 +24,17 @@ export default function ApplyPage({
   return (
     <section aria-labelledby="page-title" className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h1 id="page-title" className="text-2xl font-bold tracking-tight">
-          {title}
-        </h1>
+        <div className="flex items-center justify-between gap-2">
+          <h1 id="page-title" className="text-2xl font-bold tracking-tight">
+            {title}
+          </h1>
+          <Suspense fallback={null}>
+            <FaqPopover
+              ids={APPLY_FAQ_IDS}
+              label={t("graduate.programs.apply.faqLink")}
+            />
+          </Suspense>
+        </div>
         <p className="text-muted-foreground">
           {t("graduate.programs.apply.lead")}
         </p>

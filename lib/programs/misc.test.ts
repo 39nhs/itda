@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SELECTION_DEFAULTS } from "@/lib/scoring/selection";
 import { findBannedTerms, listMessages } from "@/lib/i18n";
 import {
-  EVIDENCE_MAX_BYTES,
+  APPEAL_EVIDENCE_BUCKET,
   checkEvidenceFile,
   evidencePath,
   isOwnEvidencePath,
@@ -14,36 +14,26 @@ import { sameStats, toStats } from "./stats";
 const UID = "11111111-2222-4333-8444-555555555555";
 
 describe("이의 신청 증빙 파일", () => {
-  it("PDF·JPG·PNG만, 크기 한도 안에서", () => {
+  it("공용 증빙 버킷(proofs)과 검사 도우미를 쓴다", () => {
+    expect(APPEAL_EVIDENCE_BUCKET).toBe("proofs");
     expect(
       checkEvidenceFile({ size: 1000, type: "application/pdf", name: "a.pdf" }),
-    ).toEqual({ ok: true, ext: "pdf" });
-    expect(
-      checkEvidenceFile({ size: 1000, type: "", name: "사진.JPEG" }),
-    ).toEqual({ ok: true, ext: "jpg" });
+    ).toBeNull();
     expect(
       checkEvidenceFile({ size: 1000, type: "text/plain", name: "a.txt" }),
-    ).toEqual({ ok: false, reason: "type" });
-    expect(
-      checkEvidenceFile({
-        size: EVIDENCE_MAX_BYTES + 1,
-        type: "image/png",
-        name: "a.png",
-      }),
-    ).toEqual({
-      ok: false,
-      reason: "too_large",
-    });
+    ).toBe("type");
   });
 
-  it("경로는 본인 uid 폴더 아래, 원래 파일 이름을 쓰지 않는다 (submit_appeal 규칙)", () => {
-    const path = evidencePath(UID, "pen-1", "pdf", 1700000000000);
-    expect(path).toBe(`${UID}/appeals/pen-1/1700000000000.pdf`);
+  it("경로는 본인 uid 폴더의 appeals 아래, 원래 파일 이름을 쓰지 않는다 (submit_appeal 규칙)", () => {
+    const path = evidencePath(UID, "진단서 홍길동.PDF", "abc-123");
+    expect(path).toBe(`${UID}/appeals/abc-123.pdf`);
     expect(isOwnEvidencePath(UID, path)).toBe(true);
     expect(isOwnEvidencePath(UID, `other/${path}`)).toBe(false);
-    expect(isOwnEvidencePath(UID, `${UID}/`)).toBe(false);
-    expect(isOwnEvidencePath(UID, `${UID}/../x.pdf`)).toBe(false);
-    expect(isOwnEvidencePath(UID, `${UID}/${"a".repeat(500)}`)).toBe(false);
+    expect(isOwnEvidencePath(UID, `${UID}/employment/abc.pdf`)).toBe(false);
+    expect(isOwnEvidencePath(UID, `${UID}/appeals/../x.pdf`)).toBe(false);
+    expect(isOwnEvidencePath(UID, `${UID}/appeals/x.exe`)).toBe(false);
+    expect(() => evidencePath(UID, "a.exe", "x")).toThrow();
+    expect(() => evidencePath("not-uuid", "a.pdf", "x")).toThrow();
   });
 });
 

@@ -379,15 +379,9 @@ export function ApplyBoard({
         </Link>
       ) : null}
 
-      <div className="flex flex-col gap-1 text-xs text-muted-foreground">
-        <p>{t("common.timezoneNote")}</p>
-        <Link
-          href="/help"
-          className="w-fit text-primary underline-offset-4 hover:underline"
-        >
-          {t("graduate.programs.apply.faqLink")}
-        </Link>
-      </div>
+      <p className="text-xs text-muted-foreground">
+        {t("common.timezoneNote")}
+      </p>
     </div>
   );
 }

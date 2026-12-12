@@ -15,6 +15,7 @@ import {
   evidencePath,
 } from "@/lib/programs/evidence";
 import { t } from "@/lib/i18n";
+import { proofContentType } from "@/lib/support/files";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 /**
@@ -49,10 +50,10 @@ export function AppealForm({
     }
     const file = fileRef.current?.files?.[0] ?? null;
     if (file) {
-      const check = checkEvidenceFile(file);
-      if (!check.ok) {
+      const problem = checkEvidenceFile(file);
+      if (problem) {
         setError(
-          check.reason === "too_large"
+          problem === "size"
             ? t("graduate.programs.applications.fileTooLarge", {
                 mb: EVIDENCE_MAX_MB,
               })
@@ -68,20 +69,14 @@ export function AppealForm({
         if (uploadedRef.current?.file === file) {
           filePath = uploadedRef.current.path;
         } else {
-          const check = checkEvidenceFile(file);
-          const path = evidencePath(
-            userId,
-            penaltyId,
-            check.ok ? check.ext : "bin",
-            Date.now(),
-          );
+          const path = evidencePath(userId, file.name, crypto.randomUUID());
           try {
             const supabase = createBrowserSupabaseClient();
             const { error: uploadError } = await supabase.storage
               .from(APPEAL_EVIDENCE_BUCKET)
               .upload(path, file, {
                 upsert: false,
-                contentType: file.type || undefined,
+                contentType: proofContentType(file) ?? undefined,
               });
             if (uploadError) throw uploadError;
             uploadedRef.current = { file, path };

@@ -6,6 +6,7 @@ import {
   formatKstShort,
   formatKstTime,
   kstDateKey,
+  kstLocalToUtc,
   toDate,
   toKstIsoString,
 } from "@/lib/datetime";
@@ -82,5 +83,43 @@ describe("시각 표시 도우미 (UTC → KST)", () => {
   it("잘못된 값은 오류로 알린다", () => {
     expect(() => toDate("어제")).toThrow(RangeError);
     expect(() => formatKstDateTime(Number.NaN)).toThrow(RangeError);
+  });
+});
+
+describe("kstLocalToUtc (KST 입력 → UTC)", () => {
+  it("datetime-local 값을 UTC로 바꾼다", () => {
+    expect(kstLocalToUtc("2026-01-12T10:00").toISOString()).toBe(
+      "2026-01-12T01:00:00.000Z",
+    );
+    expect(kstLocalToUtc(" 2026-12-14T00:30:15 ").toISOString()).toBe(
+      "2026-12-13T15:30:15.000Z",
+    );
+  });
+
+  it("한국 날짜 자정은 UTC 전날 15시", () => {
+    expect(kstLocalToUtc("2027-01-01T00:00").toISOString()).toBe(
+      "2026-12-31T15:00:00.000Z",
+    );
+  });
+
+  it("표시 함수와 왕복하면 같은 값", () => {
+    const utc = kstLocalToUtc("2026-03-02T09:05");
+    expect(toKstIsoString(utc)).toBe("2026-03-02T09:05:00+09:00");
+    expect(formatKstTime(utc)).toBe("09:05 KST");
+  });
+
+  it("형식이 틀리거나 없는 날짜·시각이면 RangeError", () => {
+    for (const bad of [
+      "2026/01/12 10:00",
+      "2026-01-12 10:00",
+      "2026-01-12T10:00Z",
+      "2026-13-01T10:00",
+      "2026-02-30T10:00",
+      "2026-01-12T24:00",
+      "2026-01-12T10:60",
+      "",
+    ]) {
+      expect(() => kstLocalToUtc(bad), bad).toThrow(RangeError);
+    }
   });
 });

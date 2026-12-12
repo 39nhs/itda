@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
 import { StaffSidebarNav } from "@/components/layout/staff-sidebar-nav";
+import { requireRole, STAFF_ROLES } from "@/lib/auth";
 import { t } from "@/lib/i18n";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const metadata: Metadata = {
   // 상담사·관리자 화면은 검색엔진에 올리지 않는다.
@@ -37,8 +41,27 @@ export default function StaffLayout({
         tabIndex={-1}
         className="min-w-0 flex-1 p-4 outline-none md:p-8"
       >
-        {children}
+        <Suspense
+          fallback={
+            <p role="status" className="text-muted-foreground">
+              {t("common.loading")}
+            </p>
+          }
+        >
+          <StaffGate>{children}</StaffGate>
+        </Suspense>
       </main>
     </div>
   );
+}
+
+/**
+ * 상담사·관리자만 들어온다. 로그인이 없으면 /login, 졸업생이면 /home으로 보낸다.
+ * 세션(cookies)을 읽으므로 Suspense 안에서 요청 때 확인한다. 사이드바는 정적 셸로 먼저 보인다.
+ * Supabase 환경변수가 없으면(Supabase 없는 미리보기) proxy와 같이 확인 없이 통과시키고, 화면이 "DB 연결 없음"을 보여 준다.
+ */
+async function StaffGate({ children }: { children: React.ReactNode }) {
+  await connection();
+  if (isSupabaseConfigured()) await requireRole(STAFF_ROLES);
+  return <>{children}</>;
 }

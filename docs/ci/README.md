@@ -29,11 +29,11 @@ GitHub에 워크플로 파일을 올리려면 토큰에 `workflow` 권한이 필
    - 필수 상태 검사: `정적 검사 (타입, ESLint)`, `단위·DB 테스트 (Vitest, PGlite)`, `빌드·키 노출 검사`, `마이그레이션·pgTAP`, `gitleaks (전체 이력)`, `pnpm audit (high 이상)`. E2E를 켠 뒤에는 `Playwright (크롬, WebKit, 360px 모바일)`도 넣는다.
    - `lighthouse.yml`은 화면이 바뀐 PR에서만 돌기 때문에 필수 검사로 넣지 않는다(넣으면 화면을 안 바꾼 PR이 영원히 대기한다).
 3. **Supabase staging·production 프로젝트를 만든 뒤:** 아래 "GitHub Environments"와 "비밀 값"을 채우고 `deploy.yml`, `load.yml`을 옮긴다.
-4. **Vercel 프로젝트를 만든 뒤:** GitHub 연동을 켜서 PR마다 미리보기가 올라오게 하고 `e2e.yml`을 옮긴다. 그리고 main의 자동 운영 배포를 꺼서 `deploy.yml`만 운영에 올리게 한다(DB를 먼저 바꾸고 앱을 나중에 올리는 순서를 지키기 위해서다). 저장소 루트에 `vercel.json`을 만든다.
+4. **Vercel 프로젝트를 만든 뒤:** GitHub 연동을 켜서 PR마다 미리보기가 올라오게 하고 `e2e.yml`을 옮긴다. 그리고 main의 자동 운영 배포를 꺼서 `deploy.yml`만 운영에 올리게 한다(DB를 먼저 바꾸고 앱을 나중에 올리는 순서를 지키기 위해서다). 저장소 루트의 `vercel.json`이 이 설정을 이미 담고 있다.
    ```json
    { "git": { "deploymentEnabled": { "main": false } } }
    ```
-   `deploy.yml`을 켜기 전에 이 파일만 먼저 넣으면 main이 운영에 배포되지 않으니, 둘을 같은 PR로 넣는다.
+   그래서 `deploy.yml`을 켜기 전에는 main이 운영에 배포되지 않는다. 그 사이에 운영 배포가 필요하면 `vercel deploy --prod`로 직접 올린다.
 
 워크플로를 옮긴 뒤에는 Dependabot이 액션 버전도 관리한다(`.github/dependabot.yml`의 `github-actions`).
 
@@ -111,7 +111,7 @@ staging에 아래를 준비한 뒤 Actions → Load (k6) → Run workflow에서 
 
 - 신청 오픈 상태인 선착순 프로그램 1개: 정원 30, 대기 한도 270 이상(작으면 `waitlist_full`이 정상 응답으로 집계된다)
 - 가입·승인을 마친 가상 계정 300개 (`LOAD_USER_EMAIL_PATTERN`, `LOAD_TEST_PASSWORD`). 실제 개인정보를 쓰지 않는다.
-- Supabase Auth의 로그인 속도 제한에 걸리면 staging에서만 한도를 올리거나 토큰 파일(`USER_TOKENS_FILE`)을 쓴다.
+- Supabase Auth의 로그인 속도 제한에 걸리면 staging에서만 한도를 올리거나 토큰 파일(`USER_TOKENS_FILE`)을 쓴다. 토큰 파일은 `node tests/load/make-tokens.mjs`로 미리 만든다(동시 로그인 수를 낮추고 429면 기다렸다 다시 시도한다).
 
 로컬 실행 방법과 환경변수는 `tests/load/apply-burst.js` 맨 위 주석에 있다.
 

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { StaffSidebarNav } from "@/components/layout/staff-sidebar-nav";
+import { StaffSidebarNavForUser } from "@/components/layout/staff-sidebar-nav-for-user";
 import { requireRole, STAFF_ROLES } from "@/lib/auth";
 import { t } from "@/lib/i18n";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -33,7 +34,10 @@ export default function StaffLayout({
               {t("staff.areaName")}
             </span>
           </Link>
-          <StaffSidebarNav />
+          {/* 역할별 메뉴 (확장 X5: 관리자에게 학과 리포트) */}
+          <Suspense fallback={<StaffSidebarNav />}>
+            <StaffSidebarNavForUser />
+          </Suspense>
         </div>
       </aside>
       <main

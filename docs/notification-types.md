@@ -98,6 +98,7 @@ type 이름은 영어 snake_case로 임의로 정했다. 설계서 "알림 정�
 | checkin_reminder_resend | 졸업생 (target: 첫 리마인드와 같음) | 첫 리마인드를 보낸 지 7일 지나도 새 체크인이 없으면 1회. 동의 필요. payload: cycle_days | 리마인드 재발송 | E17 |
 | weekly_digest | 상담사 (target: `weekly_digest:<ISO 주>`) | weekly_digest(매주 월 09:00). payload: urgent_count, no_response_count, counseling_count, deadline_count, task_count | 주간 요약 (무응답 표시 포함) | E17 |
 | monthly_report | 관리자 (target: `monthly_report:<YYYY-MM>`) | monthly_report(매월 1일 09:00). payload: monthly_report_data(지난달 학과별 현황, 프로그램별 경쟁률·수료율) | 월간 보고 | E17 |
+| dept_report | 학과 교수 (target: `dept_report:<학과>:<YYYY-MM>`), 관리자 (target: `dept_report:<YYYY-MM>`) | monthly_report(매월 1일 09:00)의 generate_dept_reports. payload: 교수 dept, month / 관리자 month, dept_count | (없음) 설계서 "학과별 리포트와 취업통계 대응"의 매월 1일 학과 리포트 | X5 |
 | crisis_followup_missing | 관리자 (target: `crisis_followup:<할 일 id>`) | crisis_followup_check(영업일 09:00): 기한이 지난 열린 위기 연락 할 일 중 신호 뒤 연락 기록이 없는 것. payload: task_id, graduate_id, counselor_name, signal_at, due_at | 위기 연락 미기록 | E17 |
 | job_failed | 관리자 (target: `job_failed:<job_runs id>`) | purge_expired_data·crisis_followup_check가 실패한 즉시 (`jobs.alert_on_failure`). payload: job_name, run_id, error | (없음) 계획서 예약 작업 표 "실패하면 관리자에게 즉시 알림" | E19 |
 

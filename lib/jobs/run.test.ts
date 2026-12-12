@@ -139,6 +139,35 @@ describe("runJob", () => {
     ]);
   });
 
+  it("월간 보고는 학과 리포트를 먼저 만들고(X5) 월간 보고 알림과 함께 보낸다", async () => {
+    const { db, calls } = fakeDb({
+      generate_dept_reports: () => ({
+        month: "2027-01",
+        reports: 4,
+        notified: 6,
+      }),
+      enqueue_monthly_report: () => 2,
+    });
+    const out = await runJob("monthly_report", deps(db));
+    expect(out).toMatchObject({ status: "ok", processed: 2 });
+    expect(out.detail?.dept_reports).toMatchObject({ reports: 4 });
+    const order = calls.map((c) => c.fn);
+    expect(order.indexOf("generate_dept_reports")).toBeLessThan(
+      order.indexOf("claim_due_notifications"),
+    );
+  });
+
+  it("학과 리포트 함수가 아직 없으면 월간 보고만 보낸다", async () => {
+    const { db } = fakeDb({
+      generate_dept_reports: () => {
+        throw new RpcError("missing", "PGRST202");
+      },
+      enqueue_monthly_report: () => 1,
+    });
+    const out = await runJob("monthly_report", deps(db));
+    expect(out).toMatchObject({ status: "ok", processed: 1 });
+  });
+
   it("관리자 다시 실행은 force와 실행한 관리자를 넘긴다", async () => {
     const { db, called } = fakeDb({ enqueue_checkin_reminders: () => 0 });
     await runJob("send_checkin_reminders", deps(db), {

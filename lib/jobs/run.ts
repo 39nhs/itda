@@ -169,7 +169,15 @@ const HANDLERS: Record<
     return enqueueThenSend(deps, "enqueue_weekly_digest");
   },
   async monthly_report(deps) {
-    return enqueueThenSend(deps, "enqueue_monthly_report");
+    // 확장 X5: 지난달 학과 리포트를 만들고 교수·관리자 알림(dept_report)을 예약한 뒤, 월간 보고와 함께 보낸다
+    let deptReports: unknown = null;
+    try {
+      deptReports = await deps.db.rpc("generate_dept_reports", {});
+    } catch (error) {
+      if (!isMissingFunction(error)) throw error;
+    }
+    const out = await enqueueThenSend(deps, "enqueue_monthly_report");
+    return { ...out, detail: { ...out.detail, dept_reports: deptReports } };
   },
   async refresh_recommendations(deps) {
     // 1단계: 규칙 점수 (E15 refresh_recommendations, 있으면)

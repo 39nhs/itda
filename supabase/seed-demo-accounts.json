@@ -1,0 +1,89 @@
+{
+  "$comment": "데모 로그인 계정 (계획서 E20). id는 supabase/seed.sql과 같아야 한다(tests/db/seed.test.ts가 확인). 비밀번호는 여기 두지 않고 scripts/seed-demo-users.mjs가 환경변수로 받아 넣는다. 이메일은 모두 예약 도메인(example.test)이다.",
+  "accounts": [
+    {
+      "id": "20000000-0000-4000-8000-000000000001",
+      "email": "admin@example.test",
+      "role": "admin",
+      "name": "정민호",
+      "purpose": "관리자: 프로그램 등록·오픈 시각 조정, 통계"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000011",
+      "email": "counselor1@example.test",
+      "role": "counselor",
+      "name": "윤서진",
+      "purpose": "데모 상담사 (오른쪽 PC). 경영·경제·국어국문·영어영문학과 기본 상담사, 데모 프로그램 운영자"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000012",
+      "email": "counselor2@example.test",
+      "role": "counselor",
+      "name": "박도현",
+      "purpose": "상담사: 사회복지·컴퓨터공학·전자공학과"
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000013",
+      "email": "counselor3@example.test",
+      "role": "counselor",
+      "name": "이하린",
+      "purpose": "상담사: 기계공학·화학공학·시각디자인학과"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "email": "demo-checkin@example.test",
+      "role": "graduate",
+      "name": "김하늘",
+      "purpose": "데모 2·3·6단계: 체크인하면 긴급이 되는 졸업생 (왼쪽 휴대폰)"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000002",
+      "email": "demo-selected@example.test",
+      "role": "graduate",
+      "name": "이준서",
+      "purpose": "데모 5단계: 선발형 프로그램 선발(확정자) → 취소"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000003",
+      "email": "demo-waitlist@example.test",
+      "role": "graduate",
+      "name": "박서윤",
+      "purpose": "데모 5단계: 선발형 프로그램 대기 1번 → 승격 알림"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000004",
+      "email": "judge1@example.test",
+      "role": "graduate",
+      "name": "체험 계정 1",
+      "purpose": "데모 4단계: 심사위원 휴대폰 신청용"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000005",
+      "email": "judge2@example.test",
+      "role": "graduate",
+      "name": "체험 계정 2",
+      "purpose": "데모 4단계: 심사위원 휴대폰 신청용"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000006",
+      "email": "judge3@example.test",
+      "role": "graduate",
+      "name": "체험 계정 3",
+      "purpose": "데모 4단계: 심사위원 휴대폰 신청용"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000007",
+      "email": "judge4@example.test",
+      "role": "graduate",
+      "name": "체험 계정 4",
+      "purpose": "데모 4단계: 심사위원 휴대폰 신청용"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000008",
+      "email": "judge5@example.test",
+      "role": "graduate",
+      "name": "체험 계정 5",
+      "purpose": "데모 4단계: 심사위원 휴대폰 신청용"
+    }
+  ]
+}

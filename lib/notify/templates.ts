@@ -662,6 +662,22 @@ export const TEMPLATES: Record<string, TemplateDef> = {
     }),
   },
 
+  // 일괄 연락 (staff-core send_bulk_message): 상담사가 고른 문구를 payload로 받는다
+  bulk_message: {
+    audience: "graduate",
+    event: "(없음) 상담사 일괄 연락",
+    render: (v, link) => ({
+      subject: v.str("subject", "담당 상담사가 소식을 보냈어요"),
+      lines: [
+        ...v.str("body", "담당 상담사가 보낸 소식이 있어요.").split("\n"),
+        v.has("counselor_name")
+          ? `담당 상담사 ${v.str("counselor_name", "")} 드림`
+          : "",
+        `상담 예약: ${link("/counsel")}`,
+      ],
+    }),
+  },
+
   // ───────── 상담사·관리자 ─────────
   no_response_flag: {
     audience: "staff",

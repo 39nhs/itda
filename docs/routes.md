@@ -39,16 +39,17 @@
 
 | 경로                           | 화면                       | 사용자        | 파일                                               | 상태    |
 | ------------------------------ | -------------------------- | ------------- | -------------------------------------------------- | ------- |
-| `/staff/dashboard`             | 대시보드                   | 상담사        | `app/(staff)/staff/dashboard/page.tsx`             | 준비 중 |
-| `/staff/graduates/[id]`        | 졸업생 상세                | 상담사        | `app/(staff)/staff/graduates/[id]/page.tsx`        | 준비 중 |
-| `/staff/counseling/[id]`       | 상담 기록 (+ "내 일정" 탭) | 상담사        | `app/(staff)/staff/counseling/[id]/page.tsx`       | 준비 중 |
-| `/staff/outreach`              | 일괄 연락                  | 상담사        | `app/(staff)/staff/outreach/page.tsx`              | 준비 중 |
+| `/staff/dashboard`             | 대시보드                   | 상담사        | `app/(staff)/staff/dashboard/page.tsx`             | 완성    |
+| `/staff/graduates/[id]`        | 졸업생 상세                | 상담사        | `app/(staff)/staff/graduates/[id]/page.tsx`        | 완성    |
+| `/staff/counseling/[id]`       | 상담 기록 (+ "내 일정" 탭) | 상담사        | `app/(staff)/staff/counseling/[id]/page.tsx`       | 완성    |
+| `/staff/outreach`              | 일괄 연락                  | 상담사        | `app/(staff)/staff/outreach/page.tsx`              | 완성    |
 | `/staff/selection/[programId]` | 선발 관리                  | 상담사        | `app/(staff)/staff/selection/[programId]/page.tsx` | 준비 중 |
 | `/staff/programs`              | 프로그램·공고 관리         | 관리자        | `app/(staff)/staff/programs/page.tsx`              | 준비 중 |
 | `/staff/stats`                 | 통계                       | 상담사·관리자 | `app/(staff)/staff/stats/page.tsx`                 | 준비 중 |
 | `/staff/system`                | 시스템 (+ "운영" 탭)       | 관리자        | `app/(staff)/staff/system/page.tsx`                | 준비 중 |
 
 `/staff`는 `/staff/dashboard`로 보낸다(`next.config.ts`의 redirects).
+`/staff/counseling/schedule`은 상담을 고르지 않고 "내 일정" 탭만 연다(임의). 상담 id가 있으면 `?tab=schedule`.
 
 ## 공통
 

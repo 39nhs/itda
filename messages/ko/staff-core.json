@@ -1,1 +1,395 @@
-{}
+{
+  "staff": {
+    "core": {
+      "common": {
+        "loading": "불러오는 중이에요",
+        "notConfigured": "DB 연결이 설정되지 않아 데이터를 보여 줄 수 없어요. 환경변수를 확인해 주세요.",
+        "loadFailed": "데이터를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.",
+        "none": "없음",
+        "save": "저장",
+        "saving": "저장하는 중",
+        "cancel": "취소",
+        "close": "닫기",
+        "confirm": "확인",
+        "show": "보기",
+        "hide": "가리기",
+        "apply": "적용",
+        "reset": "초기화",
+        "all": "전체",
+        "daysAgo": "{days}일 전",
+        "today": "오늘",
+        "noData": "기록이 없어요",
+        "aiWritten": "AI가 작성",
+        "arbitrary": "(임의 값)",
+        "kst": "시각은 모두 한국 시간(KST)이에요.",
+        "backToDashboard": "대시보드로",
+        "people": "{count}명"
+      },
+      "errors": {
+        "not_authenticated": "로그인이 필요해요. 다시 로그인해 주세요.",
+        "forbidden": "이 졸업생이나 기록에 대한 권한이 없어요. 담당 상담사만 할 수 있어요.",
+        "invalid_input": "입력 값을 확인해 주세요.",
+        "not_found": "대상을 찾지 못했어요. 이미 지워졌을 수 있어요.",
+        "not_registered": "가입을 마치지 않은 졸업생이에요.",
+        "invalid_state": "지금 상태에서는 할 수 없는 일이에요. 화면을 새로 고쳐 확인해 주세요.",
+        "slot_taken": "이미 예약된 시간이에요.",
+        "booking_closed": "예약 마감 시각이 지났어요.",
+        "cancel_closed": "취소할 수 있는 시간이 지났어요.",
+        "no_recipients": "조건에 맞는 받는 사람이 없어요.",
+        "daily_limit": "오늘 쓸 수 있는 AI 요약 횟수를 모두 썼어요. 요약 없이 메모만 저장할 수 있어요.",
+        "ai_disabled": "AI 요약이 꺼져 있어요(관리자 기능 스위치). 요약 없이 메모만 저장할 수 있어요.",
+        "not_configured": "DB 연결이 설정되지 않았어요.",
+        "unknown": "처리하지 못했어요. 잠시 뒤 다시 시도해 주세요.",
+        "notStarted": "상담 시작 시각이 지나야 노쇼로 기록할 수 있어요.",
+        "slotStarted": "이미 시작한 슬롯은 닫을 수 없어요.",
+        "badTemplate": "메일 제목과 본문을 확인해 주세요. HTML과 졸업생에게 쓰지 않는 말은 넣을 수 없어요.",
+        "badFilter": "대상 조건을 확인해 주세요.",
+        "badRule": "반복 일정을 확인해 주세요."
+      },
+      "risk": {
+        "level": "위험도",
+        "score": "점수 {score}",
+        "noScore": "계산 전",
+        "reasonsTitle": "위험도 이유",
+        "computedAt": "{at} 계산",
+        "reasons": {
+          "unemployed_6m": "6개월 이상 미취업",
+          "unemployed_12m": "12개월 이상 미취업",
+          "no_response_60d": "60일 이상 무응답",
+          "low_mood": "마음 상태 낮음",
+          "mood_low": "마음 상태 낮음",
+          "resting": "쉬는 중",
+          "no_counseling": "상담 이력 없음",
+          "crisis_signal": "위기 신호"
+        }
+      },
+      "dashboard": {
+        "description": "담당 졸업생을 위험도 순으로 보여 줘요. 긴급부터 연락해 주세요.",
+        "adminNote": "관리자는 담당 졸업생이 없어 위험도 목록이 비어 있어요. 학과별 집계는 통계 화면에서 볼 수 있어요.",
+        "kpi": {
+          "title": "요약",
+          "note": "KPI 4개의 정의는 설계서에 없어 임의로 정했어요 (임의 값).",
+          "urgent": "긴급",
+          "caution": "주의",
+          "noResponse": "{days}일 무응답",
+          "urgentResponse": "긴급 대응률",
+          "urgentResponseHint": "긴급 {total}명 중 {days}일 안에 연락한 {contacted}명",
+          "urgentResponseNone": "긴급 졸업생이 없어요"
+        },
+        "crisis": {
+          "title": "위기 신호",
+          "description": "같은 영업일 안에 연락하고 결과를 기록해 주세요. 시스템은 판단하지 않고 알려 주기만 해요.",
+          "empty": "열린 위기 신호가 없어요.",
+          "due": "연락 기한 {at}",
+          "afterHours": "영업시간 밖 신호",
+          "excerpt": "표현이 들어간 문장",
+          "open": "상세에서 연락 결과 기록"
+        },
+        "tasks": {
+          "title": "할 일",
+          "empty": "남은 할 일이 없어요.",
+          "due": "기한 {at}",
+          "overdue": "기한 지남",
+          "complete": "완료",
+          "completed": "할 일을 완료했어요.",
+          "completeLabel": "{name} {kind} 할 일 완료"
+        },
+        "filters": {
+          "title": "필터",
+          "dept": "학과",
+          "year": "졸업연도",
+          "yearOption": "{year}년",
+          "noResponse": "무응답 기간",
+          "noResponseOption": "{days}일 이상",
+          "level": "위험도"
+        },
+        "table": {
+          "caption": "담당 졸업생 {count}명 (위험도 순)",
+          "name": "이름",
+          "level": "위험도",
+          "reasons": "조건",
+          "dept": "학과·졸업",
+          "status": "상태",
+          "lastResponse": "마지막 응답",
+          "empty": "조건에 맞는 졸업생이 없어요.",
+          "recentCheckin": "방금 체크인",
+          "recentLegend": "색이 칠해진 행은 {hours}시간 안에 체크인한 졸업생이에요.",
+          "contactCheck": "연락처 확인 필요",
+          "neverResponded": "응답 없음",
+          "noName": "(이름 없음)"
+        },
+        "schedule": "내 일정"
+      },
+      "graduate": {
+        "notFound": "졸업생을 찾지 못했거나 볼 권한이 없어요.",
+        "profile": {
+          "title": "프로필",
+          "studentNo": "학번",
+          "dept": "학과",
+          "degree": "학위",
+          "gradDate": "졸업일",
+          "status": "상태",
+          "phone": "연락처",
+          "email": "이메일",
+          "noPhone": "등록 안 함",
+          "revealHint": "\"보기\"를 누르면 전체 연락처가 보이고 열람 기록(감사 로그)이 남아요.",
+          "revealed": "전체 연락처를 보여 드려요. 열람 기록이 남았어요.",
+          "contactPrefs": "연락 선호",
+          "approval": "가입 확인",
+          "desiredJobs": "희망 직무",
+          "stage": "준비 단계",
+          "lastCheckin": "마지막 체크인"
+        },
+        "sensitive": {
+          "title": "마음 상태·메모",
+          "hint": "담당 상담사만 볼 수 있고, 볼 때마다 열람 기록이 남아요.",
+          "show": "마음 상태·메모 보기",
+          "mood": "마음 상태 {mood}/5",
+          "memo": "메모",
+          "empty": "체크인 기록이 없어요."
+        },
+        "timeline": {
+          "title": "활동 타임라인",
+          "empty": "아직 활동 기록이 없어요.",
+          "checkin": "체크인: {status}",
+          "contact": "연락 ({channel}): {result}",
+          "counseling": "상담 {status}",
+          "counselingOpen": "상담 기록 열기",
+          "application": "신청: {program} ({status})",
+          "participation": "참여: {program} ({status})",
+          "employmentReported": "취업 소식 등록: {company}",
+          "employmentVerified": "취업 확인: {company}",
+          "employmentRejected": "취업 소식 반려: {company}",
+          "employmentEnded": "퇴사: {company}",
+          "crisis": "위기 신호 ({sources})"
+        },
+        "contact": {
+          "title": "빠른 연락 기록",
+          "channel": "방식",
+          "result": "결과",
+          "submit": "기록",
+          "saved": "연락을 기록했어요. 위험도도 다시 계산했어요.",
+          "duplicate": "방금 같은 기록이 있어 새로 만들지 않았어요."
+        },
+        "crisis": {
+          "title": "위기 신호",
+          "open": "연락 필요",
+          "closed": "연락 완료",
+          "result": "연락 결과: {result} ({at})",
+          "record": "연락 결과 기록",
+          "saved": "연락 결과를 기록했어요.",
+          "savedClosed": "연락 결과를 기록하고 위기 연락 할 일을 마쳤어요.",
+          "keepOpenHint": "부재로 기록하면 할 일은 열어 두어요. 다시 연락해 주세요.",
+          "protocol": "상담 중 위기 발언이 있으면 교내 학생상담센터 연계 절차를 진행하고, 필요하면 112·119에 연락해 주세요."
+        },
+        "employment": {
+          "title": "취업 소식 확인",
+          "empty": "확인할 취업 소식이 없어요.",
+          "item": "{company} · {job}",
+          "startDate": "입사일 {date}",
+          "proof": "증빙 파일 있음",
+          "verify": "취업 확인",
+          "reject": "반려",
+          "rejectReason": "반려 사유 (졸업생에게 전달돼요)",
+          "verified": "취업을 확인했어요.",
+          "rejected": "취업 소식을 반려했어요."
+        },
+        "counseling": {
+          "title": "상담",
+          "empty": "상담 기록이 없어요.",
+          "new": "새 상담 기록 쓰기",
+          "newHint": "예약 없이 전화·방문으로 한 상담을 기록해요.",
+          "channel": "방식",
+          "kind": "유형",
+          "unspecified": "정하지 않음"
+        }
+      },
+      "counseling": {
+        "tabs": {
+          "record": "상담 기록",
+          "schedule": "내 일정"
+        },
+        "pick": "기록할 상담을 고르세요. 졸업생 상세에서 새 상담 기록을 만들 수도 있어요.",
+        "notFound": "상담을 찾지 못했거나 볼 권한이 없어요. 담당 상담사만 볼 수 있어요.",
+        "info": {
+          "graduate": "졸업생",
+          "scheduledAt": "일시",
+          "channel": "방식",
+          "kind": "유형",
+          "status": "상태",
+          "question": "사전 질문",
+          "approvalPending": "승인 대기"
+        },
+        "note": {
+          "title": "상담 메모",
+          "label": "메모",
+          "hint": "HTML은 넣을 수 없어요. {max}자까지 쓸 수 있어요.",
+          "nextDue": "다음 연락일",
+          "nextDueHint": "정하면 그날 할 일에 자동으로 추가돼요.",
+          "saved": "메모를 저장했어요.",
+          "savedOnly": "요약 없이 메모만 저장했어요.",
+          "savedOnlyButton": "요약 없이 메모만 저장"
+        },
+        "ai": {
+          "title": "AI 요약",
+          "preview": "가명화 미리보기",
+          "previewHint": "AI에는 아래처럼 이름·연락처·학번을 지운 글만 보내요. 보내기 전에 확인해 주세요.",
+          "previewButton": "미리보기 만들기",
+          "people": "다른 사람 이름일 수 있는 말: {names}",
+          "companies": "회사 이름일 수 있는 말: {names}",
+          "extraNames": "더 가릴 이름 (쉼표로 구분)",
+          "unsafe": "아직 개인정보 패턴이 남아 있어 보낼 수 없어요. 메모를 고쳐 주세요.",
+          "summarize": "요약",
+          "summarizing": "요약하는 중",
+          "quota": "오늘 남은 횟수 {remaining}/{limit}",
+          "failed": "AI 요약을 만들지 못했어요. 요약 없이 메모만 저장할 수 있어요.",
+          "result": "요약 초안 (고쳐서 저장하세요)",
+          "summaryLines": "요약 (한 줄에 한 문장, 3줄까지)",
+          "nextActions": "다음 행동 (한 줄에 하나, 3개까지)",
+          "followUpDays": "다음 연락까지 권장 일수",
+          "save": "확인하고 저장",
+          "saved": "요약을 저장했어요.",
+          "savedSummary": "저장된 요약",
+          "confirmedAt": "{at} 상담사 확인",
+          "noteRequired": "먼저 메모를 입력해 주세요.",
+          "errors": {
+            "summary": "요약은 1~3줄, 한 줄 300자까지예요.",
+            "nextActions": "다음 행동은 3개까지, 한 줄 300자까지예요.",
+            "followUp": "권장 일수는 1~365 사이 숫자예요.",
+            "html": "HTML은 넣을 수 없어요."
+          },
+          "saveNoteOnlyHint": "위의 \"요약 없이 메모만 저장\" 버튼으로 메모를 저장할 수 있어요.",
+          "nextActionsTitle": "다음 행동"
+        },
+        "noShow": {
+          "button": "노쇼로 기록",
+          "confirm": "연락 없이 오지 않은 상담으로 기록할까요?",
+          "saved": "노쇼로 기록했어요. 30일 안 노쇼 {count}회예요.",
+          "approvalNext": "다음 예약부터 상담사 승인이 필요해요."
+        },
+        "approval": {
+          "title": "승인 대기 예약",
+          "description": "노쇼 규칙에 걸린 졸업생의 예약이에요. 승인하면 리마인드가 나가요.",
+          "empty": "승인을 기다리는 예약이 없어요.",
+          "approve": "승인",
+          "reject": "거절",
+          "approved": "예약을 승인했어요.",
+          "rejected": "예약을 거절했어요."
+        },
+        "upcoming": {
+          "title": "다가오는 상담",
+          "empty": "예정된 상담이 없어요.",
+          "recent": "최근 상담"
+        },
+        "slots": {
+          "title": "상담 슬롯",
+          "description": "반복 일정을 등록하면 {weeks}주 앞까지 30분 슬롯이 열려요.",
+          "rulesTitle": "반복 일정",
+          "rulesEmpty": "등록한 반복 일정이 없어요.",
+          "rule": "{days} {start}~{end}",
+          "ruleUntil": "{until}까지",
+          "stopRule": "반복 멈추기",
+          "stopped": "반복 일정을 멈췄어요. 이미 열린 슬롯은 남아 있어요.",
+          "weekdays": "요일",
+          "start": "시작 (KST)",
+          "end": "끝 (KST)",
+          "channel": "방식",
+          "anyChannel": "졸업생이 고름",
+          "until": "끝나는 날 (선택)",
+          "open": "슬롯 열기",
+          "opened": "슬롯 {count}개를 열었어요.",
+          "listTitle": "열린 슬롯",
+          "listEmpty": "열린 슬롯이 없어요.",
+          "booked": "예약됨",
+          "free": "비어 있음",
+          "close": "닫기",
+          "closeConfirm": "예약이 있는 슬롯을 닫으면 졸업생에게 사과 메일과 대체 슬롯이 안내돼요. 닫을까요?",
+          "closed": "슬롯을 닫았어요.",
+          "closedWithBooking": "슬롯을 닫고 예약한 졸업생에게 사과 메일과 대체 슬롯 {count}개를 안내했어요.",
+          "errors": {
+            "weekdays": "요일을 하나 이상 고르세요.",
+            "time": "시작이 끝보다 빨라야 해요.",
+            "channel": "방식을 다시 고르세요.",
+            "until": "끝나는 날을 확인해 주세요."
+          }
+        },
+        "weekdays": {
+          "1": "월",
+          "2": "화",
+          "3": "수",
+          "4": "목",
+          "5": "금",
+          "6": "토",
+          "7": "일"
+        }
+      },
+      "outreach": {
+        "description": "담당 졸업생에게 메일을 한 번에 보내요. 야간(22~08시)과 하루 한도에 걸리면 다음 날 보내져요.",
+        "filter": {
+          "title": "1. 대상",
+          "status": "상태",
+          "level": "위험도",
+          "noResponse": "무응답 기간",
+          "noResponseAny": "조건 없음",
+          "noResponseOption": "{days}일 이상",
+          "preview": "대상 확인",
+          "hint": "아무것도 고르지 않으면 담당 졸업생 전체예요."
+        },
+        "preview": {
+          "title": "대상 {total}명 중 받는 사람 {count}명",
+          "excluded": "제외: 종결 {closed}명, 연락 중단 {refused}명, 상담사 연락 동의 안 함 {noConsent}명, 메일 주소 없음 {noEmail}명",
+          "recipients": "받는 사람",
+          "more": "외 {count}명"
+        },
+        "template": {
+          "title": "2. 메일 템플릿",
+          "choose": "템플릿",
+          "subject": "제목",
+          "body": "본문",
+          "previewTitle": "메일 미리보기",
+          "greeting": "○○님, 안녕하세요.",
+          "signature": "담당 상담사 {name} 드림",
+          "footer": "(메일 아래에 수신 설정 링크가 붙어요)",
+          "hint": "졸업생에게 가는 메일이에요. \"위험도\", \"미취업\" 같은 말은 쓸 수 없어요."
+        },
+        "send": {
+          "title": "3. 보내기",
+          "button": "{count}명에게 보내기",
+          "needPreview": "먼저 대상을 확인해 주세요.",
+          "confirm": "{count}명에게 메일을 예약할까요? 보낸 뒤에는 취소할 수 없어요.",
+          "sent": "{count}명에게 메일을 예약했어요.",
+          "duplicate": "이미 보낸 요청이에요. 처음 결과를 보여 드려요."
+        },
+        "results": {
+          "title": "발송 결과",
+          "empty": "보낸 일괄 연락이 없어요.",
+          "sentAt": "보낸 시각",
+          "template": "템플릿",
+          "recipients": "받는 사람",
+          "pending": "예약",
+          "sent": "발송",
+          "failed": "실패",
+          "skipped": "건너뜀"
+        },
+        "templates": {
+          "checkin_nudge": {
+            "label": "안부·체크인 요청",
+            "subject": "요즘 어떻게 지내세요?",
+            "body": "요즘 어떻게 지내는지 궁금해서 연락드려요.\n3분 체크인으로 근황을 알려 주시면 맞는 프로그램과 소식을 골라 드릴게요.\n체크인하기: 잇다 홈에서 \"3분 체크인\"을 눌러 주세요."
+          },
+          "program_info": {
+            "label": "프로그램 안내",
+            "subject": "새로 열린 프로그램을 알려 드려요",
+            "body": "관심 가질 만한 교내 프로그램이 새로 열렸어요.\n잇다의 프로그램 목록에서 일정과 신청 방법을 확인해 보세요.\n궁금한 점은 이 메일에 답하거나 상담을 예약해 주세요."
+          },
+          "counseling_offer": {
+            "label": "상담 제안",
+            "subject": "편할 때 이야기 나눠요",
+            "body": "다음 단계를 함께 정리해 보고 싶어 연락드려요.\n편한 시간에 상담을 예약해 주시면 전화·화상·대면 중 원하는 방식으로 만날게요."
+          }
+        },
+        "counselorOnly": "일괄 연락은 담당 졸업생이 있는 상담사만 보낼 수 있어요."
+      }
+    }
+  }
+}

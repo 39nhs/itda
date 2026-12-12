@@ -1,1 +1,306 @@
-{}
+{
+  "graduate": {
+    "exceptions": {
+      "applications": {
+        "companyCancelled": "기업 사정으로 채용이 취소됐어요. 신청 제한이나 점수 감점은 없어요.",
+        "companyCancelledReason": "기업이 알려 온 사유: {reason}"
+      },
+      "errors": {
+        "applyBlocked": "짧은 시간에 요청이 많아 신청이 잠시 멈췄어요. {until}부터 다시 신청할 수 있어요.",
+        "applyBlockedNoDate": "짧은 시간에 요청이 많아 신청이 잠시 멈췄어요. 조금 뒤에 다시 신청해 주세요."
+      },
+      "residence": {
+        "rule": "{statuses} 체류 자격만 가능"
+      },
+      "resultAppeal": {
+        "title": "선발 결과 이의 신청",
+        "lead": "선발 결과에 궁금한 점이 있으면 발표 후 {days}일 안에 이의 신청을 할 수 있어요. 담당 선생님이 {answerDays}일 안에 답해 드려요.",
+        "leadNoNumber": "선발 결과에 궁금한 점이 있으면 이의 신청을 할 수 있어요. 담당 선생님이 확인하고 답해 드려요.",
+        "empty": "이의 신청할 수 있는 선발 결과가 없어요.",
+        "open": "이의 신청",
+        "dialogTitle": "{program} 결과 이의 신청",
+        "dialogDescription": "결과에서 다시 확인했으면 하는 점을 적어 주세요. 점수 구성은 위 신청 카드에서 볼 수 있어요.",
+        "reasonLabel": "이의 신청 이유",
+        "reasonPlaceholder": "예: 희망 직무가 프로그램 직무와 같은데 직무 점수가 0점이에요",
+        "submit": "보내기",
+        "close": "닫기",
+        "sending": "보내는 중…",
+        "submitted": "이의 신청을 보냈어요. {due}까지 답해 드릴게요.",
+        "deadline": "{until}까지 신청할 수 있어요",
+        "pending": "답변을 기다리고 있어요 ({due}까지)",
+        "accepted": "이의 신청이 받아들여졌어요",
+        "rejected": "이의 신청이 받아들여지지 않았어요",
+        "answer": "답변: {reason}",
+        "sentReason": "보낸 내용: {reason}",
+        "corrected": "결과가 정정됐어요: {from} → {to} ({at})",
+        "correctedReason": "정정 사유: {reason}",
+        "errors": {
+          "appealExists": "이미 이 결과에 이의 신청을 보냈어요.",
+          "appealClosed": "이의 신청 기간이 지났어요. 궁금한 점은 상담 예약으로 물어봐 주세요.",
+          "invalidState": "선발된 결과에는 이의 신청을 할 수 없어요.",
+          "notPublished": "아직 결과가 발표되지 않았어요.",
+          "reasonRequired": "이유를 적어 주세요.",
+          "reasonTooLong": "이유는 1,000자 이내로 적어 주세요.",
+          "notFound": "신청을 찾지 못했어요. 화면을 새로 고쳐 주세요.",
+          "rateLimited": "요청이 많아요. 잠시 뒤에 다시 시도해 주세요.",
+          "unknown": "보내지 못했어요. 잠시 뒤에 다시 시도해 주세요."
+        }
+      },
+      "export": {
+        "title": "내 정보 내려받기",
+        "lead": "잇다에 남아 있는 내 프로필, 체크인, 프로그램 신청 기록을 파일로 내려받을 수 있어요.",
+        "settingsLink": "내 정보 내려받기",
+        "settingsLinkDescription": "내 프로필·체크인·신청 기록을 JSON이나 CSV 파일로 받을 수 있어요.",
+        "json": "전체 기록 (JSON)",
+        "jsonHint": "프로필, 체크인, 신청 기록과 상태 이력을 한 파일에 담아요.",
+        "csvTitle": "표로 보기 (CSV)",
+        "csvHint": "엑셀에서 열 수 있어요. 항목마다 파일이 하나씩이에요.",
+        "csvProfile": "프로필 (CSV)",
+        "csvCheckins": "체크인 기록 (CSV)",
+        "csvApplications": "신청 기록 (CSV)",
+        "note": "파일에는 연락처 같은 개인정보가 들어 있어요. 다른 사람과 함께 쓰는 기기라면 내려받은 뒤 지워 주세요.",
+        "timeNote": "파일의 시각은 한국 시간(KST)이에요.",
+        "back": "설정으로 돌아가기",
+        "errors": {
+          "rateLimited": "내려받기 요청이 많아요. 한 시간쯤 뒤에 다시 시도해 주세요.",
+          "notRegistered": "가입을 마친 뒤에 내려받을 수 있어요.",
+          "unknown": "파일을 만들지 못했어요. 잠시 뒤에 다시 시도해 주세요."
+        },
+        "csv": {
+          "field": "항목",
+          "value": "값",
+          "yes": "예",
+          "profile": {
+            "name": "이름",
+            "email": "이메일",
+            "student_no": "학번",
+            "dept": "학과",
+            "degree": "학위",
+            "grad_date": "졸업일",
+            "residence_status": "체류 자격",
+            "phone": "연락처",
+            "status": "상태",
+            "approval_status": "가입 확인",
+            "consent_at": "필수 동의 시각",
+            "created_at": "가입 시각"
+          },
+          "checkins": {
+            "created_at": "체크인 시각",
+            "status": "지금 상태",
+            "desired_jobs": "희망 직무",
+            "desired_region": "희망 지역",
+            "desired_employment_type": "희망 고용형태",
+            "stage": "준비 단계",
+            "needs": "필요한 도움",
+            "mood": "마음 상태",
+            "memo": "메모"
+          },
+          "applications": {
+            "applied_at": "신청 시각",
+            "program_title": "프로그램",
+            "program_type": "유형",
+            "selection_type": "선발 방식",
+            "status": "상태",
+            "decided_at": "결과 시각",
+            "confirmed_at": "확정 시각",
+            "waitlist_no": "대기 순번",
+            "score": "선발 점수",
+            "late_cancel": "늦은 취소"
+          }
+        }
+      }
+    }
+  },
+  "staff": {
+    "exceptions": {
+      "nav": "예외 처리",
+      "programForm": {
+        "residence": "체류 자격 (외국인 유학생)",
+        "residenceHint": "고르지 않으면 체류 자격 조건이 없어요. 체류 자격이 기록되지 않은 졸업생은 내국인으로 봐요."
+      },
+      "title": "예외 처리",
+      "description": "선발 결과 이의 신청, 체류 자격, 외부 요청에 의한 삭제, 위험도 긴급 기준점, 신청 자동 차단을 한곳에서 처리해요.",
+      "tabs": {
+        "label": "예외 처리 메뉴",
+        "appeals": "결과 이의 신청",
+        "graduates": "졸업생 찾기",
+        "risk": "긴급 기준점",
+        "blocks": "신청 자동 차단"
+      },
+      "adminOnly": "관리자만 볼 수 있어요.",
+      "common": {
+        "dash": "–",
+        "saving": "처리 중…",
+        "cancel": "닫기",
+        "reasonLabel": "사유 (필수)",
+        "reasonPlaceholder": "졸업생에게 함께 전해질 수 있으니 사실만 짧게 적어 주세요",
+        "kstNote": "시각은 한국 시간(KST)이에요."
+      },
+      "appeals": {
+        "title": "선발 결과 이의 신청",
+        "description": "접수 후 {days}일 안에 답해요. 받아들였다면 선발 관리 화면에서 결과를 정정해요.",
+        "descriptionNoNumber": "접수 후 7일 안에 답해요. 받아들였다면 선발 관리 화면에서 결과를 정정해요.",
+        "empty": "답할 이의 신청이 없어요.",
+        "showAll": "답한 것도 보기",
+        "showPending": "답할 것만 보기",
+        "col": {
+          "program": "프로그램",
+          "name": "이름",
+          "result": "결과",
+          "reason": "이의 내용",
+          "due": "답변 기한",
+          "status": "상태",
+          "actions": "처리"
+        },
+        "overdue": "기한 지남",
+        "answer": "답하기",
+        "answerTitle": "{name} 이의 신청에 답하기",
+        "answerBody": "답변은 졸업생에게 알림으로 가요. 받아들여도 결과는 저절로 바뀌지 않으니, 정정이 필요하면 선발 관리 화면에서 정정해요.",
+        "decision": "결정",
+        "accept": "받아들임",
+        "reject": "받아들이지 않음",
+        "answerReason": "답변 (필수)",
+        "answered": "답변을 보냈어요.",
+        "goSelection": "선발 관리",
+        "status": {
+          "pending": "대기",
+          "accepted": "받아들임",
+          "rejected": "받아들이지 않음"
+        }
+      },
+      "selection": {
+        "title": "결과 정정·기업 사정 취소",
+        "description": "발표한 결과에서 오류를 찾으면 정정해요. 해당자에게 정정 알림이 가고 이력이 남아요. 기업이 면접 뒤 채용을 취소하면 '기업 사정 취소'로 바꿔요(제한·감점 없음).",
+        "empty": "발표한 결과가 없어요.",
+        "col": {
+          "name": "이름",
+          "status": "지금 결과",
+          "actions": "처리"
+        },
+        "correct": "정정",
+        "correctTitle": "{name} 결과 정정",
+        "correctBody": "선발로 바꾸면 지금부터 확정 시간이 다시 주어져요. 정원이 차 있으면 먼저 다른 사람을 정정해 자리를 비워 주세요. 대기로 바꾸면 대기 맨 뒤로 가요.",
+        "newStatus": "바꿀 결과",
+        "appeal": "관련 이의 신청",
+        "appealNone": "없음",
+        "correctConfirm": "정정하기",
+        "corrected": "결과를 정정하고 알림을 보냈어요.",
+        "companyCancel": "기업 사정 취소",
+        "companyCancelTitle": "{name} 기업 사정 취소",
+        "companyCancelBody": "'기업 사정 취소'로 바꾸고 본인에게 알려요. 신청 제한, 늦은 취소, 선발 점수 감점은 생기지 않아요. 빈자리는 저절로 대기자에게 넘어가지 않아요.",
+        "companyCancelled": "기업 사정 취소로 바꿨어요.",
+        "history": "정정 이력",
+        "historyEmpty": "정정한 결과가 없어요.",
+        "historyCol": {
+          "at": "시각",
+          "name": "이름",
+          "change": "바뀐 결과",
+          "reason": "사유",
+          "by": "처리자"
+        },
+        "appeals": "이 프로그램의 결과 이의 신청"
+      },
+      "graduates": {
+        "title": "졸업생 찾기",
+        "description": "학번으로 찾아 체류 자격을 기록하거나(담당 상담사·관리자), 사망 등 외부 요청에 따라 삭제해요(관리자).",
+        "studentNo": "학번",
+        "search": "찾기",
+        "notFound": "찾지 못했어요. 학번을 확인하거나, 담당하는 졸업생인지 확인해 주세요.",
+        "name": "이름",
+        "dept": "학과",
+        "gradDate": "졸업일",
+        "status": "상태",
+        "preGraduation": "졸업 예정",
+        "preGraduationHint": "졸업일 전이라 위험도 계산에서 빠져 있어요(위기 신호는 그대로 표시).",
+        "residence": {
+          "title": "체류 자격",
+          "description": "외국인 유학생은 증빙을 확인한 뒤 체류 자격을 기록해요. 프로그램 자격 조건에 체류 자격이 있으면 이 값으로 판정해요.",
+          "label": "체류 자격",
+          "none": "기록 없음 (내국인으로 봐요)",
+          "save": "저장",
+          "saved": "체류 자격을 저장했어요."
+        },
+        "delete": {
+          "title": "외부 요청에 의한 삭제",
+          "description": "사망 등 본인이 아닌 곳에서 온 요청으로 개인 식별 정보를 지워요. 진행 중 신청과 상담 예약은 취소되고, 통계용 집계는 익명으로 남아요. 사유와 처리자는 감사 로그에 남아요.",
+          "button": "삭제",
+          "confirmTitle": "{name} 개인 정보 삭제",
+          "confirmBody": "되돌릴 수 없어요. 요청 근거(공문 번호 등)를 사유에 적어 주세요.",
+          "reasonCode": "요청 종류",
+          "reason": "사유 (필수)",
+          "confirm": "삭제하기",
+          "done": "삭제했어요. 신청 {apps}건, 상담 예약 {sessions}건을 취소했어요.",
+          "already": "이미 삭제된 졸업생이에요.",
+          "partial": "개인 정보는 지웠지만 로그인 계정이나 증빙 파일 정리에 실패했어요. 잠시 뒤에 다시 시도해 주세요.",
+          "codes": {
+            "deceased": "사망",
+            "legal_request": "법적 요청",
+            "representative_request": "가족·대리인 요청",
+            "other": "기타"
+          }
+        }
+      },
+      "risk": {
+        "title": "위험도 긴급 기준점",
+        "description": "긴급이 너무 많이 몰리면 기준점을 조정해요. 저장한 점수로 미리 보고, 적용하면 등급이 바뀌는 사람만 바로 다시 계산해요(새로 긴급이 된 사람은 담당 상담사에게 알림).",
+        "current": "지금 기준: 주의 {caution}점 이상, 긴급 {urgent}점 이상",
+        "caution": "주의 기준점",
+        "urgent": "긴급 기준점",
+        "preview": "미리 보기",
+        "apply": "적용",
+        "applyTitle": "기준점 적용",
+        "applyBody": "주의 {caution}점 이상, 긴급 {urgent}점 이상으로 바꿔요. 변경 전후 값은 감사 로그에 남아요.",
+        "applied": "기준점을 바꿨어요. {count}명의 등급을 다시 계산했어요.",
+        "previewTitle": "등급별 인원 (저장된 점수 {total}명 기준)",
+        "level": "등급",
+        "now": "지금",
+        "after": "바꾸면",
+        "levels": {
+          "watch": "관심",
+          "caution": "주의",
+          "urgent": "긴급"
+        },
+        "scores": "점수별 인원",
+        "scoreItem": "{score}점 {count}명",
+        "crisisNote": "위기 신호가 있는 사람은 점수와 상관없이 긴급이에요.",
+        "invalid": "주의 기준점은 1 이상, 긴급 기준점은 주의 기준점보다 크고 100 이하여야 해요."
+      },
+      "blocks": {
+        "title": "신청 자동 차단",
+        "description": "{window}분 안에 신청·관심 담기의 속도 제한 초과나 오픈 직후 반복 요청이 {min}번 쌓이면 {minutes}분 동안 신청을 막아요. 기준은 규칙 설정값 security.auto_block에서 바꿔요.",
+        "descriptionNoNumber": "짧은 시간에 신청 남용 기록이 쌓이면 일정 시간 신청을 막아요. 기준은 규칙 설정값 security.auto_block에서 바꿔요.",
+        "empty": "지금 막힌 계정이 없어요.",
+        "showAll": "지난 차단도 보기",
+        "showActive": "지금 막힌 것만",
+        "col": {
+          "name": "이름",
+          "studentNo": "학번",
+          "events": "기록 수",
+          "from": "시작",
+          "until": "끝",
+          "state": "상태",
+          "actions": "처리"
+        },
+        "active": "차단 중",
+        "lifted": "해제",
+        "expired": "끝남",
+        "lift": "풀기",
+        "liftTitle": "{name} 신청 차단 풀기",
+        "liftBody": "오탐이면 풀어 주세요. 사유는 감사 로그에 남아요.",
+        "liftDone": "차단을 풀었어요."
+      },
+      "errors": {
+        "not_published": "아직 결과를 발표하지 않았어요.",
+        "program_started": "이미 시작한 프로그램은 정정할 수 없어요.",
+        "appeal_closed": "이의 신청 기간이 지났어요.",
+        "appeal_exists": "이미 이의 신청이 있어요.",
+        "not_registered": "졸업생 정보가 없어요.",
+        "invalid_thresholds": "주의 기준점은 1 이상, 긴급 기준점은 주의 기준점보다 크고 100 이하여야 해요.",
+        "invalid_reason_code": "요청 종류를 골라 주세요.",
+        "reason_too_short": "사유를 두 글자 이상 적어 주세요.",
+        "reason_too_long": "사유는 500자 이내로, 태그 없이 적어 주세요.",
+        "unknown": "처리하지 못했어요. 잠시 뒤에 다시 시도해 주세요."
+      }
+    }
+  }
+}

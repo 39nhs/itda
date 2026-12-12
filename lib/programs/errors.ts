@@ -31,6 +31,8 @@ export const RPC_ERROR_CODES = [
   "invalid_file",
   "already_lifted",
   "appeal_exists",
+  // 확장(X15): 신청 남용 자동 차단 (20261217005000_ext_exceptions.sql)
+  "apply_blocked",
 ] as const;
 export type RpcErrorCode = (typeof RPC_ERROR_CODES)[number];
 
@@ -191,6 +193,12 @@ export function errorMessageKey(
       return seconds != null
         ? { key: k("rateLimited"), values: { seconds } }
         : { key: k("rateLimitedNoNumber") };
+    }
+    case "apply_blocked": {
+      const until = detailTime(detail);
+      return until
+        ? { key: "graduate.exceptions.errors.applyBlocked", values: { until } }
+        : { key: "graduate.exceptions.errors.applyBlockedNoDate" };
     }
     case "network":
       return { key: k("network") };

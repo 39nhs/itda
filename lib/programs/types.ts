@@ -80,6 +80,8 @@ export interface GraduateProfile {
   degree: string | null;
   grad_date: string | null;
   approval_status: string;
+  /** 체류 자격 코드 (확장 X15). 없으면 내국인 */
+  residence_status?: string | null;
 }
 
 /** 목록·상세·신청 화면 카드 하나 */

@@ -99,6 +99,7 @@ export const APPLICATION_STATUSES = [
   "운영 취소",
   "수료",
   "불참",
+  "기업 사정 취소",
 ] as const;
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
 
@@ -121,6 +122,8 @@ export interface Eligibility {
   depts?: string[];
   /** 학위 목록 (graduates.degree 값) */
   degrees?: string[];
+  /** 체류 자격 목록 (graduates.residence_status 코드, lib/scoring/residence.ts). 확장: 외국인 유학생 */
+  residence_statuses?: string[];
 }
 
 export interface Graduate {
@@ -129,6 +132,8 @@ export interface Graduate {
   degree: string;
   grad_date: DateLike;
   status: GraduateStatus;
+  /** 체류 자격 코드. 없으면 내국인 (확장) */
+  residence_status?: string | null;
 }
 
 export interface Checkin {

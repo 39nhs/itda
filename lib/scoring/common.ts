@@ -6,6 +6,7 @@ import type {
   Graduate,
   GraduateStatus,
 } from "./types";
+import { residenceIneligible, residenceMessage } from "./residence";
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 export const HOUR_MS = 60 * 60 * 1000;
@@ -72,7 +73,7 @@ export function isUnemployed(
 }
 
 export type EligibilityFailure =
-  "grad_year" | "grad_within" | "dept" | "degree";
+  "grad_year" | "grad_within" | "dept" | "degree" | "residence";
 
 export interface EligibilityResult {
   eligible: boolean;
@@ -87,7 +88,10 @@ function formatMonths(n: number): string {
 
 /** programs.eligibility 판정. 추천 제외와 선발 점수 자격 항목이 같이 쓴다. */
 export function checkEligibility(
-  graduate: Pick<Graduate, "dept" | "degree" | "grad_date">,
+  graduate: Pick<
+    Graduate,
+    "dept" | "degree" | "grad_date" | "residence_status"
+  >,
   eligibility: Eligibility | null | undefined,
   now: DateLike,
 ): EligibilityResult {
@@ -118,6 +122,14 @@ export function checkEligibility(
   ) {
     failures.push("degree");
     messages.push(`${e.degrees.join("·")} 학위만 가능`);
+  }
+  // 체류 자격 (확장, 외국인 유학생). 기록이 없으면 내국인으로 본다. SQL check_eligibility_full과 같은 판정·문구
+  if (
+    e.residence_statuses &&
+    residenceIneligible(graduate.residence_status, e.residence_statuses)
+  ) {
+    failures.push("residence");
+    messages.push(residenceMessage(e.residence_statuses));
   }
   return { eligible: failures.length === 0, failures, messages };
 }

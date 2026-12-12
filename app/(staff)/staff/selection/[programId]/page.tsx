@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { SelectionExceptions } from "@/components/exceptions/selection-exceptions";
 import { Badge } from "@/components/ui/badge";
 import { LoadError } from "@/components/staff-ops/load-error";
 import {
@@ -225,6 +226,19 @@ async function SelectionContent({
           showDesiredJobs={user.role === "counselor"}
         />
       </OpsSection>
+
+      {phase === "published" ? (
+        // 확장 X15: 결과 정정·기업 사정 취소·선발 결과 이의 신청
+        <SelectionExceptions
+          programId={program.id}
+          applicants={rows.map((r) => ({
+            id: r.id,
+            name: r.name,
+            status: r.status,
+            waitlistNo: r.waitlist_no,
+          }))}
+        />
+      ) : null}
 
       <OpsSection
         id="attendance"

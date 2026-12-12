@@ -5,6 +5,7 @@
  */
 import { DEGREE } from "@/lib/codes";
 import { formatKstShort } from "@/lib/datetime";
+import { residenceRuleText } from "@/lib/exceptions/residence-text";
 import { t, type MessageKey, type MessageValues } from "@/lib/i18n";
 import {
   checkEligibility,
@@ -224,7 +225,10 @@ export function computeBadges(
  * 학위 조건에는 코드(bachelor)와 한국어 라벨(학사)을 모두 받는다. 졸업일·학과가 없으면 서버처럼 미달로 본다.
  */
 export function eligibilityFailures(
-  profile: Pick<GraduateProfile, "dept" | "degree" | "grad_date"> | null,
+  profile: Pick<
+    GraduateProfile,
+    "dept" | "degree" | "grad_date" | "residence_status"
+  > | null,
   eligibility: Eligibility | null,
   now: number,
 ): EligibilityFailure[] {
@@ -235,6 +239,7 @@ export function eligibilityFailures(
       dept: profile.dept ?? "",
       degree: profile.degree ?? "",
       grad_date: profile.grad_date ?? "",
+      residence_status: profile.residence_status ?? null,
     },
     e,
     new Date(now),
@@ -259,6 +264,7 @@ export function eligibilityFailures(
     "grad_within",
     "dept",
     "degree",
+    "residence",
   ];
   return order.filter((f) => failures.includes(f));
 }
@@ -292,6 +298,8 @@ export function eligibilityRuleTexts(
     out.push(t(`${P}.depts`, { depts: e.depts.join("·") }));
   if (e.degrees && e.degrees.length > 0)
     out.push(t(`${P}.degrees`, { degrees: degreeLabels(e.degrees) }));
+  if (e.residence_statuses && e.residence_statuses.length > 0)
+    out.push(residenceRuleText(e.residence_statuses));
   return out;
 }
 
@@ -316,6 +324,8 @@ export function eligibilityReasonTexts(
       out.push(t(`${P}.depts`, { depts: e.depts.join("·") }));
     else if (f === "degree" && e.degrees?.length)
       out.push(t(`${P}.degrees`, { degrees: degreeLabels(e.degrees) }));
+    else if (f === "residence" && e.residence_statuses?.length)
+      out.push(residenceRuleText(e.residence_statuses));
   }
   return out;
 }

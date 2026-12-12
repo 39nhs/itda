@@ -130,6 +130,9 @@ type 이름은 영어 snake_case로 임의로 정했다. 설계서 "알림 정�
 ## 실서비스 전 보안·유지보수 (X1)
 
 `supabase/migrations/20261217007000_preprod_security.sql`. 받는 사람은 상담사·관리자라 야간 금지·하루 한도를 적용하지 않는다.
+## 예외 처리 확장 (X15)
+
+`supabase/migrations/20261217005000_ext_exceptions.sql`. 아직 전용 메일 템플릿이 없어 `lib/notify/templates.ts`의 기본 템플릿으로 나간다(템플릿 추가는 알림 담당과 맞춘다).
 
 <!-- prettier-ignore -->
 | type | 받는 사람 | 시점 | 설계서 이벤트 | 만든 에픽 |
@@ -150,3 +153,7 @@ type 이름은 영어 snake_case로 임의로 정했다. 설계서 "알림 정�
 | policy_review_due | 관리자 전원 (target: `policy_review:<제도 id>:<마지막 확인 날짜>`) | policies_review_check(매일 09:10, 임의)에서 켜진 제도의 마지막 확인 뒤 `policies.review_days`(90)일이 지났을 때. payload: policy_id, policy_name, agency, last_checked_at, review_days | (없음) 외부 지원사업 "90일이 지나면 관리자에게 갱신 알림" | X8 |
 | ops_error_alert | 운영 담당 (settings `ops.error_alert.recipient_user_ids`, 비면 관리자 전원) (target: `error:<fingerprint>:<error_events id>`) | record_error_event에서 같은 fingerprint가 10분 창 안에 5번을 넘은 순간(창마다 한 번). payload: fingerprint, source, message(개인정보 지움), count, window_minutes, first_at, last_at | (없음) 시스템 유지보수 기능 "오류 알림" | X1 |
 | access_review_due | 관리자 (target: `access_review:<YYYY>-Q<n>`) | access_review_notify(분기 첫날 09:00 KST, pg_cron). payload: quarter, deactivated_with_access, inactive_staff, inactive_days | (없음) 보안 기능 "정기 점검" (분기 1회 권한 점검) | X1 |
+| result_corrected | 결과가 바뀐 신청자 (target: 신청 id:정정 id) | correct_result 직후. payload: application_id, program_id, program_title, from_status, result, reason, waitlist_no, confirm_due_at | (없음) 예외 상황 "결과 발표 후 오류 발견: 해당자에게 정정 알림" | X15 |
+| company_cancelled | 기업 사정 취소된 신청자 (target: 신청 id:이력 id) | cancel_by_company 직후. payload: application_id, program_id, program_title, org_name, reason | (없음) 예외 상황 "기업이 면접 후 채용 취소" | X15 |
+| result_appeal_submitted | 담당 상담사, 그 프로그램 운영 상담사 (target: 이의 신청 id) | submit_result_appeal 직후. payload: appeal_id, application_id, program_id, program_title, graduate_id, due_at | (없음) 예외 상황 "선발 결과 이의 신청" | X15 |
+| result_appeal_answered | 이의 신청한 졸업생 (target: 이의 신청 id) | answer_appeal(선발 결과 이의) 직후. payload: appeal_id, application_id, program_title, decision, reason | (없음) 예외 상황 "선발 결과 이의 신청, 7일 안에 답변" | X15 |

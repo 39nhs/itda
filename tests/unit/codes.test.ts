@@ -45,7 +45,12 @@ describe("변환표: 설계서 선택지를 빠짐없이 덮는다", () => {
     ["희망 지역 4개", DESIRED_REGION, DESIRED_REGIONS, 4],
     ["희망 고용형태 4개", DESIRED_EMPLOYMENT_TYPE, EMPLOYMENT_TYPES, 4],
     ["졸업생 상태 8개", GRADUATE_STATUS, GRADUATE_STATUSES, 8],
-    ["신청 상태 10개", APPLICATION_STATUS, APPLICATION_STATUSES, 10],
+    [
+      "신청 상태 11개 (확장 X15 기업 사정 취소 포함)",
+      APPLICATION_STATUS,
+      APPLICATION_STATUSES,
+      11,
+    ],
     ["프로그램 유형 5개", PROGRAM_TYPE, PROGRAM_TYPES, 5],
   ] as const)("%s", (_name, table, labels, n) => {
     expect(table.codes).toHaveLength(n);

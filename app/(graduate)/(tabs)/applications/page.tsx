@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { ResultAppealSection } from "@/components/exceptions/result-appeal-section";
 import { ApplicationsBoard } from "@/components/programs/applications-board";
 import { ListSkeleton } from "@/components/programs/skeletons";
 import { requireRole } from "@/lib/auth";
@@ -35,14 +36,18 @@ async function ApplicationsContent() {
   const user = await requireRole(["graduate"], "/applications");
   const data = await getMyApplications(user.id);
   return (
-    <ApplicationsBoard
-      items={data.items}
-      penalties={data.penalties}
-      appeals={data.appeals}
-      openPrograms={data.openPrograms}
-      rules={data.rules}
-      serverNow={data.serverNow}
-      userId={user.id}
-    />
+    <>
+      <ApplicationsBoard
+        items={data.items}
+        penalties={data.penalties}
+        appeals={data.appeals}
+        openPrograms={data.openPrograms}
+        rules={data.rules}
+        serverNow={data.serverNow}
+        userId={user.id}
+      />
+      {/* 확장 X15: 선발 결과 이의 신청·결과 정정 안내 */}
+      <ResultAppealSection userId={user.id} />
+    </>
   );
 }

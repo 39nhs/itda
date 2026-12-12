@@ -161,7 +161,7 @@ async function readProfile(userId: string): Promise<GraduateProfile | null> {
   const supabase = await createServerSupabaseClient();
   const { data, error } = await supabase
     .from("graduates")
-    .select("dept, degree, grad_date, approval_status")
+    .select("dept, degree, grad_date, approval_status, residence_status")
     .eq("user_id", userId)
     .maybeSingle();
   if (error || !data) return null;
@@ -171,6 +171,7 @@ async function readProfile(userId: string): Promise<GraduateProfile | null> {
     degree: str(r.degree),
     grad_date: str(r.grad_date),
     approval_status: String(r.approval_status ?? "approved"),
+    residence_status: str(r.residence_status),
   };
 }
 

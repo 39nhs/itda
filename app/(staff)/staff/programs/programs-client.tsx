@@ -42,6 +42,10 @@ import {
 } from "@/lib/codes";
 import type { JobPostingRow, ProgramRow } from "@/lib/data/staff-ops";
 import { t } from "@/lib/i18n";
+import {
+  RESIDENCE_STATUS_CODES,
+  residenceLabel,
+} from "@/lib/scoring/residence";
 import type { ActionResult } from "@/lib/staff-ops/errors";
 import {
   PROGRAM_DATE_FIELDS,
@@ -451,6 +455,21 @@ export function ProgramForm({
                 legend={t("staff.ops.programs.fields.degrees")}
                 options={DEGREE.options}
                 selected={degrees}
+              />
+              {/* 확장 X15: 체류 자격 조건 (외국인 유학생). 고르지 않으면 조건 없음 */}
+              <CheckboxGroup
+                name="elig_residence"
+                legend={t("staff.exceptions.programForm.residence")}
+                options={RESIDENCE_STATUS_CODES.map((c) => ({
+                  value: c,
+                  label: residenceLabel(c),
+                }))}
+                selected={
+                  values.elig_residence_list
+                    ? values.elig_residence_list.split(",")
+                    : []
+                }
+                hint={t("staff.exceptions.programForm.residenceHint")}
               />
             </fieldset>
 

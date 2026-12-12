@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Send,
   Server,
+  ShieldAlert,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -30,6 +31,12 @@ const ITEMS: (NavItem & { icon: LucideIcon })[] = [
     activePrefixes: ["/staff/selection"],
   },
   { href: "/staff/stats", labelKey: "staff.nav.stats", icon: ChartColumn },
+  // 확장 X15: 선발 결과 이의 신청·체류 자격·외부 요청 삭제·긴급 기준점·신청 자동 차단
+  {
+    href: "/staff/exceptions",
+    labelKey: "staff.exceptions.nav",
+    icon: ShieldAlert,
+  },
   { href: "/staff/system", labelKey: "staff.nav.system", icon: Server },
 ];
 

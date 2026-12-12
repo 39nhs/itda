@@ -83,7 +83,10 @@ export const SELECTION_DEFAULTS: SelectionConfig = {
 
 export interface SelectionInput {
   application: Pick<Application, "id" | "applied_at">;
-  graduate: Pick<Graduate, "dept" | "degree" | "grad_date" | "status">;
+  graduate: Pick<
+    Graduate,
+    "dept" | "degree" | "grad_date" | "status" | "residence_status"
+  >;
   /** 최신 체크인 (희망 직무, 취업 여부) */
   latestCheckin: Pick<Checkin, "status" | "desired_jobs"> | null;
   program: Pick<Program, "id" | "job_tags" | "eligibility">;

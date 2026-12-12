@@ -374,6 +374,12 @@ function StatusBody({
       );
     case "op_cancelled":
       return <p className="text-sm">{t(`${A}.opCancelled`)}</p>;
+    case "company_cancelled":
+      return (
+        <p className="text-sm">
+          {t("graduate.exceptions.applications.companyCancelled")}
+        </p>
+      );
     case "forfeited":
       return <p className="text-sm">{t(`${A}.forfeited`)}</p>;
     case "cancelled":

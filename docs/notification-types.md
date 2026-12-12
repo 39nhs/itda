@@ -122,3 +122,15 @@ type 이름은 영어 snake_case로 임의로 정했다. 설계서 "알림 정�
 | type | 받는 사람 | 시점 | 설계서 이벤트 | 만든 에픽 |
 | --- | --- | --- | --- | --- |
 | bulk_message | 상담사의 담당 졸업생 중 필터(상태·위험도·무응답 기간)에 맞는 사람 (target: 발송 묶음 id = bulk_messages.id). 종결, 연락 중단(`all` 꺼짐)·일괄 연락 수신 끔(`bulk_message` 꺼짐), 선택 동의 "상담사 연락" 끔, 메일 주소 없음은 예약하지 않음 | send_bulk_message 직후 (야간 금지·하루 한도는 발송기가 적용). payload: batch_id, template(템플릿 키), subject, body, counselor_id, counselor_name | (없음) 상담사·관리자 함수 표 send_bulk_message "일괄 연락" | 3차 staff-core |
+
+## 예외 처리 확장 (X15)
+
+`supabase/migrations/20261217005000_ext_exceptions.sql`. 아직 전용 메일 템플릿이 없어 `lib/notify/templates.ts`의 기본 템플릿으로 나간다(템플릿 추가는 알림 담당과 맞춘다).
+
+<!-- prettier-ignore -->
+| type | 받는 사람 | 시점 | 설계서 이벤트 | 만든 에픽 |
+| --- | --- | --- | --- | --- |
+| result_corrected | 결과가 바뀐 신청자 (target: 신청 id:정정 id) | correct_result 직후. payload: application_id, program_id, program_title, from_status, result, reason, waitlist_no, confirm_due_at | (없음) 예외 상황 "결과 발표 후 오류 발견: 해당자에게 정정 알림" | X15 |
+| company_cancelled | 기업 사정 취소된 신청자 (target: 신청 id:이력 id) | cancel_by_company 직후. payload: application_id, program_id, program_title, org_name, reason | (없음) 예외 상황 "기업이 면접 후 채용 취소" | X15 |
+| result_appeal_submitted | 담당 상담사, 그 프로그램 운영 상담사 (target: 이의 신청 id) | submit_result_appeal 직후. payload: appeal_id, application_id, program_id, program_title, graduate_id, due_at | (없음) 예외 상황 "선발 결과 이의 신청" | X15 |
+| result_appeal_answered | 이의 신청한 졸업생 (target: 이의 신청 id) | answer_appeal(선발 결과 이의) 직후. payload: appeal_id, application_id, program_title, decision, reason | (없음) 예외 상황 "선발 결과 이의 신청, 7일 안에 답변" | X15 |

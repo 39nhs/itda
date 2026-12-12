@@ -307,6 +307,7 @@ export const APPLICATION_STATUS = defineCodes("application_status", {
   op_cancelled: "운영 취소",
   completed: "수료",
   no_show: "불참",
+  company_cancelled: "기업 사정 취소", // 확장(X15): 제한·감점 없음
 } as const satisfies Record<string, ApplicationStatus>);
 export type ApplicationStatusCode = CodeOf<typeof APPLICATION_STATUS>;
 

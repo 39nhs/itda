@@ -11,3 +11,5 @@ export * from "./competition";
 export * from "./recommend";
 export * from "./selection";
 export { md5 } from "./md5";
+export * from "./residence";
+export * from "./pre-graduation";

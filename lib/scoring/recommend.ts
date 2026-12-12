@@ -139,7 +139,10 @@ export interface ExcludedItem {
 }
 
 export interface RecommendInput {
-  graduate: Pick<Graduate, "dept" | "degree" | "grad_date">;
+  graduate: Pick<
+    Graduate,
+    "dept" | "degree" | "grad_date" | "residence_status"
+  >;
   /** 최신 체크인 (없으면 개인 요소 없이 공통 요소만 계산) */
   checkin: Pick<
     Checkin,

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import {
@@ -38,6 +39,19 @@ export default function SettingsPage() {
       <Suspense fallback={<SupportSkeleton rows={6} />}>
         <SettingsContent />
       </Suspense>
+      {/* 확장 X15: 내 정보 내려받기 */}
+      <SupportSection
+        id="settings-export"
+        title={t("graduate.exceptions.export.settingsLink")}
+        description={t("graduate.exceptions.export.settingsLinkDescription")}
+      >
+        <Link
+          href="/settings/export"
+          className="w-fit text-sm font-medium text-primary underline-offset-4 hover:underline"
+        >
+          {t("graduate.exceptions.export.settingsLink")}
+        </Link>
+      </SupportSection>
       <WithdrawSection />
     </div>
   );

@@ -16,6 +16,7 @@ import {
   SELECTION_TYPE,
 } from "@/lib/codes";
 import { kstLocalToUtc, toKstParts } from "@/lib/datetime";
+import { isResidenceStatus } from "@/lib/scoring/residence";
 
 export type FormLike = {
   get(name: string): FormDataEntryValue | null;
@@ -30,6 +31,8 @@ export type Eligibility = {
   grad_within_months?: number;
   depts?: string[];
   degrees?: string[];
+  /** 확장 X15: 체류 자격 코드 목록 (lib/scoring/residence.ts) */
+  residence_statuses?: string[];
 };
 
 export type ProgramPayload = {
@@ -176,6 +179,8 @@ export function parseEligibility(
   if (depts.length > 0) e.depts = depts;
   const degrees = list(form, "elig_degrees").filter((d) => DEGREE.isCode(d));
   if (degrees.length > 0) e.degrees = degrees;
+  const residence = list(form, "elig_residence").filter(isResidenceStatus);
+  if (residence.length > 0) e.residence_statuses = residence;
   return e;
 }
 
@@ -319,5 +324,6 @@ export function programToFormValues(p: ProgramRowLike): ProgramFormValues {
     elig_depts: (e.depts ?? []).join(", "),
     job_tags_list: (p.job_tags ?? []).join(","),
     elig_degrees_list: (e.degrees ?? []).join(","),
+    elig_residence_list: (e.residence_statuses ?? []).join(","),
   };
 }

@@ -106,3 +106,31 @@ export function toKstIsoString(value: DateInput): string {
   const p = toKstParts(value);
   return `${kstDateKey(value)}T${pad(p.hour)}:${pad(p.minute)}:${pad(p.second)}+09:00`;
 }
+
+/** `<input type="datetime-local">` 값: "2026-01-12T10:00" 또는 "2026-01-12T10:00:30" */
+const KST_LOCAL_INPUT =
+  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/;
+
+/**
+ * 한국 시간으로 입력한 값(시간대 없음)을 UTC Date로 바꾼다. 관리자가 오픈 시각 같은 값을
+ * datetime-local 칸에 입력할 때 쓴다. 형식이 틀리거나 없는 날짜·시각(2월 30일, 24시)이면 RangeError.
+ */
+export function kstLocalToUtc(local: string): Date {
+  const m = KST_LOCAL_INPUT.exec(local.trim());
+  if (!m) throw new RangeError(`KST 입력 형식이 아님: ${local}`);
+  const [year, month, day, hour, minute, second] = m
+    .slice(1)
+    .map((v) => Number(v ?? 0));
+  const asUtc = new Date(Date.UTC(year, month - 1, day, hour, minute, second));
+  if (
+    asUtc.getUTCFullYear() !== year ||
+    asUtc.getUTCMonth() !== month - 1 ||
+    asUtc.getUTCDate() !== day ||
+    hour > 23 ||
+    minute > 59 ||
+    second > 59
+  ) {
+    throw new RangeError(`없는 날짜·시각: ${local}`);
+  }
+  return new Date(asUtc.getTime() - KST_OFFSET_MS);
+}

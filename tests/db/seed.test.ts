@@ -17,7 +17,9 @@ import {
   PROGRAM_TYPE,
   RISK_LEVEL,
   SELECTION_TYPE,
+  type RiskLevelCode,
 } from "@/lib/codes";
+import { normalizeReasons, sortByRisk } from "@/lib/staff-core/dashboard";
 
 /**
  * 계획서 E20: supabase/seed.sql (데모 시드)
@@ -391,17 +393,18 @@ describe("seed.sql (E20 시드·데모)", () => {
     expect(g.months).toBeLessThan(12);
     expect(
       await count(
-        `select count(*) n from public.counseling_sessions where graduate_id = $1 and status = 'completed'`,
+        `select count(*) n from public.counseling_sessions where graduate_id = $1`,
         [DEMO_CHECKIN],
       ),
     ).toBe(0);
-    // 데모 6단계(상담 기록)용 예약: 시작 시각이 지난 예약 1건
+    // 데모 상담사 담당에는 아직 긴급이 없다
     expect(
       await count(
-        `select count(*) n from public.counseling_sessions where graduate_id = $1 and status = 'booked' and scheduled_at <= now() and counselor_id = $2`,
-        [DEMO_CHECKIN, COUNSELOR1],
+        `select count(*) n from public.risk_scores r join public.graduates g on g.user_id = r.graduate_id
+         where g.counselor_id = $1 and r.level = 'urgent'`,
+        [COUNSELOR1],
       ),
-    ).toBe(1);
+    ).toBe(0);
 
     const [before] = await t.sql<{ level: string; score: number }>(
       `select level, score from public.risk_scores where graduate_id = $1`,
@@ -439,12 +442,47 @@ describe("seed.sql (E20 시드·데모)", () => {
       score: 6,
       codes: ["unemployed_6m", "low_mood", "no_counseling"],
     });
-    // 다른 긴급보다 점수가 낮지 않다 (대시보드 맨 위)
-    expect(
-      await count(
-        `select max(score) n from public.risk_scores where level = 'urgent'`,
-      ),
-    ).toBe(6);
+    // 데모 상담사 대시보드(담당 졸업생, lib/staff-core sortByRisk 순서)의 맨 위
+    const mine = await t.sql<{
+      id: string;
+      name: string | null;
+      dept: string | null;
+      grad_date: string | null;
+      status: string;
+      level: RiskLevelCode | null;
+      score: number | null;
+      reasons: unknown;
+      last: Date | null;
+      consent_at: Date | null;
+    }>(
+      `select g.user_id id, u.name, g.dept, g.grad_date::text grad_date, g.status, r.level, r.score, r.reasons,
+              (select max(c.created_at) from public.checkins c where c.graduate_id = g.user_id) last, g.consent_at
+       from public.graduates g
+       join public.users u on u.id = g.user_id
+       left join public.risk_scores r on r.graduate_id = g.user_id
+       where g.counselor_id = $1`,
+      [COUNSELOR1],
+    );
+    const iso = (d: Date | null) => (d ? new Date(d).toISOString() : null);
+    const dashboard = sortByRisk(
+      mine.map((r) => ({
+        id: r.id,
+        name: r.name,
+        dept: r.dept,
+        gradDate: r.grad_date,
+        status: r.status,
+        level: r.level,
+        score: r.score,
+        reasons: normalizeReasons(r.reasons),
+        lastCheckinAt: iso(r.last),
+        consentAt: iso(r.consent_at),
+        contactCheck: false,
+      })),
+      new Date(),
+    );
+    expect(dashboard.length).toBeGreaterThan(30);
+    expect(dashboard[0].id).toBe(DEMO_CHECKIN);
+    expect(dashboard.filter((d) => d.level === "urgent")).toHaveLength(1);
     // 담당 상담사(데모 상담사)에게 긴급 알림
     expect(
       await count(

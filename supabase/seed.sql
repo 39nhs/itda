@@ -23,7 +23,7 @@
 --   채용공고 60000000-0000-4000-8000-0000000000NN
 --   데모 인물 (supabase/seed-demo-accounts.json, docs/demo.md)
 --     #1 …-000000000001 김하늘  체크인(마음 상태 2)하면 긴급 6점. 지금은 주의 3점
---                               (졸업 8개월 +2, 상담 이력 없음 +1). 데모 6단계용 상담 예약 1건(…-9000-000000000001)
+--                               (졸업 8개월 +2, 상담 이력 없음 +1). 상담 기록은 한 건도 없다
 --     #2 …-000000000002 이준서  P6 선발 상위 10명 안 → 취소하는 확정자
 --     #3 …-000000000003 박서윤  P6 11위 → 대기 1번 → 승격
 --     #4~#8                     심사위원 체험 계정 (P1 신청용, 아무 신청 없음)
@@ -232,8 +232,10 @@ where d.dept = s.dept;
 -- - 관심 108명(60%): 73~180번. 미취업 점수가 언제나 0인 사람(취업·확인 대기·이직 준비·군 복무·해외 체류)이라
 --   seed를 언제 돌려도 관심이다. 마음 3~5.
 -- - 긴급 18명(10%): 9~72번 중 정확히 6점을 만들 수 있는 사람을 md5 순서로 18명. 데모 #1~#8은 뺀다.
+--   데모 상담사(상담사1) 담당은 뺀다: 대시보드는 담당 졸업생만 위험도 → 점수 → 무응답이 긴 순으로 보여 주므로,
+--   상담사1에게 다른 긴급이 있으면 방금 체크인한 #1(6점, 무응답 0일)이 그 아래로 간다.
 -- - 주의 54명(30%): 1~72번의 나머지.
--- 긴급은 모두 6점이다. 데모에서 #1이 체크인 뒤 6점 긴급이 되므로 다른 긴급보다 점수로 밀리지 않는다.
+-- 긴급은 모두 6점이다.
 
 update seed_grad s
 set u_pts = case
@@ -255,6 +257,7 @@ where i in (
   select i from seed_grad
   where i between 9 and 72
     and ((status <> 'invited' and base in (2, 3, 5)) or (status = 'invited' and u_pts = 3))
+    and counselor_id <> (select id from seed_staff where counselor_no = 1)
   order by md5('urgent:' || i)
   limit (select round(count(*) * 0.1)::int from seed_grad where status <> 'closed')
 );
@@ -574,24 +577,13 @@ declare
   v_slot public.counselor_slots;
   v_id uuid;
 begin
-  -- 데모 6단계(상담 기록)용: #1의 전화 상담 예약. 시작 시각(seed 10분 전)이 지났으므로
-  -- 상담사가 메모를 저장하면(save_counseling_note) 완료로 바뀐다. 완료 전이라 "상담 이력 없음"은 그대로다.
-  insert into public.counseling_sessions (
-    id, graduate_id, counselor_id, scheduled_at, channel, status, kind, question, created_at, updated_at
-  )
-  select '50000000-0000-4000-9000-000000000001'::uuid, s.id, s.counselor_id,
-         date_trunc('minute', v_t) - interval '10 minutes', 'phone', 'booked', 'career',
-         '지원 방향을 다시 정하고 싶어요.', v_t - interval '1 day', v_t - interval '1 day'
-  from seed_grad s
-  where s.i = 1;
-
-  -- 앞으로의 예약 7건 (담당 상담사의 슬롯에)
+  -- 앞으로의 예약 8건 (담당 상담사의 슬롯에). 데모 #1~#8은 상담 기록이 없다
   for r in
     select x.*, row_number() over (order by md5('booked:' || x.i))::int as rn
     from seed_grad x
     where x.i > 8 and x.status in ('active', 'interviewing', 'resting', 'employed', 'pending_employment')
     order by md5('booked:' || x.i)
-    limit 7
+    limit 8
   loop
     select * into v_slot
     from public.counselor_slots
@@ -599,7 +591,7 @@ begin
     order by starts_at
     offset r.rn * 2
     limit 1;
-    v_id := ('50000000-0000-4000-9000-' || lpad((r.rn + 1)::text, 12, '0'))::uuid;
+    v_id := ('50000000-0000-4000-9000-' || lpad(r.rn::text, 12, '0'))::uuid;
     insert into public.counseling_sessions (
       id, graduate_id, counselor_id, scheduled_at, channel, status, kind, question, created_at, updated_at
     ) values (

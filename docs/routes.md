@@ -54,6 +54,17 @@
 `/staff/counseling/schedule`은 `[id]` 경로에 id 대신 `schedule`을 넣은 것으로, 상담을 고르지 않고 "내 일정" 탭만 연다(임의).
 상담 id가 있으면 `/staff/counseling/<id>?tab=schedule`.
 
+## 상담사·관리자 실서비스 전 보안 (X1, MVP 화면 수에 넣지 않음)
+
+<!-- prettier-ignore -->
+| 경로 | 화면 | 사용자 | 파일 | 상태 |
+| --- | --- | --- | --- | --- |
+| `/staff/mfa` | 2단계 인증 등록·확인 (`?next=`, `?reason=reauth`) | 상담사·관리자 | `app/(staff-mfa)/staff/mfa/page.tsx` | 완성 (기능 스위치 `staff_mfa` 기본 꺼짐) |
+| `/staff/system/access-review` | 분기 권한 점검 | 관리자 | `app/(staff)/staff/system/access-review/page.tsx` | 완성 |
+
+`/staff/mfa`는 상담사 레이아웃 게이트가 보내는 곳이라 그 레이아웃 밖 경로 묶음 `(staff-mfa)`에 있다.
+`/staff/system`·`/staff/programs` 아래는 `layout.tsx`가 최근 2단계 인증 시각을 확인한다(docs/security.md "2단계 인증 켜기").
+
 ## 공통
 
 | 경로                 | 화면                                        | 파일                          | 로그인                 | 상태 |

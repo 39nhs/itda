@@ -297,7 +297,11 @@ async function serviceRpc(): Promise<RpcClient> {
 
 type AuthClient = {
   auth: {
-    signInWithPassword: (c: { email: string; password: string }) => Promise<{
+    signInWithPassword: (c: {
+      email: string;
+      password: string;
+      options?: { captchaToken?: string };
+    }) => Promise<{
       error: { code?: string | null; message: string } | null;
     }>;
   };
@@ -312,6 +316,8 @@ export async function signInWithPasswordGuarded(
   email: unknown,
   password: unknown,
   client?: AuthClient,
+  /** CAPTCHA(X1): `supabaseCaptchaOptions(form)` (lib/security/captcha.ts). 틀리면 auth_error(captcha_failed), 실패로 세지 않음 */
+  options: { captchaToken?: string } = {},
 ): Promise<SignInResult> {
   let supabase: AuthClient;
   if (client) supabase = client;
@@ -328,6 +334,7 @@ export async function signInWithPasswordGuarded(
         const { error } = await supabase.auth.signInWithPassword({
           email: e,
           password: p,
+          ...(options.captchaToken ? { options } : {}),
         });
         return {
           error: error

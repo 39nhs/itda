@@ -289,12 +289,14 @@ import { TurnstileWidget } from "@/components/security/turnstile-widget";
 ```ts
 // actions.ts loginAction: Supabase가 검증한다 (우리 서버에서 verifyCaptcha 하지 않는다)
 import { supabaseCaptchaOptions } from "@/lib/security/captcha";
-const { data, error } = await supabase.auth.signInWithPassword({
-  ...parsed.data,
-  options: supabaseCaptchaOptions(form),
-});
-// error.code === "captcha_failed" 이면 CAPTCHA_COPY.errors.captcha_failed (lib/security/preprod-copy.ts)
-// signInWithPasswordGuarded(lib/security/login-guard.ts)를 쓰면 같은 options를 그 안의 호출에 넘기도록 인자를 하나 더한다
+const r = await signInWithPasswordGuarded(
+  email,
+  password,
+  supabase,
+  supabaseCaptchaOptions(form),
+);
+// r.code === "auth_error" && r.authCode === "captcha_failed" → CAPTCHA_COPY.errors.captcha_failed (lib/security/preprod-copy.ts)
+// CAPTCHA 실패는 로그인 실패 횟수로 세지 않는다
 ```
 
 비밀번호 찾기(`forgotPasswordAction`)도 같다: `resetPasswordForEmail(email, { redirectTo, captchaToken })`.

@@ -21,6 +21,10 @@ const SERVER_ONLY_VARS = [
   "TURNSTILE_SECRET_KEY",
   "SENTRY_DSN",
   "QUEUE_PASS_SECRET",
+  // X2·X10 외부 연동 키
+  "ALIMTALK_API_KEY",
+  "ALIMTALK_SENDER_KEY",
+  "WORK24_API_KEY",
 ];
 
 function parseArgs(argv) {

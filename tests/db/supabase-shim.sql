@@ -4,6 +4,8 @@
 create role anon nologin;
 create role authenticated nologin;
 create role service_role nologin bypassrls;
+-- Auth 서버가 훅(custom_access_token_hook)을 부를 때 쓰는 역할
+create role supabase_auth_admin nologin;
 
 grant usage on schema public to anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
@@ -48,7 +50,9 @@ grant usage on schema storage to anon, authenticated, service_role;
 create table storage.buckets (
   id text primary key,
   name text not null,
-  public boolean not null default false
+  public boolean not null default false,
+  file_size_limit bigint, -- 실제 Supabase에 있는 컬럼 (증빙 파일 10MB 제한)
+  allowed_mime_types text[] -- 실제 Supabase에 있는 컬럼 (PDF·이미지만)
 );
 create table storage.objects (
   id uuid primary key default gen_random_uuid(),

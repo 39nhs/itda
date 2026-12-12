@@ -10,6 +10,7 @@ import {
   safeNextPath,
 } from "@/lib/onboarding/safe-next";
 import { needsSignup } from "@/lib/onboarding/signup-steps";
+import { IDLE_LOGOUT_REASON } from "@/lib/security/session";
 import { ForgotPasswordForm } from "./forgot-form";
 import { LoginForm } from "./login-form";
 
@@ -62,6 +63,7 @@ async function LoginContent({ searchParams }: { searchParams: SearchParams }) {
   const next = safeNextPath(first(sp.next));
   const forgot = first(sp.mode) === "forgot";
   const linkError = first(sp.error) === "link";
+  const idle = first(sp.reason) === IDLE_LOGOUT_REASON;
   await connection();
 
   const ctx = await getOnboardingContext();
@@ -99,7 +101,7 @@ async function LoginContent({ searchParams }: { searchParams: SearchParams }) {
           {t("graduate.onboarding.login.lead")}
         </p>
       </div>
-      <LoginForm next={next} linkError={linkError} />
+      <LoginForm next={next} linkError={linkError} idle={idle} />
     </>
   );
 }

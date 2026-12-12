@@ -171,6 +171,86 @@ describe("알림 발송 대상 고르기와 결과 기록", () => {
       expect(row.next_at).toBe("2026-12-13 23:00:00+00");
     });
 
+    describe("졸업생 개인 연락 금지 시간 (contact_prefs.quiet_hours, 20261217001000)", () => {
+      const setPrefs = (userId: string, prefs: object | null) =>
+        t.sql(
+          `update public.graduates set contact_prefs = $2::jsonb where user_id = $1`,
+          [userId, prefs === null ? null : JSON.stringify(prefs)],
+        );
+      afterAll(async () => {
+        await setPrefs(grad, {});
+      });
+
+      it("개인 설정 21~09시면 낮 12시에는 보내고, 밤 21:30에는 다음 날 09시로 미룬다", async () => {
+        await setPrefs(grad, {
+          quiet_hours: { start: "21:00", end: "09:00", tz: "Asia/Seoul" },
+        });
+        await enqueue(grad, "application_result");
+        expect((await claim(NOON_KST))[0].decision).toBe("send");
+
+        await t.sql(`delete from public.notifications`);
+        await enqueue(grad, "application_result");
+        // 한국 시간 2026-12-14 21:30 → 다음 날 09:00 KST = 2026-12-15 00:00 UTC
+        const [row] = await claim("2026-12-14 12:30:00+00");
+        expect(row).toMatchObject({
+          decision: "deferred",
+          reason: "quiet_hours",
+        });
+        expect(row.next_at).toBe("2026-12-15 00:00:00+00");
+      });
+
+      it("개인 설정 23~07시면 밤 22:30(전체 설정으로는 금지)에도 보내고, 새벽 6시는 07시로 미룬다", async () => {
+        await setPrefs(grad, {
+          quiet_hours: { start: "23:00", end: "07:00", tz: "Asia/Seoul" },
+        });
+        await enqueue(grad, "application_result");
+        // 한국 시간 2026-12-14 22:30
+        expect((await claim("2026-12-14 13:30:00+00"))[0].decision).toBe(
+          "send",
+        );
+
+        await t.sql(`delete from public.notifications`);
+        await enqueue(grad, "application_result");
+        // 한국 시간 2026-12-14 06:00 → 07:00 KST = 2026-12-13 22:00 UTC
+        const [row] = await claim("2026-12-13 21:00:00+00");
+        expect(row).toMatchObject({ decision: "deferred" });
+        expect(row.next_at).toBe("2026-12-13 22:00:00+00");
+      });
+
+      it("개인 설정을 껐거나(null) 모양이 틀리면 전체 설정(22~08시)을 쓴다", async () => {
+        for (const prefs of [
+          { quiet_hours: null },
+          { quiet_hours: { start: "25:00", end: "07:00" } },
+          { quiet_hours: { start: "23:00", end: "07:00", tz: "Mars/Base" } },
+          {},
+        ]) {
+          await t.sql(`delete from public.notifications`);
+          await setPrefs(grad, prefs);
+          await enqueue(grad, "application_result");
+          // 한국 시간 22:30: 전체 설정으로는 금지 → 다음 날 08시
+          const [row] = await claim("2026-12-14 13:30:00+00");
+          expect(row, JSON.stringify(prefs)).toMatchObject({
+            decision: "deferred",
+            reason: "quiet_hours",
+          });
+          expect(row.next_at).toBe("2026-12-14 23:00:00+00");
+        }
+      });
+
+      it("다른 졸업생은 자기 설정(없으면 전체 설정)을 따른다", async () => {
+        await setPrefs(grad, {
+          quiet_hours: { start: "23:00", end: "07:00", tz: "Asia/Seoul" },
+        });
+        await setPrefs(grad2, {});
+        await enqueue(grad, "application_result");
+        await enqueue(grad2, "application_result");
+        const rows = await claim("2026-12-14 13:30:00+00");
+        const by = Object.fromEntries(rows.map((r) => [r.user_id, r.decision]));
+        expect(by[grad]).toBe("send");
+        expect(by[grad2]).toBe("deferred");
+      });
+    });
+
     it("대기 승격과 확정 마감 임박은 밤에도 보낸다", async () => {
       await enqueue(grad, "waitlist_promoted");
       await enqueue(grad, "confirm_due_soon");

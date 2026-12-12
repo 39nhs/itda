@@ -7,7 +7,8 @@
 /**
  * 전화번호 가운데 자리를 *로 가린다. 마지막 4자리와 앞자리(지역·통신사 번호)만 남긴다.
  *   010-1234-5678 → 010-****-5678, 01012345678 → 010-****-5678, 02-123-4567 → 02-***-4567
- * 형식을 알 수 없으면 마지막 4자리만 남기고 모두 가린다. 빈 값은 null.
+ * 형식을 알 수 없으면 7자리 이상은 마지막 4자리, 5~6자리는 마지막 2자리만 남기고, 4자리 이하는 모두 가린다.
+ * 빈 값·숫자가 없는 값은 null.
  */
 export function maskPhone(phone: string | null | undefined): string | null {
   if (phone == null) return null;
@@ -23,19 +24,21 @@ export function maskPhone(phone: string | null | undefined): string | null {
     const midLen = digits.length - headLen - 4;
     return `${head}-${"*".repeat(midLen)}-${tail}`;
   }
+  if (digits.length === 0) return null;
   if (digits.length <= 4) return "*".repeat(digits.length);
-  return "*".repeat(digits.length - 4) + digits.slice(-4);
+  const keep = digits.length < 7 ? 2 : 4;
+  return "*".repeat(digits.length - keep) + digits.slice(-keep);
 }
 
 /**
  * 이메일 아이디를 첫 글자만 남기고 가린다. DB의 public.mask_email()과 같은 모양이다.
  *   abc@example.com → a***@example.com
- * @가 없으면 null.
+ * @가 없거나 @ 앞이 비었으면 null.
  */
 export function maskEmail(email: string | null | undefined): string | null {
   if (email == null) return null;
   const at = email.indexOf("@");
-  if (at < 0) return null;
+  if (at <= 0) return null;
   // 서로게이트 쌍(이모지 등)을 반으로 자르지 않게 코드 포인트 단위로 첫 글자를 뗀다
   const first = Array.from(email.slice(0, at))[0] ?? "";
   return `${first}***${email.slice(at)}`;

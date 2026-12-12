@@ -3,6 +3,7 @@
  * 검사 기준은 DB 함수(normalize_slot_rule, save_counseling_summary)와 같다. 서버가 다시 검사한다.
  */
 import { kstDateKey } from "@/lib/datetime";
+import { hasHtml } from "@/lib/security/validation";
 
 // ───────── 상담 슬롯 반복 일정 (open_slots) ─────────
 
@@ -82,8 +83,6 @@ export interface EditedSummary {
 
 export type SummaryFormError = "summary" | "nextActions" | "followUp" | "html";
 
-const HTML = /<\s*\/?\s*[A-Za-z!]/;
-
 function lines(text: unknown): string[] {
   if (typeof text !== "string") return [];
   return text
@@ -101,7 +100,7 @@ export function parseSummaryForm(input: {
   { ok: true; value: EditedSummary } | { ok: false; error: SummaryFormError } {
   const summary = lines(input.summary);
   const nextActions = lines(input.nextActions);
-  if ([...summary, ...nextActions].some((l) => HTML.test(l))) {
+  if ([...summary, ...nextActions].some((l) => hasHtml(l))) {
     return { ok: false, error: "html" };
   }
   if (

@@ -115,6 +115,13 @@ export const exportReasonSchema = freeText(200, { min: 2 });
 /** uuid (RPC에 넘기는 id) */
 export const idSchema = z.uuid("invalid_id");
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** 주소·폼으로 받은 id가 uuid 모양인지 (DB에 보내기 전에 거른다). 화면·서버 공용 */
+export function isUuid(v: unknown): v is string {
+  return typeof v === "string" && UUID.test(v);
+}
+
 /** 로그인 입력. 비밀번호는 형식만 본다(예전 비밀번호가 10자 미만일 수 있어 길이는 가입·변경 때만 본다). */
 export const loginInputSchema = z.object({
   email: emailSchema,

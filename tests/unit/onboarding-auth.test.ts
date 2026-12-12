@@ -15,11 +15,13 @@ import {
   registerFailure,
 } from "@/lib/onboarding/lockout";
 import {
+  fieldErrorKey,
   fieldErrorsOf,
   identitySchema,
   isValidBirth6,
   loginSchema,
   newAccountSchema,
+  newPasswordSchema,
   otpSchema,
 } from "@/lib/onboarding/validation";
 
@@ -122,10 +124,10 @@ describe("본인 확인 3회 실패 → 10분 잠금 (화면 안내용)", () => 
 });
 
 describe("가입·로그인 입력 검사", () => {
-  it("비밀번호는 10자 이상 (설계서 보안 기능)", () => {
-    const short = loginSchema.safeParse({
-      email: "a@example.com",
+  it("비밀번호는 10자 이상 (설계서 보안 기능). 로그인은 형식만 본다 (lib/security loginInputSchema)", () => {
+    const short = newPasswordSchema.safeParse({
       password: "123456789",
+      passwordConfirm: "123456789",
     });
     expect(short.success).toBe(false);
     if (!short.success)
@@ -141,6 +143,10 @@ describe("가입·로그인 입력 검사", () => {
       success: true,
       data: { email: "a@example.com" },
     });
+    expect(
+      loginSchema.safeParse({ email: "a@example.com", password: "123456789" })
+        .success,
+    ).toBe(true);
   });
 
   it("가입: 비밀번호 확인이 다르면 그 칸에 오류", () => {
@@ -172,7 +178,8 @@ describe("가입·로그인 입력 검사", () => {
     });
     expect(r).toMatchObject({
       success: true,
-      data: { studentNo: "2019a001", name: "가나", birth: "010304" },
+      // 학번 영문은 대문자로 맞춘다 (lib/security/validation.ts studentNoSchema)
+      data: { studentNo: "2019A001", name: "가나", birth: "010304" },
     });
   });
 
@@ -197,5 +204,27 @@ describe("가입·로그인 입력 검사", () => {
     });
     expect(otpSchema.safeParse("12345").success).toBe(false);
     expect(otpSchema.safeParse("12345a").success).toBe(false);
+  });
+});
+
+describe("lib/security 검사 코드 → 가입·로그인 화면 문구 키", () => {
+  it.each([
+    ["email", "invalid_email", "graduate.onboarding.validation.emailInvalid"],
+    ["password", "required", "graduate.onboarding.validation.passwordRequired"],
+    [
+      "password",
+      "password_too_long",
+      "graduate.onboarding.validation.passwordTooLong",
+    ],
+    [
+      "studentNo",
+      "invalid_student_no",
+      "graduate.onboarding.validation.studentNoInvalid",
+    ],
+    ["name", "html_not_allowed", "graduate.onboarding.validation.nameInvalid"],
+    ["birth", "invalid_birth", "graduate.onboarding.validation.birthInvalid"],
+    ["_", "x", "graduate.onboarding.errors.invalidInput"],
+  ])("%s/%s → %s", (field, code, key) => {
+    expect(fieldErrorKey(field, code)).toBe(key);
   });
 });

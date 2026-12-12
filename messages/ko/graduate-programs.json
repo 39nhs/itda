@@ -110,6 +110,8 @@
         "invalidFile": "증빙 파일을 다시 올려 주세요.",
         "alreadyLifted": "이미 제한이 풀렸어요.",
         "appealExists": "이미 이의 신청을 했어요. 답변을 기다려 주세요.",
+        "rateLimited": "요청이 많아요. {seconds}초 뒤에 다시 해 주세요.",
+        "rateLimitedNoNumber": "요청이 많아요. 잠시 뒤에 다시 해 주세요.",
         "network": "연결이 끊겼어요. 내 신청 현황에서 결과를 확인해 주세요.",
         "unknown": "처리하지 못했어요. 잠시 후 다시 시도해 주세요."
       },

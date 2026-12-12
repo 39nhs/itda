@@ -32,7 +32,7 @@ import { formatKstDate, formatKstShort } from "@/lib/datetime";
 import { loadGraduateDetail, type GraduateDetail } from "@/lib/data/staff-core";
 import { t } from "@/lib/i18n";
 import { buildTimeline, type TimelineEntry } from "@/lib/staff-core/timeline";
-import { isUuid } from "@/lib/staff-core/uuid";
+import { isUuid } from "@/lib/security/validation";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import {
   ContactReveal,

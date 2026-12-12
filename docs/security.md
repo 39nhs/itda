@@ -3,23 +3,23 @@
 설계서 "개인정보와 보안 > 보안 기능" 표의 MVP 칸을 어디서 어떻게 만들었는지, 화면에서 어떻게 부르는지 적는다.
 DB는 `supabase/migrations/20261216006000_security_basics.sql`, 코드는 `lib/security/`.
 
-| 보안 기능            | 만든 것                                                                                                     | 확인 테스트                                                              |
-| -------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| 로그인 5회 실패 잠금 | `auth_lockouts` + `auth_guard_check/fail/reset` RPC(service_role), `lib/security/login-guard.ts`            | `tests/db/security-lockout.test.ts`                                      |
-| 본인 확인 3회 잠금   | 같은 장치(kind = identity), `registerGraduateWithLockout`                                                   | `tests/db/security-lockout.test.ts`                                      |
-| 비밀번호 10자 이상   | `passwordSchema` (Supabase Auth 최소 길이는 대시보드에서 10으로)                                            | `lib/security/validation.test.ts`                                        |
-| 세션 시간            | proxy의 마지막 활동 쿠키(`lib/security/session.ts`), 역할 클레임 훅 `custom_access_token_hook`              | `lib/security/session.test.ts`, `tests/unit/supabase-proxy-idle.test.ts` |
-| 비밀번호 변경 시     | `changePasswordAndSignOutOthers` (`signOut({scope: "others"})`)                                             | `lib/security/password.test.ts`                                          |
-| 계정당 속도 제한     | `rate_limit_counters` + `check_rate_limit` RPC, `lib/security/rate-limit.ts`                                | `tests/db/security-rate-limit.test.ts`                                   |
-| 오픈 직후 반복 기록  | `security_events`(kind = open_burst, rate_limited). 자동 차단은 확장                                        | `tests/db/security-rate-limit.test.ts`                                   |
-| 입력 검증            | `lib/security/validation.ts`(zod), ESLint `react/no-danger`                                                 | `lib/security/validation.test.ts`                                        |
-| 화면 노출 최소화     | `lib/security/mask.ts`, 전체 보기는 `reveal_graduate_contact` RPC(20261216004000, 감사 로그 contact_viewed) | `lib/security/mask.test.ts`, `tests/db/security-access.test.ts`          |
-| 내보내기 통제        | `record_export` RPC(관리자만, 사유 필수, 감사 로그 export), `lib/security/export.ts`(CSV 머리)              | `lib/security/export.test.ts`, `tests/db/security-access.test.ts`        |
-| 감사 로그 추가만     | 이미 있음(20261214000300). 이 작업이 남기는 기록도 고칠 수 없는지 확인                                      | `tests/db/security-access.test.ts`                                       |
-| 보안 헤더            | `lib/security/headers.ts` → `next.config.ts` headers()                                                      | `lib/security/headers.test.ts`                                           |
-| 증빙 파일            | 버킷 `proofs`(20261216003000) + 상담사 읽기 정책 `proofs_select_staff`, 10분 서명 URL 도우미                | `tests/db/security-access.test.ts`, `lib/security/evidence.test.ts`      |
-| 탈퇴                 | `delete_my_account` RPC + `lib/security/delete-account.ts`(증빙·auth 계정 삭제)                             | `tests/db/security-delete-account.test.ts`                               |
-| 비밀 키·의존성 점검  | 이미 있음(`docs/ci/security.yml`, lefthook gitleaks). 손대지 않음                                           | –                                                                        |
+| 보안 기능            | 만든 것                                                                                                                              | 확인 테스트                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| 로그인 5회 실패 잠금 | `auth_lockouts` + `auth_guard_check/fail/reset` RPC(service_role), `lib/security/login-guard.ts`                                     | `tests/db/security-lockout.test.ts`                                      |
+| 본인 확인 3회 잠금   | 같은 장치(kind = identity), `registerGraduateWithLockout`                                                                            | `tests/db/security-lockout.test.ts`                                      |
+| 비밀번호 10자 이상   | `passwordSchema` (Supabase Auth 최소 길이는 대시보드에서 10으로)                                                                     | `lib/security/validation.test.ts`                                        |
+| 세션 시간            | proxy의 마지막 활동 쿠키(`lib/security/session.ts`), 역할 클레임 훅 `custom_access_token_hook`                                       | `lib/security/session.test.ts`, `tests/unit/supabase-proxy-idle.test.ts` |
+| 비밀번호 변경 시     | `changePasswordAndSignOutOthers` (`signOut({scope: "others"})`)                                                                      | `lib/security/password.test.ts`                                          |
+| 계정당 속도 제한     | `rate_limit_counters` + `check_rate_limit` RPC, `lib/security/rate-limit.ts`                                                         | `tests/db/security-rate-limit.test.ts`                                   |
+| 오픈 직후 반복 기록  | `security_events`(kind = open_burst, rate_limited). 자동 차단은 확장                                                                 | `tests/db/security-rate-limit.test.ts`                                   |
+| 입력 검증            | `lib/security/validation.ts`(zod), ESLint `react/no-danger`                                                                          | `lib/security/validation.test.ts`                                        |
+| 화면 노출 최소화     | `lib/security/mask.ts`(상담사 화면도 이것 하나), 전체 보기는 `reveal_graduate_contact` RPC(20261216004000, 감사 로그 contact_viewed) | `lib/security/mask.test.ts`, `tests/db/security-access.test.ts`          |
+| 내보내기 통제        | `record_export` RPC(관리자만, 사유 필수, 감사 로그 export), `lib/security/export.ts`(CSV 머리)                                       | `lib/security/export.test.ts`, `tests/db/security-access.test.ts`        |
+| 감사 로그 추가만     | 이미 있음(20261214000300). 이 작업이 남기는 기록도 고칠 수 없는지 확인                                                               | `tests/db/security-access.test.ts`                                       |
+| 보안 헤더            | `lib/security/headers.ts` → `next.config.ts` headers()                                                                               | `lib/security/headers.test.ts`                                           |
+| 증빙 파일            | 버킷 `proofs`(20261216003000) + 상담사 읽기 정책 `proofs_select_staff`, 10분 서명 URL 도우미                                         | `tests/db/security-access.test.ts`, `lib/security/evidence.test.ts`      |
+| 탈퇴                 | `delete_my_account` RPC + `lib/security/delete-account.ts`(증빙·auth 계정 삭제)                                                      | `tests/db/security-delete-account.test.ts`                               |
+| 비밀 키·의존성 점검  | 이미 있음(`docs/ci/security.yml`, lefthook gitleaks). 손대지 않음                                                                    | –                                                                        |
 
 숫자(5회·15분, 3회·10분, 속도 한도, 내보내기 사유 길이)는 settings의 `security.*` 키에서 읽는다. 세션 시간(30일·8시간)만
 proxy가 요청마다 DB를 읽지 않도록 `lib/security/session.ts`에 둔다.
@@ -169,7 +169,9 @@ const csv = buildAuditedCsv({
 // new Response(csv, { headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="${exportFileName("dept_status", rec.record.exportedAt)}"` } })
 ```
 
-관리자가 아니면 `SecurityRpcError(forbidden)`. 파일 머리 4줄에 제목·내보낸 사람·시각(KST)·감사 로그 번호가 들어간다.
+관리자가 아니면 `SecurityRpcError(forbidden)`. 파일 머리에 제목·(기간)·내보낸 사람·시각(KST)·(사유)·(감사 로그 번호)·(안내)가 들어간다.
+통계 화면 보고서 내보내기(`app/(staff)/staff/stats/actions.ts`)는 행과 감사 로그(report_exported)를 한 트랜잭션에서 만드는
+`export_report_rows`를 쓰므로 `recordExport`를 부르지 않고, 사유 검사(`exportReasonSchema`)·속도 제한(export)·파일 형식(`buildAuditedCsv`)만 여기 것을 쓴다.
 `=`, `+`, `-`, `@`로 시작하는 칸은 앞에 `'`를 붙여 수식으로 열리지 않게 한다.
 
 ## 증빙 파일
@@ -210,7 +212,10 @@ hard delete는 `public.users → graduates → applications`가 cascade로 지�
 ## 실제 Supabase에서 할 일
 
 - Authentication > Hooks > Customize Access Token: `public.custom_access_token_hook` 켜기
-  (로컬은 `supabase/config.jsonc`의 `auth.hook.custom_access_token`. 이 PR에서는 config.jsonc를 고치지 않았다: 커밋 훅의 prettier가 파일 전체에 뒤따르는 쉼표를 붙여 CLI 호환을 확인할 수 없어서)
-- Authentication > Providers > Email: 최소 비밀번호 길이 10 (로컬 config.jsonc의 `minimum_password_length`도 6 → 10)
+  (로컬은 `supabase/config.jsonc`의 `auth.hook.custom_access_token`에 등록했다. config.jsonc는 `.prettierignore`에 넣어 CLI 모양 그대로 둔다)
+- Authentication > Providers > Email: 최소 비밀번호 길이 10, 메일 인증(Confirm email) 켜기 (로컬 config.jsonc도 같게)
+- Authentication > URL Configuration: Site URL과 Redirect URLs에 서비스 주소와 `<주소>/auth/confirm` (로컬은 `http://localhost:3000`)
+- Authentication > Email Templates: Confirm signup·Reset password에 `supabase/templates/confirmation.html`·`recovery.html` 내용
+  (`{{ .Token }}` 코드와 `/auth/confirm?token_hash=...&type=email|recovery&next=...` 링크)
 - 버킷 `proofs`의 크기·형식 제한이 실제로 걸렸는지 (20261216003000)
 - `delete_my_account`가 `auth.users`의 이메일을 지울 수 있는지 (권한이 없으면 감사 로그 detail.auth_error에 남고, 서버 액션의 soft delete가 지운다)

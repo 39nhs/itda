@@ -108,11 +108,13 @@ describe("보고서 CSV", () => {
       { fromDate: "2026-01-01", toDate: "2026-01-31" },
     );
     const rows = parseCsv(csv);
-    expect(rows[0]).toEqual(["보고서", "프로그램별 신청·수료"]);
-    expect(rows[1]).toEqual(["기간 (KST)", "2026-01-01 ~ 2026-01-31"]);
-    expect(rows[2]).toEqual(["내보낸 사람", "가상 관리자"]);
-    expect(rows[3][1]).toBe("2026년 12월 13일 (일) 12:00 KST");
-    expect(rows[4]).toEqual(["사유", "월간 보고"]);
+    // 파일 머리는 lib/security/export.ts buildAuditedCsv 형식 (한 칸짜리 "# 라벨: 값" 줄)
+    expect(rows[0]).toEqual(["# 보고서: 프로그램별 신청·수료"]);
+    expect(rows[1]).toEqual(["# 기간 (KST): 2026-01-01 ~ 2026-01-31"]);
+    expect(rows[2]).toEqual(["# 내보낸 사람: 가상 관리자"]);
+    expect(rows[3]).toEqual(["# 내보낸 시각: 2026년 12월 13일 (일) 12:00 KST"]);
+    expect(rows[4]).toEqual(["# 사유: 월간 보고"]);
+    expect(rows[5][0]).toMatch(/^# 내부 업무용/);
     const header = rows.findIndex((r) => r[0] === "프로그램");
     expect(rows[header]).toEqual([
       "프로그램",

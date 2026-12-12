@@ -20,7 +20,7 @@ import {
   type DisplaySettings,
   type RiskReason,
 } from "@/lib/staff-core/dashboard";
-import { maskEmail, maskPhone } from "@/lib/staff-core/mask";
+import { maskEmail, maskPhone } from "@/lib/security/mask";
 import type { TimelineInput } from "@/lib/staff-core/timeline";
 import type { RiskLevelCode } from "@/lib/codes";
 

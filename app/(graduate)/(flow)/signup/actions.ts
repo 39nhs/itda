@@ -17,9 +17,13 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { CONTACT_CHANNEL_PREF, CONTACT_FREQUENCY } from "@/lib/codes";
 import { t, type MessageKey } from "@/lib/i18n";
+import { formatKstTime } from "@/lib/datetime";
+import {
+  registerGraduateGuarded,
+  type RegisterResult,
+} from "@/lib/security/login-guard";
 import {
   authErrorMessage,
-  isIdentityFailure,
   isMaskedEmail,
   messageText,
   parseRpcError,
@@ -35,6 +39,7 @@ import {
 import {
   emailSchema,
   fieldErrorsOf,
+  fieldKeysOf,
   formString,
   identitySchema,
   newAccountSchema,
@@ -59,6 +64,10 @@ export type SignupFormState = {
   fieldErrors?: Partial<Record<string, string>>;
   /** 이번 실패를 본인 확인 실패(3회 잠금 카운트)로 셀지 */
   identityFailure?: boolean;
+  /** 서버(auth_lockouts)가 센, 잠기기까지 남은 본인 확인 횟수 */
+  identityRemaining?: number;
+  /** 서버가 건 본인 확인 잠금이 풀리는 시각(UTC ISO) */
+  identityLockedUntil?: string | null;
   /** 이미 가입한 학번의 가린 이메일 (a***@...) */
   maskedEmail?: string | null;
   /** 다시 그릴 때 채울 값 (비밀번호 제외) */
@@ -99,41 +108,87 @@ async function trackStep(
   });
 }
 
-/** 로그인한 계정으로 명단 대조. 성공하면 /signup 으로 보낸다 (승인 대기 안내는 다음 화면이 approval_status로 보여 준다) */
+/**
+ * 로그인한 계정으로 명단 대조 (registerGraduateGuarded: 본인 확인 3회 실패 10분 잠금, docs/security.md).
+ * 성공하면 /signup 으로 보낸다 (승인 대기 안내는 다음 화면이 approval_status로 보여 준다).
+ */
 async function registerAndContinue(
   supabase: Supabase,
+  userId: string,
   identity: IdentityInput,
   email: string | null,
   values: Partial<IdentityValues>,
   completedSteps: SignupStep[],
 ): Promise<SignupFormState> {
-  const { error } = await supabase.rpc("register_graduate", {
-    p_student_no: identity.studentNo,
-    p_name: identity.name,
-    p_birth: identity.birth,
-    p_email: email,
-  });
-  if (error) {
-    const parsed = parseRpcError(error);
-    if (parsed.code === "already_registered") {
-      return {
-        status: "already_registered",
-        maskedEmail: isMaskedEmail(parsed.detail) ? parsed.detail : null,
-        values,
-        signedIn: true,
-      };
-    }
+  const base = { values, signedIn: true } as const;
+  let r: RegisterResult;
+  try {
+    r = await registerGraduateGuarded(
+      {
+        studentNo: identity.studentNo,
+        name: identity.name,
+        birth: identity.birth,
+        email,
+      },
+      { supabase, userId },
+    );
+  } catch (e) {
+    console.error("[signup] register_graduate 실패", e);
     return {
       status: "error",
-      message: messageText(rpcErrorMessage(parsed)),
-      identityFailure: isIdentityFailure(parsed),
-      values,
-      signedIn: true,
+      message: t("graduate.onboarding.errors.generic"),
+      ...base,
     };
   }
-  for (const step of completedSteps)
-    await trackStep(supabase, "onboarding_step_completed", step);
-  redirect("/signup");
+  if (r.ok) {
+    for (const step of completedSteps)
+      await trackStep(supabase, "onboarding_step_completed", step);
+    redirect("/signup");
+  }
+  if ("fields" in r) {
+    return {
+      status: "error",
+      message: t("graduate.onboarding.errors.invalidInput"),
+      fieldErrors: textErrors(fieldKeysOf(r.fields)),
+      ...base,
+    };
+  }
+  if ("retryAfterSeconds" in r) {
+    const until =
+      r.lockedUntil ??
+      new Date(Date.now() + r.retryAfterSeconds * 1000).toISOString();
+    return {
+      status: "error",
+      message: t("graduate.onboarding.signup.identity.locked", {
+        time: formatKstTime(until),
+      }),
+      identityLockedUntil: until,
+      ...base,
+    };
+  }
+  if ("remaining" in r) {
+    return {
+      status: "error",
+      message: t("graduate.onboarding.errors.rosterMismatch"),
+      identityFailure: true,
+      identityRemaining: r.remaining,
+      ...base,
+    };
+  }
+  if (r.code === "already_registered") {
+    return {
+      status: "already_registered",
+      maskedEmail: isMaskedEmail(r.detail) ? r.detail : null,
+      ...base,
+    };
+  }
+  return {
+    status: "error",
+    message: messageText(
+      rpcErrorMessage(parseRpcError({ message: r.code, details: r.detail })),
+    ),
+    ...base,
+  };
 }
 
 /** 1단계: 계정 만들기 + 인증 코드 메일 */
@@ -188,10 +243,14 @@ export async function createAccountAction(
   }
   // 메일 인증을 끈 환경: 바로 세션이 생긴다 → 명단 대조까지
   if (data.session) {
-    return registerAndContinue(supabase, parsed.data, email, values, [
-      "identity",
-      "email_code",
-    ]);
+    return registerAndContinue(
+      supabase,
+      data.session.user.id,
+      parsed.data,
+      email,
+      values,
+      ["identity", "email_code"],
+    );
   }
   return { status: "code_sent", values: { ...values, email } };
 }
@@ -225,20 +284,29 @@ export async function verifyCodeAction(
 
   const supabase = await createServerSupabaseClient();
   // 가입 확인 코드는 type "email"로 확인한다. 예전 Auth 서버가 거절하면 "signup"으로 한 번 더 (같은 코드)
-  let { error } = await supabase.auth.verifyOtp({
+  const first = await supabase.auth.verifyOtp({
     email: email.data,
     token: code.data,
     type: "email",
   });
+  let { error } = first;
+  let userId = first.data.user?.id ?? null;
   if (error && error.code !== "over_request_rate_limit") {
     const retry = await supabase.auth.verifyOtp({
       email: email.data,
       token: code.data,
       type: "signup",
     });
-    if (!retry.error) error = null;
+    if (!retry.error) {
+      error = null;
+      userId = retry.data.user?.id ?? null;
+    }
   }
-  if (error) {
+  if (!error && !userId) {
+    const { data: me } = await supabase.auth.getUser();
+    userId = me.user?.id ?? null;
+  }
+  if (error || !userId) {
     return {
       status: "code_sent",
       message: messageText(authErrorMessage(error)),
@@ -246,10 +314,14 @@ export async function verifyCodeAction(
     };
   }
   // 명단 대조에서 막히면(세션은 이미 생김) 화면은 본인 확인 칸만 다시 보여 준다 (signedIn: true)
-  return registerAndContinue(supabase, identity.data, email.data, values, [
-    "identity",
-    "email_code",
-  ]);
+  return registerAndContinue(
+    supabase,
+    userId,
+    identity.data,
+    email.data,
+    values,
+    ["identity", "email_code"],
+  );
 }
 
 /** 2단계 코드 다시 받기 */
@@ -308,9 +380,14 @@ export async function registerIdentityAction(
       values,
     };
   const supabase = await createServerSupabaseClient();
-  return registerAndContinue(supabase, parsed.data, user.email, values, [
-    "identity",
-  ]);
+  return registerAndContinue(
+    supabase,
+    user.id,
+    parsed.data,
+    user.email,
+    values,
+    ["identity"],
+  );
 }
 
 export type StepFormState = {

@@ -3,7 +3,8 @@
 /**
  * 온보딩 2단계: 본인 확인(학번·이름·생년월일 + 이메일·비밀번호) → 이메일 인증 코드 → 명단 대조.
  * - 명단에 학번이 없으면 가입은 되고 "확인 요청"(승인 대기)으로 넘어간다 (다음 화면이 안내).
- * - 학번은 있는데 이름·생년월일이 다르면 실패로 센다. 3회면 10분 잠금 안내 (use-identity-lock).
+ * - 학번은 있는데 이름·생년월일이 다르면 실패로 센다. 3회면 10분 잠금. 실제 차단과 남은 횟수는 서버
+ *   (registerGraduateGuarded, auth_lockouts)가 정하고, 브라우저 카운트(use-identity-lock)는 버튼을 미리 멈추는 안내용이다.
  * - 이미 가입한 학번이면 가린 이메일과 비밀번호 다시 정하기를 안내한다.
  */
 import Link from "next/link";
@@ -161,12 +162,15 @@ export function IdentityFlow({
   }
 
   const errors = result.fieldErrors ?? {};
+  // 서버가 건 잠금이 먼저, 없으면 브라우저 카운트의 잠금
+  const lockedUntil = result.identityLockedUntil ?? lock.lockedUntil;
   const lockedText =
-    lock.lockedUntil !== null
+    lockedUntil != null
       ? t("graduate.onboarding.signup.identity.locked", {
-          time: formatKstTime(lock.lockedUntil),
+          time: formatKstTime(lockedUntil),
         })
       : null;
+  const attemptsLeft = result.identityRemaining ?? lock.attemptsLeft;
   const email = signedInEmail ?? values.email ?? null;
 
   return (
@@ -193,13 +197,14 @@ export function IdentityFlow({
         result.message && (
           <FormMessage tone="error">
             <p>{result.message}</p>
-            {result.identityFailure && lock.failures > 0 && (
-              <p>
-                {t("graduate.onboarding.signup.identity.attemptsLeft", {
-                  count: lock.attemptsLeft,
-                })}
-              </p>
-            )}
+            {result.identityFailure &&
+              (result.identityRemaining !== undefined || lock.failures > 0) && (
+                <p>
+                  {t("graduate.onboarding.signup.identity.attemptsLeft", {
+                    count: attemptsLeft,
+                  })}
+                </p>
+              )}
           </FormMessage>
         )
       )}
@@ -273,7 +278,7 @@ export function IdentityFlow({
         <SubmitButton
           pending={identityPending}
           pendingText={t("graduate.onboarding.signup.identity.submitting")}
-          disabled={lock.locked}
+          disabled={lock.locked || result.identityLockedUntil != null}
         >
           {signedIn
             ? t("graduate.onboarding.signup.identity.submitSignedIn")

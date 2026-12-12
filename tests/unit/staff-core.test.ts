@@ -5,7 +5,7 @@ import {
   errorMessageKey,
   rpcErrorCode,
 } from "@/lib/staff-core/errors";
-import { maskEmail, maskPhone } from "@/lib/staff-core/mask";
+import { maskEmail, maskPhone } from "@/lib/security/mask";
 import {
   computeKpis,
   daysSince,

@@ -104,6 +104,8 @@ export function parseRosterCsv(text: string): RosterParseResult {
     header.forEach((col, idx) => {
       if (col) row[col] = (cells[idx] ?? "").trim();
     });
+    // 가입 본인 확인(lib/security/validation.ts studentNoSchema)이 학번 영문을 대문자로 맞춰 보내므로 명단도 같게
+    row.student_no = row.student_no.toUpperCase();
     row.birth = normalizeDate(row.birth);
     row.grad_date = normalizeDate(row.grad_date);
     rows.push(row);

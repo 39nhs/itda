@@ -14,6 +14,11 @@ import type { ActionResult } from "@/lib/programs/errors";
 import { parseRpcError } from "@/lib/programs/errors";
 import { APPEAL_REASON_MAX, isOwnEvidencePath } from "@/lib/programs/evidence";
 import type { ApplicationResult, CancelResult } from "@/lib/programs/types";
+import {
+  rateLimitedFor,
+  type RateLimitAction,
+} from "@/lib/security/rate-limit";
+import { asRpcClient } from "@/lib/security/rpc";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 const uuid = z.uuid();
@@ -22,13 +27,30 @@ function invalid<T>(): ActionResult<T> {
   return { ok: false, error: { code: "invalid_input", detail: null } };
 }
 
+/**
+ * 계정당 속도 제한 (docs/security.md "계정당 요청 속도 제한"). settings security.rate_limits의 action 키.
+ * 신청은 프로그램 id를 함께 넘겨 오픈 직후 반복 요청을 기록한다.
+ */
+type Limit = { action: RateLimitAction; subject?: string | null };
+
 async function callRpc<T>(
   fn: string,
   args: Record<string, unknown>,
+  limit: Limit,
 ): Promise<ActionResult<T>> {
   await requireRole(["graduate"]);
   try {
     const supabase = await createServerSupabaseClient();
+    const wait = await rateLimitedFor(
+      asRpcClient(supabase),
+      limit.action,
+      limit.subject,
+    );
+    if (wait !== null)
+      return {
+        ok: false,
+        error: { code: "rate_limited", detail: String(wait) },
+      };
     const { data, error } = await supabase.rpc(fn, args);
     if (error) return { ok: false, error: parseRpcError(error) };
     return { ok: true, data: data as T };
@@ -55,9 +77,7 @@ export async function toggleWishlistAction(
     program_id: string;
     wished: boolean;
     wish_count: number;
-  }>("toggle_wishlist", {
-    p_program_id: programId,
-  });
+  }>("toggle_wishlist", { p_program_id: programId }, { action: "wishlist" });
   if (result.ok) refresh();
   return result;
 }
@@ -70,9 +90,11 @@ export async function applyToProgramAction(
   programId: string,
 ): Promise<ActionResult<ApplicationResult>> {
   if (!uuid.safeParse(programId).success) return invalid();
-  return callRpc<ApplicationResult>("apply_to_program", {
-    p_program_id: programId,
-  });
+  return callRpc<ApplicationResult>(
+    "apply_to_program",
+    { p_program_id: programId },
+    { action: "apply", subject: programId },
+  );
 }
 
 /** 신청 취소 (cancel_application). 늦은 취소·제한 여부를 함께 돌려준다 */
@@ -80,9 +102,11 @@ export async function cancelApplicationAction(
   applicationId: string,
 ): Promise<ActionResult<CancelResult>> {
   if (!uuid.safeParse(applicationId).success) return invalid();
-  const result = await callRpc<CancelResult>("cancel_application", {
-    p_application_id: applicationId,
-  });
+  const result = await callRpc<CancelResult>(
+    "cancel_application",
+    { p_application_id: applicationId },
+    { action: "default" },
+  );
   if (result.ok) refresh();
   return result;
 }
@@ -92,9 +116,11 @@ export async function confirmSelectionAction(
   applicationId: string,
 ): Promise<ActionResult<ApplicationResult>> {
   if (!uuid.safeParse(applicationId).success) return invalid();
-  const result = await callRpc<ApplicationResult>("confirm_selection", {
-    p_application_id: applicationId,
-  });
+  const result = await callRpc<ApplicationResult>(
+    "confirm_selection",
+    { p_application_id: applicationId },
+    { action: "default" },
+  );
   if (result.ok) refresh();
   return result;
 }
@@ -116,6 +142,7 @@ export async function chooseBetweenAction(
       p_keep_id: keepId,
       p_drop_id: dropId,
     },
+    { action: "default" },
   );
   if (result.ok) refresh();
   return result;
@@ -128,7 +155,11 @@ export async function requestNextRoundAlertAction(
   ActionResult<{ program_id: string; series_id: string; requested: boolean }>
 > {
   if (!uuid.safeParse(programId).success) return invalid();
-  return callRpc("request_next_round_alert", { p_program_id: programId });
+  return callRpc(
+    "request_next_round_alert",
+    { p_program_id: programId },
+    { action: "default" },
+  );
 }
 
 /**
@@ -165,11 +196,15 @@ export async function submitAppealAction(input: {
     penalty_id: string;
     status: string;
     file_url: string | null;
-  }>("submit_appeal", {
-    p_penalty_id: input.penaltyId,
-    p_reason: reason,
-    p_file: input.filePath ?? null,
-  });
+  }>(
+    "submit_appeal",
+    {
+      p_penalty_id: input.penaltyId,
+      p_reason: reason,
+      p_file: input.filePath ?? null,
+    },
+    { action: "upload" },
+  );
   if (result.ok) refresh();
   return result;
 }

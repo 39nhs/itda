@@ -64,3 +64,13 @@ describe("maskName", () => {
     expect(maskName(null)).toBeNull();
   });
 });
+
+describe("maskPhone: 짧은 번호와 숫자 없는 값 (예전 lib/staff-core/mask.ts와 합친 규칙)", () => {
+  it("5~6자리는 끝 2자리만, 숫자가 없으면 null", () => {
+    expect(maskPhone("12345")).toBe("***45");
+    expect(maskPhone("없음")).toBeNull();
+  });
+  it("@ 앞이 비면 null", () => {
+    expect(maskEmail("@x")).toBeNull();
+  });
+});

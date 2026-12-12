@@ -15,7 +15,7 @@ import { ListSkeleton } from "@/components/programs/skeletons";
 import { requireRole } from "@/lib/auth";
 import { getProgramDetail } from "@/lib/data/programs";
 import { formatKstDate, formatKstDateTime } from "@/lib/datetime";
-import { isUuid } from "@/lib/programs/ids";
+import { isUuid } from "@/lib/security/validation";
 import { t, type MessageKey } from "@/lib/i18n";
 import { cancelDeadline } from "@/lib/programs/applications";
 import { selectionWeightsOrDefault, scoreRuleRows } from "@/lib/programs/rules";

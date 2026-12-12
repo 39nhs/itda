@@ -4,6 +4,7 @@
  * 설계서 보안 기능 "파일 업로드": 취업 증빙·불참 이의 증빙은 PDF·이미지, 10MB 이하, 비공개 저장소.
  * 같은 제한을 Storage 버킷(proofs, 20261216003000)에도 걸어 두었다. 브라우저 검사는 빠른 안내용이다.
  */
+import { isUuid } from "@/lib/security/validation";
 
 /** 비공개 증빙 파일 버킷 */
 export const PROOF_BUCKET = "proofs";
@@ -57,11 +58,7 @@ export function validateProofFile(file: FileLike): ProofFileError | null {
   return null;
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export function isUuid(v: unknown): v is string {
-  return typeof v === "string" && UUID.test(v);
-}
+export { isUuid };
 
 /**
  * 저장 경로: `<본인 uid>/employment/<무작위 id>.<확장자>`.

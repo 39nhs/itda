@@ -197,3 +197,14 @@ describe("오류 코드 → 문구", () => {
     ).toBe("graduate.programs.errors.reasonTooLong");
   });
 });
+
+describe("계정당 속도 제한 (rate_limited)", () => {
+  it("다시 시도까지 남은 초를 문구에 넣는다", () => {
+    expect(errorMessage({ code: "rate_limited", detail: "42" })).toContain(
+      "42초",
+    );
+    expect(errorMessageKey({ code: "rate_limited", detail: null }).key).toBe(
+      "graduate.programs.errors.rateLimitedNoNumber",
+    );
+  });
+});

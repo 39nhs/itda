@@ -26,7 +26,7 @@ import {
   type ScheduleSession,
 } from "@/lib/data/staff-core";
 import { t, type MessageKey } from "@/lib/i18n";
-import { isUuid } from "@/lib/staff-core/uuid";
+import { isUuid } from "@/lib/security/validation";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { cn } from "@/lib/utils";
 import { CounselingEditor } from "./editor";

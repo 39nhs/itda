@@ -6,10 +6,14 @@
  *   1. `exportReasonSchema`로 사유를 검사한다(빈 값이면 화면에 오류).
  *   2. `recordExport(supabase, {kind, reason, rowCount, params})` — DB record_export가 관리자인지, 사유가 있는지
  *      다시 확인하고 감사 로그(action = 'export')를 남긴 뒤 내보낸 사람·시각을 돌려준다.
- *   3. `buildAuditedCsv({columns, rows, meta})` — 파일 머리에 내보낸 사람·시각·감사 로그 번호를 넣는다.
+ *   3. `buildAuditedCsv({columns, rows, meta})` — 파일 머리에 내보낸 사람·시각·사유·감사 로그 번호를 넣는다.
+ *
+ * 통계 화면의 보고서 내보내기(app/(staff)/staff/stats/actions.ts)는 행과 감사 로그를 한 트랜잭션에서 만드는
+ * export_report_rows를 쓰므로 recordExport는 부르지 않고(감사 로그 두 번 방지) 사유 검사와 파일 형식만 여기 것을 쓴다.
  * 행 데이터는 관리자 세션으로 읽으므로 RLS가 그대로 적용된다.
  */
 import { formatKstDateTime } from "@/lib/datetime";
+import { t, type MessageKey } from "@/lib/i18n";
 import { callRpc, type RpcClient } from "./rpc";
 import { exportReasonSchema, parseInput } from "./validation";
 
@@ -74,36 +78,56 @@ export type CsvColumn<Row> = {
   /** 머리글 */
   label: string;
   /** 값 꺼내기 */
-  value: (row: Row) => string | number | boolean | null | undefined | Date;
+  value: (row: Row) => unknown;
 };
 
 /** 스프레드시트가 수식으로 읽는 첫 글자 (CSV 수식 주입 방지) */
 const FORMULA_START = /^[=+\-@\t\r]/;
+/** 숫자 모양(-10, 3.5)은 수식이 아니므로 그대로 둔다 */
+const NUMERIC = /^-?\d+(\.\d+)?$/;
 
-/** CSV 칸 하나. 수식처럼 시작하면 앞에 '를 붙이고, 쉼표·따옴표·줄바꿈이 있으면 따옴표로 감싼다. */
-export function csvCell(
-  value: string | number | boolean | null | undefined | Date,
-): string {
-  if (value == null) return "";
+/**
+ * CSV 칸 하나 (모든 CSV 내보내기가 이 함수를 쓴다: 보고서, 명단 오류 파일 등).
+ * 수식처럼 시작하면 앞에 '를 붙이고(숫자 모양은 그대로), 쉼표·따옴표·줄바꿈이 있으면 따옴표로 감싼다.
+ */
+export function csvCell(value: unknown): string {
+  if (value === null || value === undefined) return "";
   let s = value instanceof Date ? value.toISOString() : String(value);
-  if (typeof value === "string" && FORMULA_START.test(s)) s = `'${s}`;
+  if (FORMULA_START.test(s) && !NUMERIC.test(s)) s = `'${s}`;
   if (/[",\r\n]/.test(s)) s = `"${s.replace(/"/g, '""')}"`;
   return s;
 }
 
-export function csvLine(
-  cells: Array<string | number | boolean | null | undefined | Date>,
-): string {
+export function csvLine(cells: readonly unknown[]): string {
   return cells.map(csvCell).join(",");
 }
 
+/** 행 목록을 CSV 글로. 엑셀에서 한글이 깨지지 않게 UTF-8 BOM을 붙이고 줄은 CRLF로 끝낸다. */
+export function toCsv(rows: readonly (readonly unknown[])[]): string {
+  return "\uFEFF" + rows.map(csvLine).join("\r\n") + "\r\n";
+}
+
+/** 파일 머리에 넣을 내보내기 정보. auditId가 없는 경로(export_report_rows)는 null */
+export type AuditedCsvMeta = Omit<ExportRecord, "auditId"> & {
+  auditId: number | null;
+  /** 내보내기 사유 */
+  reason?: string | null;
+  /** 조건(기간 등) 한 줄 */
+  range?: string | null;
+  /** 맨 끝 안내 한 줄 (내부 업무용 등) */
+  notice?: string | null;
+};
+
 /**
- * 내보낸 사람·시각이 머리에 들어간 CSV 문자열. 엑셀에서 한글이 깨지지 않게 UTF-8 BOM을 붙이고 줄은 CRLF로 끝낸다.
+ * 내보낸 사람·시각·사유가 머리에 들어간 CSV 문자열 (설계서 "내보내기 통제"의 파일 형식은 이것 하나다).
  *
- *   # 잇다 내보내기: 학과별 현황
+ *   # 보고서: 학과별 현황
+ *   # 기간 (KST): 2026-01-01 ~ 2026-01-31      (range가 있을 때)
  *   # 내보낸 사람: 관리자 가나
  *   # 내보낸 시각: 2026년 12월 13일 (일) 15:05 KST
- *   # 감사 로그 번호: 123
+ *   # 사유: 월간 보고                          (reason이 있을 때)
+ *   # 감사 로그 번호: 123                      (auditId가 있을 때)
+ *   # 내부 업무용 ...                          (notice가 있을 때)
  *   (빈 줄)
  *   머리글,...
  */
@@ -111,21 +135,33 @@ export function buildAuditedCsv<Row>(input: {
   title: string;
   columns: CsvColumn<Row>[];
   rows: Row[];
-  meta: ExportRecord;
+  meta: AuditedCsvMeta;
 }): string {
   const { title, columns, rows, meta } = input;
-  const header = [
-    `# 잇다 내보내기: ${title}`,
-    `# 내보낸 사람: ${meta.exportedByName ?? meta.exportedBy}`,
-    `# 내보낸 시각: ${formatKstDateTime(meta.exportedAt)}`,
-    `# 감사 로그 번호: ${meta.auditId}`,
-    "",
-  ].map((line) => (line === "" ? "" : csvCell(line)));
-  const body = [
-    csvLine(columns.map((c) => c.label)),
-    ...rows.map((row) => csvLine(columns.map((c) => c.value(row)))),
+  const line = (key: MessageKey, value: string) => [`# ${t(key)}: ${value}`];
+  const header: string[][] = [
+    line("staff.ops.report.meta.title", title),
+    ...(meta.range ? [line("staff.ops.report.meta.range", meta.range)] : []),
+    line(
+      "staff.ops.report.meta.exportedBy",
+      meta.exportedByName ?? meta.exportedBy,
+    ),
+    line(
+      "staff.ops.report.meta.exportedAt",
+      formatKstDateTime(meta.exportedAt),
+    ),
+    ...(meta.reason ? [line("staff.ops.report.meta.reason", meta.reason)] : []),
+    ...(meta.auditId != null
+      ? [line("staff.ops.report.meta.auditId", String(meta.auditId))]
+      : []),
+    ...(meta.notice ? [[`# ${meta.notice}`]] : []),
+    [],
   ];
-  return "﻿" + [...header, ...body].join("\r\n") + "\r\n";
+  return toCsv([
+    ...header,
+    columns.map((c) => c.label),
+    ...rows.map((row) => columns.map((c) => c.value(row))),
+  ]);
 }
 
 /** 내려받을 파일 이름: itda-<kind>-<YYYYMMDD-HHmm(KST)>.csv */

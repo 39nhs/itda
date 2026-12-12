@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>[잇다] 가입 확인 코드</title>
+  </head>
+  <body style="font-family: sans-serif; line-height: 1.6; color: #1f2937">
+    <h2>잇다 가입 확인</h2>
+    <p>
+      가입 화면에 아래 확인 코드를 적어 주세요. 코드는 1시간 동안 쓸 수 있어요.
+    </p>
+    <p style="font-size: 28px; font-weight: bold; letter-spacing: 6px">
+      {{ .Token }}
+    </p>
+    <p>
+      코드를 적기 어렵다면 아래 링크를 눌러도 돼요. 같은 기기가 아니어도
+      괜찮아요.
+    </p>
+    <p>
+      <a
+        href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/signup"
+        >가입 이어서 하기</a
+      >
+    </p>
+    <p style="color: #6b7280; font-size: 13px">
+      직접 가입하지 않았다면 이 메일은 지워 주세요.
+    </p>
+  </body>
+</html>

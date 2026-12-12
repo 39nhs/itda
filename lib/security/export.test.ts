@@ -31,7 +31,7 @@ describe("buildAuditedCsv: 파일 머리에 내보낸 사람·시각", () => {
   it("UTF-8 BOM, CRLF, 머리 4줄 + 빈 줄 + 표", () => {
     expect(csv.startsWith("﻿")).toBe(true);
     expect(csv.slice(1).split("\r\n")).toEqual([
-      "# 잇다 내보내기: 학과별 현황",
+      "# 보고서: 학과별 현황",
       "# 내보낸 사람: 관리자 가나",
       "# 내보낸 시각: 2027년 3월 2일 (화) 15:05 KST",
       "# 감사 로그 번호: 42",
@@ -54,6 +54,35 @@ describe("buildAuditedCsv: 파일 머리에 내보낸 사람·시각", () => {
   });
 });
 
+describe("buildAuditedCsv: 사유·기간·안내 줄 (통계 보고서 내보내기도 이 형식)", () => {
+  it("있는 것만 순서대로 넣고 감사 로그 번호가 없으면 뺀다", () => {
+    const c = buildAuditedCsv({
+      title: "학과별 현황",
+      columns: [{ label: "학과", value: (r: { d: string }) => r.d }],
+      rows: [{ d: "가상학과" }],
+      meta: {
+        ...meta,
+        auditId: null,
+        reason: "월간 보고",
+        range: "2026-01-01 ~ 2026-01-31",
+        notice: "내부 업무용",
+      },
+    });
+    expect(c.slice(1).split("\r\n")).toEqual([
+      "# 보고서: 학과별 현황",
+      "# 기간 (KST): 2026-01-01 ~ 2026-01-31",
+      "# 내보낸 사람: 관리자 가나",
+      "# 내보낸 시각: 2027년 3월 2일 (화) 15:05 KST",
+      "# 사유: 월간 보고",
+      "# 내부 업무용",
+      "",
+      "학과",
+      "가상학과",
+      "",
+    ]);
+  });
+});
+
 describe("csvCell: 따옴표 처리와 수식 주입 방지", () => {
   it.each([
     ["보통", "보통"],
@@ -70,6 +99,7 @@ describe("csvCell: 따옴표 처리와 수식 주입 방지", () => {
     expect(csvCell(-5)).toBe("-5");
     expect(csvCell(null)).toBe("");
     expect(csvCell(true)).toBe("true");
+    expect(csvCell("-10")).toBe("-10");
   });
 });
 

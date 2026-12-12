@@ -3,8 +3,7 @@
  *
  * - 읽기: RFC 4180 모양. 쉼표 구분, 큰따옴표로 감싼 칸(안의 쉼표·줄바꿈·"" 허용), CRLF/LF, 앞의 BOM 제거.
  *   완전히 빈 줄은 건너뛴다.
- * - 쓰기: 쉼표·따옴표·줄바꿈이 있는 칸은 감싸고, 엑셀 수식으로 읽힐 수 있는 칸(=, +, -, @, 탭, CR로 시작)은
- *   앞에 작은따옴표를 붙여 수식 실행을 막는다(CSV 주입 방지). 엑셀이 한글을 읽도록 BOM을 붙인다.
+ * - 쓰기: lib/security/export.ts의 csvCell·toCsv를 다시 내보낸다 (수식 주입 방지, BOM, CRLF).
  */
 
 export class CsvParseError extends Error {
@@ -82,17 +81,5 @@ export function parseCsv(text: string): string[][] {
   return rows;
 }
 
-const FORMULA_START = /^[=+\-@\t\r]/;
-
-/** 칸 하나를 CSV 표기로 */
-export function csvCell(value: unknown): string {
-  if (value === null || value === undefined) return "";
-  let s = typeof value === "string" ? value : String(value);
-  if (FORMULA_START.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = `'${s}`;
-  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
-
-/** 행 목록을 CSV 글로 (BOM + CRLF) */
-export function toCsv(rows: readonly (readonly unknown[])[]): string {
-  return `﻿${rows.map((r) => r.map(csvCell).join(",")).join("\r\n")}\r\n`;
-}
+// 쓰기(csvCell·toCsv)는 모든 내보내기가 같은 규칙을 쓰도록 lib/security/export.ts 하나로 모았다.
+export { csvCell, toCsv } from "@/lib/security/export";

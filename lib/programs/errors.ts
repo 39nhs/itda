@@ -34,8 +34,9 @@ export const RPC_ERROR_CODES = [
 ] as const;
 export type RpcErrorCode = (typeof RPC_ERROR_CODES)[number];
 
-/** 화면 쪽 오류: RPC 코드 + 연결 끊김(network) + 모르는 오류(unknown) */
-export type ActionErrorCode = RpcErrorCode | "network" | "unknown";
+/** 화면 쪽 오류: RPC 코드 + 계정당 속도 제한(rate_limited, detail = 다시 시도까지 초) + 연결 끊김(network) + 모르는 오류(unknown) */
+export type ActionErrorCode =
+  RpcErrorCode | "rate_limited" | "network" | "unknown";
 
 export interface ActionError {
   code: ActionErrorCode;
@@ -185,6 +186,12 @@ export function errorMessageKey(
       return { key: k("alreadyLifted") };
     case "appeal_exists":
       return { key: k("appealExists") };
+    case "rate_limited": {
+      const seconds = detailNumber(detail);
+      return seconds != null
+        ? { key: k("rateLimited"), values: { seconds } }
+        : { key: k("rateLimitedNoNumber") };
+    }
     case "network":
       return { key: k("network") };
     default:

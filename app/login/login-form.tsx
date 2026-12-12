@@ -15,9 +15,12 @@ const initial: AuthFormState = { status: "idle" };
 export function LoginForm({
   next,
   linkError,
+  idle = false,
 }: {
   next: string | null;
   linkError: boolean;
+  /** 오래 쓰지 않아 proxy가 로그아웃시킨 경우 (?reason=idle) */
+  idle?: boolean;
 }) {
   const [state, action, pending] = useActionState(loginAction, initial);
   const errors = state.fieldErrors ?? {};
@@ -28,7 +31,24 @@ export function LoginForm({
           {t("graduate.onboarding.login.linkError")}
         </FormMessage>
       )}
-      {state.message && <FormMessage tone="error">{state.message}</FormMessage>}
+      {idle && state.status === "idle" && (
+        <FormMessage tone="info">
+          {t("graduate.onboarding.login.idle")}
+        </FormMessage>
+      )}
+      {state.message && (
+        <FormMessage tone="error">
+          <p>{state.message}</p>
+          {state.locked && (
+            <Link
+              href="/login?mode=forgot"
+              className="w-fit rounded-sm font-medium text-primary underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {t("graduate.onboarding.login.forgotTitle")}
+            </Link>
+          )}
+        </FormMessage>
+      )}
       <form action={action} noValidate className="flex flex-col gap-5">
         {next && <input type="hidden" name="next" value={next} />}
         <TextField

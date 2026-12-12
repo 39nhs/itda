@@ -71,7 +71,8 @@ export function ExportForm({
           id="export-reason"
           name="reason"
           required
-          maxLength={500}
+          minLength={2}
+          maxLength={200}
           placeholder={t("staff.ops.common.reasonPlaceholder")}
         />
       </div>

@@ -7,6 +7,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getCurrentUser, type CurrentUser, type Role } from "@/lib/auth";
 import { t } from "@/lib/i18n";
+import { isUuid } from "@/lib/security/validation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { failure, rpcErrorMessage, type ActionResult } from "./errors";
 
@@ -37,8 +38,6 @@ export function rpcFailure(error: unknown): ActionResult<never> {
   return failure(rpcErrorMessage(error));
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 /** 폼 값 하나 (앞뒤 공백 제거) */
 export function field(form: FormData, name: string): string {
   const v = form.get(name);
@@ -48,7 +47,7 @@ export function field(form: FormData, name: string): string {
 /** uuid 폼 값. 형식이 틀리면 null */
 export function uuidField(form: FormData, name: string): string | null {
   const v = field(form, name);
-  return UUID.test(v) ? v : null;
+  return isUuid(v) ? v : null;
 }
 
 export function invalidInput(): ActionResult<never> {

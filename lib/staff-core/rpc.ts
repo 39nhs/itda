@@ -57,4 +57,4 @@ export function formString(form: FormData, name: string): string {
   return typeof v === "string" ? v.trim() : "";
 }
 
-export { isUuid } from "./uuid";
+export { isUuid } from "@/lib/security/validation";

@@ -42,6 +42,7 @@
         "invalid_input_counselor": "활성 상담사 계정만 고를 수 있어요.",
         "invalid_state": "지금 상태에서는 할 수 없는 작업이에요.",
         "reason_required": "사유를 적어 주세요.",
+        "rate_limited": "요청이 너무 잦아요. {seconds}초 뒤에 다시 시도해 주세요.",
         "invalid_selection_type": "선발형·추천형 프로그램만 선발을 실행할 수 있어요.",
         "program_cancelled": "운영 취소된 프로그램이에요.",
         "not_closed": "신청이 마감된 뒤에 선발을 실행할 수 있어요.",
@@ -67,7 +68,10 @@
         "invalid": "형식을 확인해 주세요.",
         "invalid_number": "1 이상의 정수로 적어 주세요.",
         "invalid_datetime": "날짜와 시각을 확인해 주세요.",
-        "order": "앞 시각보다 뒤여야 해요."
+        "order": "앞 시각보다 뒤여야 해요.",
+        "reason_too_short": "사유를 2자 이상 적어 주세요.",
+        "reason_too_long": "사유는 200자까지 적을 수 있어요.",
+        "html_not_allowed": "HTML 태그는 넣을 수 없어요."
       },
       "selection": {
         "description": "신청자를 선발 점수 순으로 보고, 초안을 조정한 뒤 결과를 한 번에 발표해요.",
@@ -381,6 +385,7 @@
           "exportedBy": "내보낸 사람",
           "exportedAt": "내보낸 시각",
           "reason": "사유",
+          "auditId": "감사 로그 번호",
           "notice": "내부 업무용. 다른 곳에 옮기거나 공유하지 마세요. 1~4명인 칸은 \"5명 미만\"으로 가렸어요."
         },
         "columns": {

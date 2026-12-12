@@ -2,6 +2,7 @@
 
 /**
  * 로그인·비밀번호 다시 정하기 서버 액션 (Supabase Auth, 이메일 + 비밀번호).
+ * 로그인은 lib/security/login-guard.ts(실패 잠금), 비밀번호 변경은 lib/security/password.ts(다른 기기 로그아웃)를 거친다.
  * 로그인 뒤 역할에 따라 /home 또는 /staff/dashboard로, 가입을 덜 마친 졸업생은 /signup으로 보낸다.
  * `next`는 같은 사이트 경로이고 역할에 맞을 때만 따른다.
  */
@@ -15,14 +16,21 @@ import { requestOrigin } from "@/lib/onboarding/server";
 import {
   emailSchema,
   fieldErrorsOf,
+  fieldKeysOf,
   formString,
-  loginSchema,
   newPasswordSchema,
 } from "@/lib/onboarding/validation";
+import {
+  signInWithPasswordGuarded,
+  type SignInResult,
+} from "@/lib/security/login-guard";
+import { changePasswordAndSignOutOthers } from "@/lib/security/password";
 import { t } from "@/lib/i18n";
 
 export type AuthFormState = {
   status: "idle" | "error" | "sent";
+  /** 로그인 잠금 (비밀번호 다시 정하기 링크를 함께 보여 준다) */
+  locked?: boolean;
   message?: string;
   fieldErrors?: Partial<Record<string, string>>;
   email?: string;
@@ -68,33 +76,43 @@ async function destinationFor(
   return destinationAfterLogin(role, next);
 }
 
+/**
+ * 로그인: signInWithPasswordGuarded (5회 실패 15분 잠금, docs/security.md "로그인 잠금").
+ * 형식 검사(lib/security/validation.ts loginInputSchema)도 그 안에서 한다.
+ */
 export async function loginAction(
   _prev: AuthFormState,
   form: FormData,
 ): Promise<AuthFormState> {
   const email = formString(form, "email");
-  const parsed = loginSchema.safeParse({
-    email,
-    password: formString(form, "password"),
-  });
-  if (!parsed.success) {
-    return {
-      status: "error",
-      fieldErrors: toTextErrors(fieldErrorsOf(parsed.error)),
-      email,
-    };
-  }
   if (!isSupabaseConfigured()) return { ...notConfigured(), email };
 
   const supabase = await createServerSupabaseClient();
-  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
-  if (error || !data.user) {
+  let r: SignInResult;
+  try {
+    r = await signInWithPasswordGuarded(
+      email,
+      formString(form, "password"),
+      supabase,
+    );
+  } catch (e) {
+    // 잠금 RPC(service role)에 닿지 못함: 잠금 없이 로그인시키지 않는다
+    console.error("[login] 로그인 잠금 확인 실패", e);
     return {
       status: "error",
-      message: messageText(authErrorMessage(error)),
+      message: t("graduate.onboarding.errors.generic"),
       email,
     };
   }
+  if (!r.ok) return { ...signInFailure(r), email };
+
+  const { data } = await supabase.auth.getUser();
+  if (!data.user)
+    return {
+      status: "error",
+      message: t("graduate.onboarding.errors.generic"),
+      email,
+    };
   const to = await destinationFor(
     supabase,
     data.user.id,
@@ -109,6 +127,40 @@ export async function loginAction(
     };
   }
   redirect(to);
+}
+
+/** 로그인 실패 결과 → 화면 상태 (locked는 비밀번호 재설정 링크를 함께 보여 준다) */
+function signInFailure(r: Exclude<SignInResult, { ok: true }>): AuthFormState {
+  switch (r.code) {
+    case "invalid_input":
+      return {
+        status: "error",
+        fieldErrors: toTextErrors(fieldKeysOf(r.fields)),
+      };
+    case "invalid_credentials":
+      return {
+        status: "error",
+        message:
+          r.remaining > 0
+            ? t("graduate.onboarding.errors.invalidCredentialsRemaining", {
+                remaining: r.remaining,
+              })
+            : t("graduate.onboarding.errors.invalidCredentials"),
+      };
+    case "locked":
+      return {
+        status: "error",
+        locked: true,
+        message: t("graduate.onboarding.errors.loginLocked", {
+          minutes: Math.max(1, Math.ceil(r.retryAfterSeconds / 60)),
+        }),
+      };
+    case "auth_error":
+      return {
+        status: "error",
+        message: messageText(authErrorMessage({ code: r.authCode })),
+      };
+  }
 }
 
 /** 비밀번호 다시 정하기 링크 보내기. 가입 여부를 드러내지 않게 결과는 늘 "보냈어요"로 답한다 (요청 제한만 따로 알림) */
@@ -162,12 +214,24 @@ export async function resetPasswordAction(
       status: "error",
       message: t("graduate.onboarding.errors.sessionMissing"),
     };
-  const { error } = await supabase.auth.updateUser({
-    password: parsed.data.password,
-  });
-  if (error)
-    return { status: "error", message: messageText(authErrorMessage(error)) };
-  await supabase.auth.signOut({ scope: "others" });
+  // 새 비밀번호 저장 + 다른 기기 세션 끊기 (docs/security.md "비밀번호 변경")
+  const r = await changePasswordAndSignOutOthers(
+    supabase.auth,
+    parsed.data.password,
+  );
+  if (!r.ok) {
+    if (r.code === "invalid_input")
+      return {
+        status: "error",
+        fieldErrors: toTextErrors(
+          fieldKeysOf({ password: r.fields._ ?? "required" }),
+        ),
+      };
+    return {
+      status: "error",
+      message: messageText(authErrorMessage({ code: r.authCode })),
+    };
+  }
   const to = await destinationFor(supabase, auth.user.id, null);
   redirect(to ?? "/login");
 }

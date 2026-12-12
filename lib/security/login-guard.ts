@@ -295,16 +295,31 @@ async function serviceRpc(): Promise<RpcClient> {
   return asRpcClient(createServiceRoleClient());
 }
 
+type AuthClient = {
+  auth: {
+    signInWithPassword: (c: { email: string; password: string }) => Promise<{
+      error: { code?: string | null; message: string } | null;
+    }>;
+  };
+};
+
 /**
  * 로그인 서버 액션용: 쿠키 세션 클라이언트로 로그인하고 잠금을 적용한다.
  * 성공하면 세션 쿠키가 심어지므로 호출한 쪽에서 redirect 하면 된다.
+ * 로그인 뒤 같은 요청에서 역할 등을 읽으려면 그 세션 클라이언트를 `supabase`로 넘겨 같은 클라이언트를 쓴다.
  */
 export async function signInWithPasswordGuarded(
   email: unknown,
   password: unknown,
+  client?: AuthClient,
 ): Promise<SignInResult> {
-  const { createServerSupabaseClient } = await import("@/lib/supabase/server");
-  const supabase = await createServerSupabaseClient();
+  let supabase: AuthClient;
+  if (client) supabase = client;
+  else {
+    const { createServerSupabaseClient } =
+      await import("@/lib/supabase/server");
+    supabase = await createServerSupabaseClient();
+  }
   return signInWithLockout(
     { email, password },
     {
@@ -324,17 +339,36 @@ export async function signInWithPasswordGuarded(
   );
 }
 
-/** 가입 2단계 서버 액션용: 로그인한 사용자로 register_graduate를 부르고 잠금을 적용한다. */
+/**
+ * 가입 2단계 서버 액션용: 로그인한 사용자로 register_graduate를 부르고 잠금을 적용한다.
+ * 같은 요청에서 막 로그인(verifyOtp·signUp)한 경우처럼 이미 세션 클라이언트와 사용자 id가 있으면 `session`으로 넘긴다
+ * (새 클라이언트가 방금 심은 쿠키를 못 읽는 일을 피한다).
+ */
 export async function registerGraduateGuarded(
   input: IdentityInput,
+  session?: {
+    supabase: Parameters<typeof asRpcClient>[0];
+    userId: string;
+  },
 ): Promise<RegisterResult> {
-  const { createServerSupabaseClient } = await import("@/lib/supabase/server");
-  const supabase = await createServerSupabaseClient();
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) return { ok: false, code: "not_authenticated", detail: null };
+  let user: RpcClient;
+  let userId: string;
+  if (session) {
+    user = asRpcClient(session.supabase);
+    userId = session.userId;
+  } else {
+    const { createServerSupabaseClient } =
+      await import("@/lib/supabase/server");
+    const supabase = await createServerSupabaseClient();
+    const { data } = await supabase.auth.getUser();
+    if (!data.user)
+      return { ok: false, code: "not_authenticated", detail: null };
+    user = asRpcClient(supabase);
+    userId = data.user.id;
+  }
   return registerGraduateWithLockout(input, {
     admin: await serviceRpc(),
-    user: asRpcClient(supabase),
-    userId: data.user.id,
+    user,
+    userId,
   });
 }

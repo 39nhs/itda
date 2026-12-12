@@ -87,3 +87,22 @@ export async function enforceRateLimit(
   if (!r.allowed) throw new RateLimitError(r);
   return r;
 }
+
+/**
+ * 서버 액션용 짧은 꼴: enforceRateLimit을 부르고, 한도를 넘었으면 다시 시도까지 남은 초(1 이상)를, 아니면 null을 돌려준다.
+ * RPC 자체가 실패하면(SecurityRpcError) 그대로 던진다. 화면 문구는 각 영역 messages의 rateLimited 키.
+ */
+export async function rateLimitedFor(
+  client: RpcClient,
+  action: RateLimitAction | (string & {}),
+  subject?: string | null,
+): Promise<number | null> {
+  try {
+    await enforceRateLimit(client, action, subject);
+    return null;
+  } catch (e) {
+    if (e instanceof RateLimitError)
+      return Math.max(1, e.result.retryAfterSeconds);
+    throw e;
+  }
+}

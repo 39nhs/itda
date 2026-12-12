@@ -1,7 +1,8 @@
 # 화면 경로표
 
 설계서 "화면 설계"의 MVP 18개 화면(졸업생 10, 상담사·관리자 8)과 졸업생 보조 화면 3개, 로그인의 경로다.
-화면 제목은 `messages/ko.json`의 키에서 읽는다. "준비 중"은 제목과 "준비 중"만 있는 빈 페이지다.
+화면 제목은 `messages/ko.json`의 키에서 읽는다. "준비 중"은 제목과 "준비 중"만 있는 빈 페이지다(지금은 없음).
+링크·`redirect`·`router.push` 대상이 이 표의 실제 경로인지는 `tests/unit/routes.test.ts`가 `app/` 폴더 구조와 대조해 검사한다.
 
 ## 레이아웃
 
@@ -14,48 +15,57 @@
 
 ## 졸업생 (MVP 10개)
 
-| 경로             | 화면             | 파일                                           | 로그인 | 상태    |
-| ---------------- | ---------------- | ---------------------------------------------- | ------ | ------- |
-| `/`              | 랜딩             | `app/(graduate)/(flow)/page.tsx`               | 불필요 | 완성    |
-| `/signup`        | 가입·동의        | `app/(graduate)/(flow)/signup/page.tsx`        | 불필요 | 준비 중 |
-| `/checkin`       | 3분 체크인       | `app/(graduate)/(flow)/checkin/page.tsx`       | 필요   | 준비 중 |
-| `/home`          | 홈               | `app/(graduate)/(tabs)/home/page.tsx`          | 필요   | 준비 중 |
-| `/programs`      | 프로그램 목록    | `app/(graduate)/(tabs)/programs/page.tsx`      | 필요   | 준비 중 |
-| `/programs/[id]` | 프로그램 상세    | `app/(graduate)/(tabs)/programs/[id]/page.tsx` | 필요   | 준비 중 |
-| `/apply`         | 신청 (수강신청)  | `app/(graduate)/(tabs)/apply/page.tsx`         | 필요   | 준비 중 |
-| `/applications`  | 내 신청 현황     | `app/(graduate)/(tabs)/applications/page.tsx`  | 필요   | 준비 중 |
-| `/counsel`       | 상담 예약        | `app/(graduate)/(tabs)/counsel/page.tsx`       | 필요   | 준비 중 |
-| `/employment`    | 취업 소식 알리기 | `app/(graduate)/(tabs)/employment/page.tsx`    | 필요   | 준비 중 |
+| 경로             | 화면             | 파일                                           | 로그인 | 상태 |
+| ---------------- | ---------------- | ---------------------------------------------- | ------ | ---- |
+| `/`              | 랜딩             | `app/(graduate)/(flow)/page.tsx`               | 불필요 | 완성 |
+| `/signup`        | 가입·동의        | `app/(graduate)/(flow)/signup/page.tsx`        | 불필요 | 완성 |
+| `/checkin`       | 3분 체크인       | `app/(graduate)/(flow)/checkin/page.tsx`       | 필요   | 완성 |
+| `/home`          | 홈               | `app/(graduate)/(tabs)/home/page.tsx`          | 필요   | 완성 |
+| `/programs`      | 프로그램 목록    | `app/(graduate)/(tabs)/programs/page.tsx`      | 필요   | 완성 |
+| `/programs/[id]` | 프로그램 상세    | `app/(graduate)/(tabs)/programs/[id]/page.tsx` | 필요   | 완성 |
+| `/apply`         | 신청 (수강신청)  | `app/(graduate)/(tabs)/apply/page.tsx`         | 필요   | 완성 |
+| `/applications`  | 내 신청 현황     | `app/(graduate)/(tabs)/applications/page.tsx`  | 필요   | 완성 |
+| `/counsel`       | 상담 예약        | `app/(graduate)/(tabs)/counsel/page.tsx`       | 필요   | 완성 |
+| `/employment`    | 취업 소식 알리기 | `app/(graduate)/(tabs)/employment/page.tsx`    | 필요   | 완성 |
 
 ## 졸업생 보조 화면 (홈 상단 메뉴, MVP 화면 수에 넣지 않음)
 
-| 경로             | 화면                              | 파일                                           | 로그인 | 상태    |
-| ---------------- | --------------------------------- | ---------------------------------------------- | ------ | ------- |
-| `/notifications` | 알림함                            | `app/(graduate)/(tabs)/notifications/page.tsx` | 필요   | 준비 중 |
-| `/settings`      | 설정 (알림 수신, 연락 중단, 탈퇴) | `app/(graduate)/(tabs)/settings/page.tsx`      | 필요   | 준비 중 |
-| `/help`          | 도움말 (FAQ)                      | `app/(graduate)/(tabs)/help/page.tsx`          | 불필요 | 준비 중 |
+| 경로             | 화면                              | 파일                                           | 로그인 | 상태                       |
+| ---------------- | --------------------------------- | ---------------------------------------------- | ------ | -------------------------- |
+| `/notifications` | 알림함                            | `app/(graduate)/(tabs)/notifications/page.tsx` | 필요   | 완성                       |
+| `/settings`      | 설정 (알림 수신, 연락 중단, 탈퇴) | `app/(graduate)/(tabs)/settings/page.tsx`      | 필요   | 완성 (탈퇴 버튼은 준비 중) |
+| `/help`          | 도움말 (FAQ)                      | `app/(graduate)/(tabs)/help/page.tsx`          | 불필요 | 완성                       |
 
 ## 상담사·관리자 (MVP 8개)
 
-| 경로                           | 화면                       | 사용자        | 파일                                               | 상태    |
-| ------------------------------ | -------------------------- | ------------- | -------------------------------------------------- | ------- |
-| `/staff/dashboard`             | 대시보드                   | 상담사        | `app/(staff)/staff/dashboard/page.tsx`             | 완성    |
-| `/staff/graduates/[id]`        | 졸업생 상세                | 상담사        | `app/(staff)/staff/graduates/[id]/page.tsx`        | 완성    |
-| `/staff/counseling/[id]`       | 상담 기록 (+ "내 일정" 탭) | 상담사        | `app/(staff)/staff/counseling/[id]/page.tsx`       | 완성    |
-| `/staff/outreach`              | 일괄 연락                  | 상담사        | `app/(staff)/staff/outreach/page.tsx`              | 완성    |
-| `/staff/selection/[programId]` | 선발 관리                  | 상담사        | `app/(staff)/staff/selection/[programId]/page.tsx` | 준비 중 |
-| `/staff/programs`              | 프로그램·공고 관리         | 관리자        | `app/(staff)/staff/programs/page.tsx`              | 준비 중 |
-| `/staff/stats`                 | 통계                       | 상담사·관리자 | `app/(staff)/staff/stats/page.tsx`                 | 준비 중 |
-| `/staff/system`                | 시스템 (+ "운영" 탭)       | 관리자        | `app/(staff)/staff/system/page.tsx`                | 준비 중 |
+| 경로                           | 화면                       | 사용자        | 파일                                               | 상태 |
+| ------------------------------ | -------------------------- | ------------- | -------------------------------------------------- | ---- |
+| `/staff/dashboard`             | 대시보드                   | 상담사        | `app/(staff)/staff/dashboard/page.tsx`             | 완성 |
+| `/staff/graduates/[id]`        | 졸업생 상세                | 상담사        | `app/(staff)/staff/graduates/[id]/page.tsx`        | 완성 |
+| `/staff/counseling/[id]`       | 상담 기록 (+ "내 일정" 탭) | 상담사        | `app/(staff)/staff/counseling/[id]/page.tsx`       | 완성 |
+| `/staff/counseling/schedule`   | 내 일정 (상담 없이)        | 상담사        | `app/(staff)/staff/counseling/[id]/page.tsx`       | 완성 |
+| `/staff/outreach`              | 일괄 연락                  | 상담사        | `app/(staff)/staff/outreach/page.tsx`              | 완성 |
+| `/staff/selection/[programId]` | 선발 관리                  | 상담사        | `app/(staff)/staff/selection/[programId]/page.tsx` | 완성 |
+| `/staff/programs`              | 프로그램·공고 관리         | 관리자        | `app/(staff)/staff/programs/page.tsx`              | 완성 |
+| `/staff/stats`                 | 통계                       | 상담사·관리자 | `app/(staff)/staff/stats/page.tsx`                 | 완성 |
+| `/staff/system`                | 시스템 (+ "운영" 탭)       | 관리자        | `app/(staff)/staff/system/page.tsx`                | 완성 |
 
 `/staff`는 `/staff/dashboard`로 보낸다(`next.config.ts`의 redirects).
-`/staff/counseling/schedule`은 상담을 고르지 않고 "내 일정" 탭만 연다(임의). 상담 id가 있으면 `?tab=schedule`.
+`/staff/counseling/schedule`은 `[id]` 경로에 id 대신 `schedule`을 넣은 것으로, 상담을 고르지 않고 "내 일정" 탭만 연다(임의).
+상담 id가 있으면 `/staff/counseling/<id>?tab=schedule`.
 
 ## 공통
 
-| 경로     | 화면   | 파일                 | 로그인 |
-| -------- | ------ | -------------------- | ------ |
-| `/login` | 로그인 | `app/login/page.tsx` | 불필요 |
+| 경로                 | 화면                                        | 파일                          | 로그인                 | 상태 |
+| -------------------- | ------------------------------------------- | ----------------------------- | ---------------------- | ---- |
+| `/login`             | 로그인 (5회 실패 15분 잠금)                 | `app/login/page.tsx`          | 불필요                 | 완성 |
+| `/login?mode=forgot` | 비밀번호 다시 정하기 링크 받기              | `app/login/page.tsx`          | 불필요                 | 완성 |
+| `/login/reset`       | 새 비밀번호 정하기 (다른 기기 로그아웃)     | `app/login/reset/page.tsx`    | 메일 링크로 받은 세션  | 완성 |
+| `/auth/confirm`      | 메일 링크 확인 (가입 인증, 비밀번호 재설정) | `app/auth/confirm/route.ts`   | 불필요 (Route Handler) | 완성 |
+| `/api/cron/[job]`    | 예약 작업 (pg_cron·Vercel Cron이 부름)      | `app/api/cron/[job]/route.ts` | `CRON_SECRET`          | 완성 |
+
+로그인 화면은 `?reason=idle`(오래 쓰지 않아 로그아웃)이면 안내를, `?error=link`(만료된 메일 링크)면 오류를 보여 준다.
+`/auth/confirm`은 메일 템플릿(`supabase/templates/`)의 `token_hash`·`type`·`next`를 받아 세션을 만들고 `next`로 보낸다.
 
 ## 로그인 확인
 

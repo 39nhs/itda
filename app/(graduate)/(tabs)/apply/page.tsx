@@ -6,7 +6,7 @@ import { ApplyBoard } from "@/components/programs/apply-board";
 import { ListSkeleton } from "@/components/programs/skeletons";
 import { requireRole } from "@/lib/auth";
 import { getApplyPage } from "@/lib/data/programs";
-import { isUuid } from "@/lib/programs/ids";
+import { isUuid } from "@/lib/security/validation";
 import { t } from "@/lib/i18n";
 
 const title = t("graduate.pages.apply.title");

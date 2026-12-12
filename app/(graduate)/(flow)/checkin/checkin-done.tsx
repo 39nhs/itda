@@ -7,15 +7,18 @@
  * - show_counseling_prompt: "상담 원해요" 버튼과 교내 학생상담센터 안내.
  * - next_step = report_employment: 취업 소식 알리기로 (도움 카드가 있으면 버튼으로만).
  * - 추천이 0개면 상담 예약 버튼을 크게.
+ * - 예비 졸업생(확장 X3 재학생 연계)이면 교내 학생상담센터를 먼저 안내한다.
  */
 import { CircleCheck, HeartHandshake, Phone, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { StudentCenterNotice } from "@/components/ext-students/student-center-notice";
 import { FormMessage } from "@/components/onboarding/form-parts";
 import { CheckinExtras } from "@/components/surveys/checkin-extras";
 import { Button } from "@/components/ui/button";
 import { formatKstDate } from "@/lib/datetime";
 import { t } from "@/lib/i18n";
+import { PRE_GRADUATE, studentFirstContacts } from "@/lib/students";
 import type { CheckinResult, HelpContact } from "./actions";
 
 const telHref = (phone: string) => `tel:${phone.replace(/[^0-9+]/g, "")}`;
@@ -50,9 +53,13 @@ export function CheckinDone({ result }: { result: CheckinResult }) {
 
   const showAfterHours =
     result.afterHours && (result.showHelpCard || result.showCounselingPrompt);
-  const contacts =
-    result.helpContacts.length > 0 ? result.helpContacts : fallbackContacts();
   const centerName = t("graduate.onboarding.checkin.help.fallback.center");
+  const baseContacts =
+    result.helpContacts.length > 0 ? result.helpContacts : fallbackContacts();
+  const preGraduate = result.graduateStatus === PRE_GRADUATE;
+  const contacts = preGraduate
+    ? studentFirstContacts(baseContacts, null, centerName)
+    : baseContacts;
   const center =
     contacts.find((c) => c.name === centerName) ??
     contacts.find((c) => !c.phone) ??
@@ -94,6 +101,12 @@ export function CheckinDone({ result }: { result: CheckinResult }) {
           {t("graduate.onboarding.checkin.help.afterHours")}
         </FormMessage>
       )}
+
+      {preGraduate &&
+        center &&
+        (result.showHelpCard || result.showCounselingPrompt) && (
+          <StudentCenterNotice name={center.name} phone={center.phone} />
+        )}
 
       {result.showCounselingPrompt && (
         <section

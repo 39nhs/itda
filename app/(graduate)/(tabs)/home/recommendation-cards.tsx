@@ -25,6 +25,8 @@ export type RecommendationCardItem = {
   deadline: string | null;
   opensAt: string | null;
   url: string | null;
+  /** 외부 지원사업 표시 (예: "훈련비 지원 가능", 확장 X8). 없으면 null */
+  badge?: string | null;
 };
 
 export function RecommendationCards({
@@ -89,6 +91,14 @@ export function RecommendationCards({
           >
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="secondary">{kindLabel}</Badge>
+              {item.badge && (
+                <Link href="/policies" className="rounded-md">
+                  <Badge variant="outline">{item.badge}</Badge>
+                  <span className="sr-only">
+                    {t("graduate.policies.trainingBadgeNote")}
+                  </span>
+                </Link>
+              )}
               {item.deadline && (
                 <span className="text-sm text-muted-foreground">
                   {t("graduate.onboarding.home.recommendations.deadline", {

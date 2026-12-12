@@ -5,6 +5,7 @@ import {
   ClipboardCheck,
   FileBarChart,
   FolderKanban,
+  HandCoins,
   LayoutDashboard,
   Send,
   Server,
@@ -61,6 +62,13 @@ const ITEMS: (NavItem & { icon: LucideIcon; roles: Role[] })[] = [
     labelKey: "staff.reports.nav",
     icon: FileBarChart,
     roles: ["admin", "professor"],
+  },
+  // 확장 X8 외부 지원사업 (관리자)
+  {
+    href: "/staff/policies",
+    labelKey: "staff.policies.nav",
+    icon: HandCoins,
+    roles: ["admin"],
   },
   {
     href: "/staff/system",

@@ -1,1 +1,180 @@
-{}
+{
+  "graduate": {
+    "students": {
+      "statusLabel": "예비 졸업생",
+      "home": {
+        "title": "예비 졸업생으로 함께하고 있어요",
+        "body": "학위수여일({date})에 이 계정이 졸업생 모드로 바뀌어요. 다시 가입할 필요는 없어요.",
+        "bodyNoDate": "학위수여일에 이 계정이 졸업생 모드로 바뀌어요. 다시 가입할 필요는 없어요.",
+        "careerCheckTitle": "졸업 뒤 계획을 알려 주세요",
+        "careerCheckBody": "학위수여일이 한 달 안으로 다가왔어요. 진로가 정해졌는지 1분만 알려 주세요.",
+        "careerCheckButton": "졸업 뒤 계획 알려 주기",
+        "answeredEmployed": "취업이 정해졌다고 알려 주셨어요. 취업 소식을 등록하면 담당 선생님이 확인해요.",
+        "answeredUndecided": "아직 정하는 중이라고 알려 주셨어요. 담당 상담사가 곧 연락드려요.",
+        "change": "답 바꾸기"
+      },
+      "careerCheck": {
+        "title": "졸업 뒤 계획 확인",
+        "intro": "학위수여일 전에 한 번만 여쭤봐요. 답에 맞춰 다음 단계를 안내해 드려요.",
+        "question": "졸업 뒤 진로가 정해졌나요?",
+        "options": {
+          "employed": "네, 취업이 정해졌어요",
+          "undecided": "아직 정하는 중이에요"
+        },
+        "hints": {
+          "employed": "취업 소식 등록 화면으로 이어져요.",
+          "undecided": "학과 담당 상담사를 연결해 드려요."
+        },
+        "submit": "보내기",
+        "submitting": "보내는 중…",
+        "doneEmployed": "축하해요. 취업 소식을 등록하면 담당 선생님이 확인해요.",
+        "doneUndecided": "알려 주셔서 고마워요. 담당 상담사가 곧 연락드려요. 먼저 이야기하고 싶으면 상담을 예약할 수 있어요.",
+        "goEmployment": "취업 소식 등록하기",
+        "goCounsel": "상담 예약 보기",
+        "goHome": "홈으로",
+        "notOpen": "졸업 뒤 계획은 {date}부터 알려 줄 수 있어요.",
+        "notOpenNoDate": "졸업 뒤 계획은 학위수여일 한 달 전부터 알려 줄 수 있어요.",
+        "notPreGraduate": "이미 졸업생 모드로 바뀌었어요. 홈에서 체크인으로 근황을 알려 주세요.",
+        "disabled": "지금은 이 화면을 쓸 수 없어요.",
+        "loadError": "정보를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.",
+        "errors": {
+          "invalid_input": "답을 하나 골라 주세요.",
+          "not_open": "아직 알려 줄 수 있는 때가 아니에요.",
+          "not_pre_graduate": "이미 졸업생 모드로 바뀌었어요.",
+          "feature_disabled": "지금은 이 기능을 쓸 수 없어요.",
+          "unknown": "보내지 못했어요. 잠시 뒤 다시 시도해 주세요."
+        }
+      },
+      "center": {
+        "title": "재학 중에는 교내 학생상담센터가 가장 가까워요",
+        "body": "마음이 힘들 때는 학교 안 학생상담센터에서 바로 이야기를 나눌 수 있어요.",
+        "call": "{phone}로 전화하기",
+        "website": "학생상담센터 안내 보기",
+        "noPhone": "연락처는 학과 사무실이나 학교 누리집에서 확인할 수 있어요."
+      }
+    },
+    "policies": {
+      "title": "외부 지원 제도",
+      "intro": "정부·지자체 제도 중 나에게 맞을 수 있는 것을 살펴보세요. 신청은 각 기관 누리집에서 해요.",
+      "homeTitle": "학교 밖 지원 제도",
+      "homeBody": "직업훈련비, 구직 활동 지원 같은 정부·지자체 제도를 살펴볼 수 있어요.",
+      "homeLink": "외부 지원 제도 살펴보기",
+      "region": {
+        "label": "지역",
+        "all": "전체 지역",
+        "nationwide": "전국",
+        "apply": "보기"
+      },
+      "agency": "소관: {agency}",
+      "regions": "지역: {regions}",
+      "lastChecked": "정보 확인일 {date}",
+      "stale": "확인한 지 오래된 정보예요. 공식 안내에서 꼭 다시 확인해 주세요.",
+      "official": "공식 안내 보기",
+      "officialNote": "새 창에서 기관 누리집이 열려요",
+      "priority": "지금 상황에 먼저 볼 만한 제도",
+      "empty": "이 지역에 안내할 제도가 아직 없어요.",
+      "loadError": "제도 목록을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.",
+      "check": {
+        "title": "자가진단",
+        "noQuestions": "자가진단 질문이 없는 제도예요. 공식 안내에서 조건을 확인해 주세요.",
+        "yes": "예",
+        "no": "아니요",
+        "unsure": "잘 모르겠어요",
+        "submit": "결과 보기",
+        "reset": "다시 하기",
+        "notSaved": "답은 저장하지 않아요."
+      },
+      "result": {
+        "likely": "가능성이 있어요",
+        "unclear": "몇 가지를 더 확인해 보면 좋아요",
+        "mismatch": "지금 답으로는 조건이 맞지 않을 수 있어요",
+        "disclaimer": "최종 자격은 {agency}에서 판단해요. 이 결과는 참고용이에요."
+      },
+      "mode": {
+        "counselor_referral": "상담사와 먼저 확인한 뒤 고용센터로 연결해 드려요.",
+        "counselorButton": "상담 예약하기",
+        "recommend_badge": "맞춤 추천의 교육 프로그램에 \"훈련비 지원 가능\"으로 표시돼요.",
+        "resting_priority": "잠시 쉬고 있는 분께 먼저 안내하는 제도예요.",
+        "region_list": "지역에 따라 신청할 수 있는 제도예요."
+      },
+      "trainingBadge": "훈련비 지원 가능",
+      "trainingBadgeNote": "외부 지원 제도로 훈련비를 지원받을 수 있을지 확인해 보세요"
+    }
+  },
+  "staff": {
+    "students": {
+      "statusLabel": "예비 졸업생",
+      "roster": {
+        "kindHint": "구분 칸(졸업생·재학생)을 넣으면 4학년 재학생 명단도 함께 올릴 수 있어요. 비우면 졸업생이에요. 재학생 행은 기능 스위치 students가 켜져 있어야 해요.",
+        "rowErrors": {
+          "invalid_roster_kind": "구분은 졸업생 또는 재학생이어야 해요",
+          "students_disabled": "재학생 연계(기능 스위치 students)가 꺼져 있어요"
+        }
+      }
+    },
+    "policies": {
+      "nav": "외부 지원사업",
+      "title": "외부 지원사업",
+      "description": "졸업생에게 안내할 정부·지자체 제도를 등록하고 고쳐요. 자격 요건·금액은 고용24·온통청년 공고를 보고 설명 칸에 넣어요. 마지막 확인 뒤 90일이 지나면 갱신 알림이 가요.",
+      "listTitle": "등록한 제도",
+      "empty": "등록한 제도가 없어요. 아래에서 첫 제도를 등록해 주세요.",
+      "loadError": "목록을 불러오지 못했어요.",
+      "col": {
+        "name": "제도",
+        "agency": "소관",
+        "mode": "안내 방식",
+        "regions": "지역",
+        "questions": "질문",
+        "lastChecked": "마지막 확인",
+        "state": "상태",
+        "actions": "작업"
+      },
+      "active": "켜짐",
+      "inactive": "꺼짐",
+      "reviewDue": "갱신 필요 ({days}일 지남)",
+      "nationwide": "전국",
+      "questionCount": "{count}개",
+      "edit": "고치기",
+      "markChecked": "확인 완료",
+      "markCheckedDone": "{name}의 마지막 확인 날짜를 오늘로 바꿨어요.",
+      "createTitle": "제도 등록",
+      "editTitle": "{name} 고치기",
+      "cancelEdit": "고치기 취소",
+      "form": {
+        "name": "제도 이름",
+        "agency": "소관 기관",
+        "guideMode": "안내 방식",
+        "regions": "지역 (고르지 않으면 전국)",
+        "questions": "자가진단 질문 (최대 5개, 예·아니요로 답하는 질문)",
+        "questionText": "질문 {n}",
+        "expect": "맞는 답",
+        "expectYes": "예",
+        "expectNo": "아니요",
+        "details": "지원 내용·자격 요건 요약 (공고를 보고 입력)",
+        "lastChecked": "마지막 확인 날짜",
+        "officialUrl": "공식 신청·안내 링크",
+        "active": "졸업생 화면에 보이기",
+        "save": "저장",
+        "saving": "저장하는 중…",
+        "saved": "{name}을(를) 저장했어요."
+      },
+      "modes": {
+        "counselor_referral": "상담사가 확인 후 고용센터 연결",
+        "recommend_badge": "추천 카드에 \"훈련비 지원 가능\" 표시",
+        "resting_priority": "체크인 \"쉬는 중\" 응답자에게 우선 안내",
+        "region_list": "지역 필터로 목록 표시"
+      },
+      "errors": {
+        "id": "잘못된 요청이에요. 화면을 새로 고쳐 주세요.",
+        "name": "제도 이름을 1~100자로 적어 주세요.",
+        "agency": "소관 기관을 1~100자로 적어 주세요.",
+        "guide_mode": "안내 방식을 골라 주세요.",
+        "regions": "지역을 다시 골라 주세요.",
+        "questions": "질문은 200자까지, 맞는 답은 예 또는 아니요예요.",
+        "details": "설명은 2000자까지 적을 수 있어요.",
+        "last_checked_at": "마지막 확인 날짜는 오늘이나 그 전이어야 해요.",
+        "official_url": "공식 링크는 http:// 또는 https://로 시작해야 해요."
+      }
+    }
+  }
+}

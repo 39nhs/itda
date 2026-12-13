@@ -227,6 +227,7 @@ export const USER_ROLE = defineCodes("user_role", {
   counselor: "상담사",
   admin: "관리자",
   professor: "학과 교수·조교", // 확장 X5
+  partner: "기업 담당자", // 확장 X11
 } as const);
 
 /** graduates.degree, graduate_roster.degree */

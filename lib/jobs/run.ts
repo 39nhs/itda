@@ -5,6 +5,7 @@
  * - server 작업: begin_job_run → 본문 → finish_job_run. 본문이 던진 오류는 job_runs.error로 남긴다.
  * - 꺼져 있거나(job_disabled) 이미 돌고 있으면(job_running) 예외 대신 status = "skipped".
  */
+import { INTEGRATION_JOBS } from "@/lib/integrations/jobs";
 import type { AiDeps } from "@/lib/ai";
 import {
   consoleLogger,
@@ -152,9 +153,27 @@ const HANDLERS: Record<
     | "students_lifecycle"
     | "policies_review_check"
     | "purge_expired_invites"
+    | "study_groups_dormancy"
+    | "partner_result_overdue_check"
+    | "partner_lock_inactive"
+    | "mentoring_expire"
+    | "review_deadline_check"
   >,
   Handler
 > = {
+  // 확장 X10·X9 외부 연동 (lib/integrations/jobs.ts)
+  collect_work24_postings: (deps) =>
+    INTEGRATION_JOBS.collect_work24_postings.run(deps).then((r) => ({
+      processed: r.processed,
+      detail: r.detail ?? {},
+      error: r.error ?? null,
+    })),
+  sync_academic_roster: (deps) =>
+    INTEGRATION_JOBS.sync_academic_roster.run(deps).then((r) => ({
+      processed: r.processed,
+      detail: r.detail ?? {},
+      error: r.error ?? null,
+    })),
   async send_due_notifications(deps) {
     const summary = await dispatchDueNotifications({
       db: deps.db,

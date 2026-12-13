@@ -25,6 +25,14 @@ export const JOBS = {
   policies_review_check: "sql",
   // X14 데이터 정리: 만료된 초대 링크 정리 (purge_expired_data 옆, 매월 1일. 이름·시각은 임의)
   purge_expired_invites: "sql",
+  // 확장 B~D (이름·시각은 각 확장의 임의 값, 등록은 20261218009000)
+  study_groups_dormancy: "sql",
+  partner_result_overdue_check: "sql",
+  partner_lock_inactive: "sql",
+  mentoring_expire: "sql",
+  review_deadline_check: "sql",
+  collect_work24_postings: "server",
+  sync_academic_roster: "server",
 } as const;
 
 export type JobName = keyof typeof JOBS;

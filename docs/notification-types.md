@@ -157,3 +157,63 @@ type 이름은 영어 snake_case로 임의로 정했다. 설계서 "알림 정�
 | company_cancelled | 기업 사정 취소된 신청자 (target: 신청 id:이력 id) | cancel_by_company 직후. payload: application_id, program_id, program_title, org_name, reason | (없음) 예외 상황 "기업이 면접 후 채용 취소" | X15 |
 | result_appeal_submitted | 담당 상담사, 그 프로그램 운영 상담사 (target: 이의 신청 id) | submit_result_appeal 직후. payload: appeal_id, application_id, program_id, program_title, graduate_id, due_at | (없음) 예외 상황 "선발 결과 이의 신청" | X15 |
 | result_appeal_answered | 이의 신청한 졸업생 (target: 이의 신청 id) | answer_appeal(선발 결과 이의) 직후. payload: appeal_id, application_id, program_title, decision, reason | (없음) 예외 상황 "선발 결과 이의 신청, 7일 안에 답변" | X15 |
+
+## 스터디·동기부여 (X7)
+
+메일 템플릿은 `lib/notify/templates-community.ts`. 받는 사람·시점·payload는 그 파일과 해당 PR 설명에 있다.
+
+<!-- prettier-ignore -->
+| type | 받는 사람 | 시점 | 설계서 이벤트 | 만든 에픽 |
+| --- | --- | --- | --- | --- |
+| study_join_requested | 졸업생 | 해당 기능 참고 | (없음) 스터디 그룹 "비공개 그룹은 개설자 승인" | 스터디·동기부여 (X7) |
+| study_join_approved | 졸업생 | 해당 기능 참고 | (없음) 스터디 그룹 "비공개 그룹은 개설자 승인" | 스터디·동기부여 (X7) |
+| study_group_dormant | 졸업생 | 해당 기능 참고 | (없음) 스터디 그룹 "4주 동안 출석 기록이 없으면 휴면 처리, 멤버에게 해산 여부 묻기" | 스터디·동기부여 (X7) |
+| cheer_message | 졸업생 | 해당 기능 참고 | (없음) 동기부여 장치 "수료·면접 진행 때 상담사가 짧은 메시지를 보낼 수 있음" | 스터디·동기부여 (X7) |
+
+## 기업 파트너 포털 (X11)
+
+메일 템플릿은 `lib/notify/templates-partners.ts`. 받는 사람·시점·payload는 그 파일과 해당 PR 설명에 있다.
+
+<!-- prettier-ignore -->
+| type | 받는 사람 | 시점 | 설계서 이벤트 | 만든 에픽 |
+| --- | --- | --- | --- | --- |
+| partner_posting_submitted | 상담사·관리자·기업 | 해당 기능 참고 | 기업 포털 1단계: 공고 등록 → 관리자 검토 | 기업 파트너 포털 (X11) |
+| partner_posting_reviewed | 상담사·관리자·기업 | 해당 기능 참고 | 기업 포털 1단계: 관리자 검토 결과(게시·수정 요청) | 기업 파트너 포털 (X11) |
+| partner_interview_choose | 졸업생 | 해당 기능 참고 | 기업 포털 4단계: 통과자에게 면접 시간 선택 요청 | 기업 파트너 포털 (X11) |
+| partner_interview_confirmed | 졸업생 | 해당 기능 참고 | 기업 포털 4단계: 면접 확정 메일(졸업생) | 기업 파트너 포털 (X11) |
+| partner_interview_booked | 상담사·관리자·기업 | 해당 기능 참고 | 기업 포털 4단계: 면접 확정 메일(기업 담당자) | 기업 파트너 포털 (X11) |
+| partner_result | 졸업생 | 해당 기능 참고 | 기업 포털 5단계: 결과 회신 → 졸업생에게 결과 알림 | 기업 파트너 포털 (X11) |
+| partner_result_overdue | 상담사·관리자·기업 | 해당 기능 참고 | 기업 포털 5단계: 14일 안에 결과 미입력 → 관리자 알림 | 기업 파트너 포털 (X11) |
+| partner_account_locked | 상담사·관리자·기업 | 해당 기능 참고 | 기업 포털: 90일 미로그인 계정 잠금 → 관리자 알림 | 기업 파트너 포털 (X11) |
+
+## 동문 멘토링 (X12)
+
+메일 템플릿은 `lib/notify/templates-mentoring.ts`. 받는 사람·시점·payload는 그 파일과 해당 PR 설명에 있다.
+
+<!-- prettier-ignore -->
+| type | 받는 사람 | 시점 | 설계서 이벤트 | 만든 에픽 |
+| --- | --- | --- | --- | --- |
+| mentor_invited | 졸업생 | 해당 기능 참고 | 동문 멘토링 "진로취업지원팀이 초대한 동문" | 동문 멘토링 (X12) |
+| mentor_registration_pending | 상담사·관리자·기업 | 해당 기능 참고 | 동문 멘토링 "재직 확인은 상담사가 승인" | 동문 멘토링 (X12) |
+| mentor_reviewed | 졸업생 | 해당 기능 참고 | 동문 멘토링 "재직 확인은 상담사가 승인" | 동문 멘토링 (X12) |
+| mentor_request_received | 졸업생 | 해당 기능 참고 | 동문 멘토링 "멘토가 7일 안에 수락·거절" | 동문 멘토링 (X12) |
+| mentor_request_answered | 졸업생 | 해당 기능 참고 | 알림 정책 "멘토링 수락·일정" | 동문 멘토링 (X12) |
+| mentor_request_expired | 졸업생 | 해당 기능 참고 | 동문 멘토링 "멘토가 7일 안에 수락·거절" (기한 지남) | 동문 멘토링 (X12) |
+| mentor_request_cancelled | 졸업생 | 해당 기능 참고 | 동문 멘토링 (신청 취소) | 동문 멘토링 (X12) |
+| mentor_slots_proposed | 졸업생 | 해당 기능 참고 | 알림 정책 "멘토링 수락·일정" (멘토가 시간 3개 제시) | 동문 멘토링 (X12) |
+| mentor_session_scheduled | 졸업생 | 해당 기능 참고 | 알림 정책 "멘토링 수락·일정" (일정 확정, 화상 링크) | 동문 멘토링 (X12) |
+| mentor_review_due | 졸업생 | 해당 기능 참고 | 동문 멘토링 "대화 후 양쪽 모두 3문항 별점 + 한 줄" | 동문 멘토링 (X12) |
+| mentor_match_stopped | 졸업생 | 해당 기능 참고 | 동문 멘토링 "신고 접수 즉시 해당 매칭 중단" | 동문 멘토링 (X12) |
+| mentor_report_received | 상담사·관리자·기업 | 해당 기능 참고 | 동문 멘토링 "신고 → 관리자 검토" | 동문 멘토링 (X12) |
+
+## 서류 첨삭·모의면접 (X6)
+
+메일 템플릿은 `lib/notify/templates-documents.ts`. 받는 사람·시점·payload는 그 파일과 해당 PR 설명에 있다.
+
+<!-- prettier-ignore -->
+| type | 받는 사람 | 시점 | 설계서 이벤트 | 만든 에픽 |
+| --- | --- | --- | --- | --- |
+| review_replied | 졸업생 | 해당 기능 참고 | 첨삭 회신 (설계서 "첨삭 회신: 상담사가 문단별 코멘트와 총평 작성, 알림 발송") | 서류 첨삭·모의면접 (X6) |
+| review_requested | 상담사·관리자·기업 | 해당 기능 참고 | (없음, 임의) 첨삭 신청 — 담당 졸업생이 신청하면 담당 상담사에게 | 서류 첨삭·모의면접 (X6) |
+| review_assigned | 상담사·관리자·기업 | 해당 기능 참고 | (없음, 임의) 관리자가 첨삭을 상담사에게 맡김 | 서류 첨삭·모의면접 (X6) |
+| review_unassigned | 상담사·관리자·기업 | 해당 기능 참고 | 첨삭 미배정 (설계서 "마감 2일 전까지 미배정이면 관리자에게 알린다") | 서류 첨삭·모의면접 (X6) |

@@ -796,22 +796,16 @@ describe("내 진행 (my_progress): 배지 4개, 타임라인, 연속 체크인 
 
   it("첨삭(review_requests)이 있으면 타임라인에 들어간다", async () => {
     const g = await makeGraduate(t);
+    // review_requests는 X6(서류 첨삭)가 만든 실제 테이블이다
     await t.sql(
-      `create table if not exists public.review_requests (
-         id uuid primary key default gen_random_uuid(),
-         graduate_id uuid not null,
-         status text,
-         created_at timestamptz not null default now())`,
-    );
-    await t.sql(
-      `insert into public.review_requests (graduate_id, status) values ($1, 'done')`,
+      `insert into public.review_requests (graduate_id, doc_type, snapshot, status, due_date)
+       values ($1, 'resume', '{}'::jsonb, 'replied', (now() + interval '7 days')::date)`,
       [g],
     );
     const p = await rpc<Progress>(g, `public.my_progress()`);
     expect(p.timeline).toEqual([
-      expect.objectContaining({ kind: "review", status: "done" }),
+      expect.objectContaining({ kind: "review", status: "replied" }),
     ]);
-    await t.sql(`drop table public.review_requests`);
   });
 });
 

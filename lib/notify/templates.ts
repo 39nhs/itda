@@ -12,6 +12,10 @@
  */
 import { formatKstShort, toDate } from "@/lib/datetime";
 import { EXT_STUDENTS_TEMPLATES } from "./templates-ext-students";
+import { EXT_COMMUNITY_TEMPLATES } from "./templates-community";
+import { PARTNER_TEMPLATES } from "./templates-partners";
+import { MENTORING_TEMPLATES } from "./templates-mentoring";
+import { EXT_DOCUMENTS_TEMPLATES } from "./templates-documents";
 import { fillTemplateVars, firstUrl } from "@/lib/ext-ops/template-vars";
 
 export type Audience = "graduate" | "staff";
@@ -936,6 +940,11 @@ export const TEMPLATES: Record<string, TemplateDef> = {
   },
   // 확장 X3 재학생 연계 · X8 외부 지원사업 연계
   ...EXT_STUDENTS_TEMPLATES,
+  // 확장 B~D: 각 확장이 만든 템플릿 파일
+  ...EXT_COMMUNITY_TEMPLATES,
+  ...PARTNER_TEMPLATES,
+  ...MENTORING_TEMPLATES,
+  ...EXT_DOCUMENTS_TEMPLATES,
   ops_error_alert: {
     audience: "staff",
     event: "(시스템) 같은 서버 오류 10분 안 5번 넘게",
@@ -1009,7 +1018,10 @@ export function renderEmail(
 ): RenderedEmail {
   const found = hasTemplate(type) ? TEMPLATES[type] : null;
   const fallbackAudience: Audience =
-    ctx.recipientRole === "counselor" || ctx.recipientRole === "admin"
+    ctx.recipientRole === "counselor" ||
+    ctx.recipientRole === "admin" ||
+    ctx.recipientRole === "professor" ||
+    ctx.recipientRole === "partner"
       ? "staff"
       : "graduate";
   const def = found ?? DEFAULT_TEMPLATES[fallbackAudience];

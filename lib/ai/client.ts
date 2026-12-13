@@ -20,7 +20,12 @@ import { findPii, type PseudonymizeOptions } from "./pseudonymize";
 export const DEFAULT_MODEL = "claude-sonnet-5-5";
 export const DEFAULT_TIMEOUT_MS = 20_000;
 
-export type AiPurpose = "note_summary" | "recommendation_reason";
+/** X6 서류·모의면접: document_check, mock_interview_feedback (lib/ai/documents.ts) */
+export type AiPurpose =
+  | "note_summary"
+  | "recommendation_reason"
+  | "document_check"
+  | "mock_interview_feedback";
 
 /** ai_calls 테이블 한 행에 들어갈 값. 본문은 넣지 않는다. */
 export interface AiCallRecord {

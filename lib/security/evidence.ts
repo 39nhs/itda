@@ -7,6 +7,8 @@ import "server-only";
  *   올리기는 졸업생 브라우저가 본인 폴더에 바로 한다(lib/support/files.ts, 정책 proofs_insert_own).
  * - 경로: 취업 증빙 `<졸업생 uid>/employment/<id>.<확장자>`, 불참 이의 증빙 `<졸업생 uid>/appeals/<id>.<확장자>`.
  *   DB(employments.proof_file_url, appeals.file_url)에는 URL이 아니라 이 경로를 넣는다.
+ * - 확장 X6 이력서 PDF: `<졸업생 uid>/resumes/<id>.pdf` (PDF만). 상담사 읽기는 정책 proofs_select_resume_staff
+ *   (20261218001000_ext_documents_interview.sql: 담당 상담사, 그 첨삭을 맡은 상담사, 그 신청서의 운영 상담사·관리자).
  * - 서명 URL은 사용자 세션 클라이언트로 만든다. 그래서 Storage 정책(본인, 담당 상담사, 그 이의 신청을 다루는
  *   운영 상담사·관리자만 읽기 — proofs_select_own, proofs_select_staff)이 그대로 적용된다. service role을 쓰지 않는다.
  */
@@ -15,11 +17,11 @@ import { PROOF_BUCKET } from "@/lib/support/files";
 export { PROOF_BUCKET };
 export const EVIDENCE_SIGNED_URL_SECONDS = 10 * 60;
 
-export type EvidenceKind = "employment" | "appeals";
+export type EvidenceKind = "employment" | "appeals" | "resumes";
 
-/** DB public.proof_owner()와 같은 경로 규칙 */
+/** DB public.proof_owner()와 같은 경로 규칙 (+ 이력서 PDF: public.resume_file_readable_by_staff) */
 export const EVIDENCE_PATH =
-  /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/(employment|appeals)\/[A-Za-z0-9-]{1,64}\.(pdf|jpg|jpeg|png|webp|heic|heif)$/;
+  /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/(?:(?:employment|appeals)\/[A-Za-z0-9-]{1,64}\.(?:pdf|jpg|jpeg|png|webp|heic|heif)|resumes\/[A-Za-z0-9-]{1,64}\.pdf)$/;
 
 const EXTENSIONS = new Set([
   "pdf",

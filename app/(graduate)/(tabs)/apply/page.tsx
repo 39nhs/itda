@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { ApplyResumeSection } from "@/components/documents/apply-resume-section";
 import { APPLY_FAQ_IDS, FaqPopover } from "@/components/help/faq-popover";
 import { ApplyBoard } from "@/components/programs/apply-board";
 import { ListSkeleton } from "@/components/programs/skeletons";
@@ -54,13 +55,17 @@ async function ApplyContent({ searchParams }: { searchParams: SearchParams }) {
   const preselectId = isUuid(raw) ? raw : null;
   const data = await getApplyPage(user.id, preselectId);
   return (
-    <ApplyBoard
-      cards={data.cards}
-      activeSelective={data.activeSelective}
-      penalties={data.penalties}
-      approvalStatus={data.profile?.approval_status ?? null}
-      serverNow={data.serverNow}
-      preselectId={preselectId}
-    />
+    <>
+      {/* X6 신청서 첨부: 서류형 프로그램은 이력서 버전을 붙여야 신청된다 */}
+      <ApplyResumeSection userId={user.id} preselectId={preselectId} />
+      <ApplyBoard
+        cards={data.cards}
+        activeSelective={data.activeSelective}
+        penalties={data.penalties}
+        approvalStatus={data.profile?.approval_status ?? null}
+        serverNow={data.serverNow}
+        preselectId={preselectId}
+      />
+    </>
   );
 }

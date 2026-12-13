@@ -33,6 +33,8 @@ export const RPC_ERROR_CODES = [
   "appeal_exists",
   // 확장(X15): 신청 남용 자동 차단 (20261217005000_ext_exceptions.sql)
   "apply_blocked",
+  // 확장(X6): 서류형 프로그램은 이력서 첨부 필수 (20261218001000_ext_documents_interview.sql)
+  "resume_required",
 ] as const;
 export type RpcErrorCode = (typeof RPC_ERROR_CODES)[number];
 
@@ -194,6 +196,8 @@ export function errorMessageKey(
         ? { key: k("rateLimited"), values: { seconds } }
         : { key: k("rateLimitedNoNumber") };
     }
+    case "resume_required":
+      return { key: "graduate.documents.apply.requiredError" };
     case "apply_blocked": {
       const until = detailTime(detail);
       return until

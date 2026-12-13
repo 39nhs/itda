@@ -73,6 +73,13 @@ export function supportErrorMessageKey(
   if (code === "forbidden" && error.details?.trim() === "not_my_counselor") {
     return SUPPORT_ERROR_MESSAGES.not_my_counselor;
   }
+  // X6: 상담사 모의면접은 한 달 2회 (20261218001000_ext_documents_interview.sql 트리거)
+  if (
+    code === "invalid_state" &&
+    error.details?.trim() === "mock_interview_limit"
+  ) {
+    return "graduate.documents.interview.counselorLimitError";
+  }
   return SUPPORT_ERROR_MESSAGES[code ?? "unknown"];
 }
 

@@ -15,6 +15,7 @@ import {
   PreGraduateCard,
 } from "@/components/ext-students/home-cards";
 import { NoticeBanners } from "@/components/ext-ops/notice-banners";
+import { MockInterviewHomeCard } from "@/components/documents/mock-interview-home";
 import { FormMessage } from "@/components/onboarding/form-parts";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -132,6 +133,9 @@ async function HomeContent() {
       {extras.preGraduate && showPreGraduateCard(extras.preGraduate) && (
         <PreGraduateCard status={extras.preGraduate} />
       )}
+
+      {/* X6 모의면접: 면접 중이면 모의면접 버튼을 먼저 */}
+      {data.graduate.status === "interviewing" && <MockInterviewHomeCard />}
 
       <CheckinSection data={data} now={now} />
       <OpeningsSection data={data} now={now} />

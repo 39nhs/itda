@@ -4,6 +4,7 @@ import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { CounselBriefingCard } from "@/components/ext-ai/counsel-briefing-card";
+import { InterviewEvalSection } from "@/components/documents/interview-eval-section";
 import { Badge } from "@/components/ui/badge";
 import {
   KstTime,
@@ -279,6 +280,17 @@ async function RecordTab({ sessionId, now }: { sessionId: string; now: Date }) {
           </p>
         )}
       </Section>
+
+      {/* X6 상담사 모의면접 평가표 (모의면접 유형만) */}
+      {s.kind === "mock_interview" && (
+        <Suspense fallback={null}>
+          <InterviewEvalSection
+            sessionId={s.id}
+            canEdit={s.isAssigned}
+            className="xl:col-start-2"
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -4,6 +4,149 @@
       "label": "화면 언어 · Language",
       "title": "화면 언어",
       "description": "졸업생 화면을 영어로 볼 수 있어요. 메일과 상담은 한국어로 드려요."
+    },
+    "institution": {
+      "contactTitle": "문의할 곳",
+      "contactDescription": "궁금한 점은 {center}에 편하게 물어보세요.",
+      "contactFallbackCenter": "진로취업 담당 부서",
+      "phone": "전화",
+      "email": "메일",
+      "hours": "운영 시간",
+      "website": "누리집",
+      "footer": "{school} {center}이 운영해요."
+    }
+  },
+  "staff": {
+    "outcome": {
+      "title": "성과 분석 보고서",
+      "titleWithSchool": "{school} 성과 분석 보고서",
+      "description": "설계서 성과지표와 확장 지표(취업 유지율, 프로그램 효과)를 학기·학년도 단위로 모아 앞 기간과 견줘요. 인쇄하거나 PDF로 저장해 보고에 써요.",
+      "period": {
+        "label": "기간",
+        "apply": "보기",
+        "year": "{year}학년도",
+        "semester": "{year}학년도 {term}학기",
+        "range": "{from} ~ {to} (KST)",
+        "previous": "비교: {label}",
+        "corrected": "기간 값이 올바르지 않아 이번 학기로 보여 드려요.",
+        "semesterNote": "학기 시작일은 기관 설정(institution.profile.semester_starts)을 따라요: {starts}"
+      },
+      "print": "인쇄 · PDF로 저장",
+      "generatedAt": "만든 시각 {at}",
+      "maskNote": "개인을 알아볼 수 없게 1~4명인 칸과 그 비율은 \"5명 미만\"으로 가려요. 가린 칸으로는 차이·평균을 계산하지 않아요.",
+      "masked": "5명 미만",
+      "summary": {
+        "title": "한눈에 보기",
+        "metTarget": "목표 이룸",
+        "missedTarget": "목표 아래",
+        "noTarget": "목표 없음"
+      },
+      "metrics": {
+        "title": "성과지표",
+        "caption": "설계서 성과지표 8개와 확장 지표. 막대는 이번 기간(진한 색)과 앞 기간(옅은 색)이에요.",
+        "designGroup": "설계서 성과지표",
+        "extensionGroup": "확장 지표",
+        "metric": "지표",
+        "current": "이번 기간",
+        "previous": "앞 기간",
+        "delta": "차이",
+        "base": "근거",
+        "target": "목표",
+        "bars": "견주기",
+        "notInDb": "부하 테스트(k6)로 재요. DB에서 계산하지 않아요.",
+        "names": {
+          "checkin_seconds": "체크인 소요 시간 (중앙값)",
+          "checkin_completion": "체크인 완료율",
+          "overbooked": "신청 정확도 (정원 초과 확정)",
+          "apply_response": "신청 응답 시간 (95% 구간)",
+          "urgent_response": "긴급 대응률 (7일 안 연락)",
+          "confirm_rate": "선발 후 확정률",
+          "recheckin_rate": "재체크인 응답률 (30일 안)",
+          "employment_confirmed": "취업 확인 수",
+          "retention_rate": "취업 유지율 ({months}개월)",
+          "program_satisfaction": "프로그램 만족도 (회차 평균)",
+          "program_completion": "프로그램 수료율 (회차 평균)",
+          "program_connect": "프로그램 효과: 수료자 취업 연결률 (회차 평균)"
+        },
+        "bases": {
+          "checkin_seconds": "체크인 {n}건",
+          "checkin_completion": "시작 {n}명",
+          "urgent_response": "긴급 {n}명",
+          "confirm_rate": "선발 {n}명",
+          "recheckin_rate": "리마인드 {n}명",
+          "retention_rate": "대상 {n}건",
+          "program_satisfaction": "회차 {n}개",
+          "program_completion": "회차 {n}개",
+          "program_connect": "회차 {n}개"
+        },
+        "targets": {
+          "checkin_seconds": "3분 이내",
+          "checkin_completion": "80% 이상",
+          "overbooked": "0건",
+          "apply_response": "1초 이내"
+        }
+      },
+      "departments": {
+        "title": "학과별 현황",
+        "description": "학과 순서는 기관 설정의 학과 목록을 따라요.",
+        "dept": "학과",
+        "graduates": "졸업생",
+        "notEmployed": "다음 단계 준비 중",
+        "checkinRate": "체크인 응답률",
+        "counselingRate": "상담 전환율",
+        "employment": "취업 확인",
+        "empty": "이 기간에 학과별 데이터가 없어요."
+      },
+      "programs": {
+        "title": "프로그램 효과",
+        "description": "이 기간에 끝난 프로그램(최대 {limit}개)의 회차 리포트예요. 비참여자 취업 비율은 견주어 보는 참고값이며 프로그램 덕분이라고 단정하지 않아요.",
+        "program": "프로그램",
+        "completion": "수료율",
+        "satisfaction": "만족도",
+        "connect": "수료자 취업 연결률",
+        "others": "비참여자 취업 비율",
+        "pending": "집계 중 ({months}개월 지나면 확정)",
+        "hidden": "응답 5명 미만",
+        "empty": "이 기간에 끝난 프로그램이 없어요.",
+        "more": "회차가 많아 앞의 {limit}개만 보여요. 나머지는 프로그램 평가 화면에서 보세요."
+      },
+      "monthly": {
+        "title": "월별 취업 확인",
+        "empty": "이 기간에 확인된 취업이 없어요.",
+        "count": "{count}건"
+      },
+      "retention": {
+        "title": "사후관리 응답",
+        "milestone": "{m}개월",
+        "due": "물어본 수",
+        "answered": "응답",
+        "responseRate": "응답률",
+        "empty": "이 기간에 물어본 사후관리가 없어요."
+      },
+      "export": {
+        "title": "CSV 내려받기",
+        "description": "관리자만, 사유가 있어야 해요. 파일 머리에 내보낸 사람·시각·사유가 들어가고 감사 로그에 남아요.",
+        "reason": "내보내는 사유",
+        "submit": "CSV 내려받기",
+        "exporting": "만드는 중",
+        "done": "{rows}줄을 내려받았어요.",
+        "fileTitle": "성과 분석 보고서 {period}",
+        "columns": {
+          "section": "구분",
+          "item": "항목",
+          "current": "이번 기간",
+          "previous": "앞 기간",
+          "delta": "차이",
+          "note": "근거·목표"
+        },
+        "sections": {
+          "metrics": "성과지표",
+          "departments": "학과별",
+          "programs": "프로그램"
+        },
+        "notice": "내부 업무용. 5명 미만 칸은 가린 그대로 내보내요."
+      },
+      "loadError": "보고서를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."
     }
   }
 }

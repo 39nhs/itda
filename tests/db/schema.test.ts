@@ -81,12 +81,13 @@ describe("테이블과 RLS", () => {
     expect(rows).toEqual([]);
   });
 
-  it("anon은 public 함수를 하나도 실행할 수 없다 (예외: 점검 안내용 site_status)", async () => {
-    // 예외 목록: 로그인 전에도 보여야 하는 점검 모드 안내 (X14, 20261217004000_ext_ops_advanced.sql)
+  it("anon은 public 함수를 하나도 실행할 수 없다 (예외: 점검 안내용 site_status, 공개 기관 정보 institution_profile)", async () => {
+    // 예외 목록: 로그인 전에도 보여야 하는 점검 모드 안내 (X14, 20261217004000_ext_ops_advanced.sql),
+    // 랜딩·로그인 화면의 학교 이름·로고·부서 연락처 (X13, 20261218007000_institution_profile.sql)
     const rows = await t.sql<{ proname: string }>(
       `select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
        where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')
-         and p.proname not in ('site_status')`,
+         and p.proname not in ('site_status', 'institution_profile')`,
     );
     expect(rows).toEqual([]);
   });

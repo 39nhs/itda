@@ -23,7 +23,7 @@ export default function StaffLayout({
 }) {
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
-      <aside className="border-b bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:h-dvh md:w-60 md:shrink-0 md:border-r md:border-b-0">
+      <aside className="border-b bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:h-dvh md:w-60 md:shrink-0 md:border-r md:border-b-0 print:hidden">
         <div className="flex flex-col gap-3 p-3 md:gap-6 md:p-4">
           <Link
             href="/staff/dashboard"
@@ -45,7 +45,7 @@ export default function StaffLayout({
       <main
         id="main"
         tabIndex={-1}
-        className="min-w-0 flex-1 p-4 outline-none md:p-8"
+        className="min-w-0 flex-1 p-4 outline-none md:p-8 print:p-0"
       >
         <Suspense
           fallback={

@@ -4,6 +4,16 @@
       "label": "Language · 화면 언어",
       "title": "Language",
       "description": "You can view the graduate pages in English. Emails and counseling are in Korean."
+    },
+    "institution": {
+      "contactTitle": "Contact us",
+      "contactDescription": "If you have any questions, feel free to ask {center}.",
+      "contactFallbackCenter": "the career support office",
+      "phone": "Phone",
+      "email": "Email",
+      "hours": "Office hours",
+      "website": "Website",
+      "footer": "Run by {center}, {school}."
     }
   }
 }

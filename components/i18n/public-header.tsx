@@ -2,7 +2,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { createT, koT, type T } from "@/lib/i18n";
 import { LocaleProvider } from "@/lib/i18n-client";
+import { getInstitution } from "@/lib/data/institution";
 import { getLocale } from "@/lib/i18n-server";
+import { institutionName } from "@/lib/institution";
 import { cn } from "@/lib/utils";
 import { LanguageToggle } from "./language-toggle";
 
@@ -29,21 +31,42 @@ export function PublicHeader({ className }: { className?: string }) {
 }
 
 async function LocalizedHeaderContent() {
-  const locale = await getLocale();
+  const [locale, institution] = await Promise.all([
+    getLocale(),
+    getInstitution(),
+  ]);
   return (
     <LocaleProvider locale={locale}>
-      <HeaderContent t={createT(locale)} />
+      <HeaderContent
+        t={createT(locale)}
+        logoUrl={institution.logoUrl}
+        school={institutionName(institution, locale)}
+      />
     </LocaleProvider>
   );
 }
 
-function HeaderContent({ t }: { t: T }) {
+function HeaderContent({
+  t,
+  logoUrl = "",
+  school = "",
+}: {
+  t: T;
+  /** 기관 설정 로고 (확장 X13 "다른 대학 적용"). 없으면 서비스 이름만 */
+  logoUrl?: string;
+  school?: string;
+}) {
   return (
     <>
       <Link
         href="/"
-        className="rounded-md text-lg font-bold text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="flex items-center gap-2 rounded-md text-lg font-bold text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
+        {logoUrl ? (
+          // public 경로 또는 https 주소만 (lib/institution.ts safeLogoUrl)
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={logoUrl} alt={school} className="h-7 w-auto" />
+        ) : null}
         {t("common.appName")}
       </Link>
       <LanguageToggle compact />

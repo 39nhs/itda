@@ -7,6 +7,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { InstitutionFooter } from "@/components/institution/institution-parts";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import type { MessageKey } from "@/lib/i18n";
@@ -159,9 +160,7 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      <p className="border-t pt-6 text-sm text-muted-foreground">
-        {t("graduate.landing.footer")}
-      </p>
+      <InstitutionFooter className="border-t pt-6 text-sm text-muted-foreground" />
     </div>
   );
 }

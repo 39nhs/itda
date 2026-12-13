@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { FaqAssistant } from "@/components/ext-ai/faq-assistant";
+import { InstitutionContact } from "@/components/institution/institution-parts";
 import {
   SupportPageHeader,
   SupportSkeleton,
@@ -36,6 +37,7 @@ export default async function HelpPage() {
           {t("graduate.support.help.askCounselLink")}
         </Link>
       </p>
+      <InstitutionContact />
     </div>
   );
 }

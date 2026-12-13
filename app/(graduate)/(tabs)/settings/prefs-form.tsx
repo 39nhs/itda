@@ -3,7 +3,7 @@
 import { useId, useState, useTransition } from "react";
 import { FormMessage } from "@/components/support/form-message";
 import { Button } from "@/components/ui/button";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import { PREF_GROUPS, type PrefGroupId } from "@/lib/support/prefs";
 import { updateNotificationPrefsAction } from "./actions";
 
@@ -17,6 +17,7 @@ export function PrefsForm({
   notificationsConsent: boolean;
   disabled: boolean;
 }) {
+  const t = useT();
   const id = useId();
   const [values, setValues] = useState(initial);
   const [message, setMessage] = useState<{

@@ -9,7 +9,7 @@ import {
   PROGRAM_TYPE,
   SELECTION_TYPE,
 } from "@/lib/codes";
-import { hasMessage, t, type MessageKey } from "@/lib/i18n";
+import { hasMessage, koT, type MessageKey, type T } from "@/lib/i18n";
 
 export const programTypeLabel = (code: string) =>
   PROGRAM_TYPE.label(code) ?? code;
@@ -19,7 +19,7 @@ export const jobLabel = (code: string) => JOB_CATEGORY.label(code) ?? code;
 export const regionLabel = (code: string) => ITEM_REGION.label(code) ?? code;
 
 /** 신청 상태 → 졸업생 화면 라벨 ("선발됨", "대기", "접수 완료" …) */
-export function applicationStatusLabel(status: string): string {
+export function applicationStatusLabel(status: string, t: T = koT): string {
   const key = `graduate.programs.applications.status.${status}`;
   if (hasMessage(key)) return t(key as MessageKey);
   return APPLICATION_STATUS.label(status) ?? status;

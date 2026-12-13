@@ -1,0 +1,334 @@
+{
+  "graduate": {
+    "onboarding": {
+      "common": {
+        "next": "Next",
+        "back": "Back",
+        "close": "Close",
+        "required": "Required",
+        "optional": "Optional",
+        "saving": "Saving",
+        "loading": "Loading",
+        "stepOf": "Step {current} of {total}"
+      },
+      "errors": {
+        "generic": "Something went wrong for a moment. Please try again shortly.",
+        "notAuthenticated": "Your sign-in has ended. Please sign in again.",
+        "forbidden": "This account can't do that.",
+        "invalidInput": "Please check what you entered.",
+        "emailMismatch": "This email is different from the one you signed up with.",
+        "alreadyRegistered": "An account already exists for this student ID.",
+        "alreadyRegisteredWithEmail": "This student ID is registered to the account {email}.",
+        "rosterMismatch": "Your student ID, name, and date of birth don't match the graduate list. Please check them once more.",
+        "notRegistered": "Please finish identity verification first.",
+        "invalidAnswer": "Please check your answer.",
+        "notFound": "We couldn't find that item. Please refresh the page.",
+        "rateLimited": "There are a lot of requests right now. Please try again in a moment.",
+        "invalidCredentials": "Your email or password doesn't match.",
+        "invalidCredentialsRemaining": "Your email or password doesn't match. After {remaining} more unsuccessful tries, sign-in will pause for a while.",
+        "loginLocked": "Sign-in is paused for a while after several unsuccessful tries. Please try again in {minutes} minutes. If you don't remember your password, you can reset it.",
+        "emailNotConfirmed": "You haven't verified your email yet. Please use the code or link in the email you got when you signed up.",
+        "userExists": "This email is already registered. Please sign in.",
+        "otpInvalid": "The verification code doesn't match or has expired. Please request a new code.",
+        "weakPassword": "Please choose a longer, harder-to-guess password.",
+        "samePassword": "Please choose a password different from your current one.",
+        "sessionMissing": "Your verification has expired. Please request a new link.",
+        "notConfigured": "We can't reach the sign-in server right now. Please let the Career Support Team know."
+      },
+      "validation": {
+        "emailInvalid": "Please check the email address format.",
+        "passwordRequired": "Please enter your password.",
+        "passwordTooShort": "Your password needs at least 10 characters.",
+        "passwordTooLong": "Please keep your password to 72 characters or fewer.",
+        "passwordMismatch": "The two passwords don't match.",
+        "studentNoInvalid": "Your student ID is 4 to 20 letters and numbers.",
+        "nameRequired": "Please enter your name.",
+        "nameInvalid": "Please enter a name of 50 characters or fewer.",
+        "birthInvalid": "Please enter your date of birth as 6 digits (YYMMDD). Example: 010304",
+        "codeInvalid": "Please enter the number code from your email.",
+        "consentRequired": "Consent to use the service is required.",
+        "choiceRequired": "Please choose one."
+      },
+      "login": {
+        "lead": "Sign in with the email and password you used to sign up.",
+        "email": "Email",
+        "password": "Password",
+        "passwordHint": "Your password is at least 10 characters.",
+        "submit": "Sign in",
+        "submitting": "Signing in",
+        "forgot": "I forgot my password",
+        "firstTime": "New here?",
+        "signupLink": "Verify your identity and get started",
+        "linkError": "This link has expired or was already used. Please request a new one.",
+        "idle": "You were signed out after a while without activity. Please sign in again.",
+        "forgotTitle": "Reset your password",
+        "forgotLead": "Enter the email you signed up with, and we'll send you a link to reset your password.",
+        "forgotSubmit": "Send link",
+        "forgotSent": "If this email is registered, we've sent a link. Please check your inbox and spam folder.",
+        "backToLogin": "Back to sign in",
+        "resetTitle": "Set a new password",
+        "resetLead": "Choose the password you'll use from now on. After you change it, you'll need to sign in again on other devices.",
+        "newPassword": "New password",
+        "newPasswordConfirm": "Confirm new password",
+        "resetSubmit": "Change password",
+        "resetNeedsLink": "Please open this page using the link in your email."
+      },
+      "signup": {
+        "lead": "Just 4 steps. When you're done, you'll go straight to the 3-minute check-in.",
+        "progressLabel": "Sign-up progress",
+        "steps": {
+          "identity": "Identity",
+          "emailCode": "Email verification",
+          "consent": "Consent",
+          "contact": "Contact preferences"
+        },
+        "identity": {
+          "heading": "Verify your identity",
+          "lead": "We'll match your details with the graduate list. We don't ask for your resident registration number.",
+          "studentNo": "Student ID",
+          "name": "Name",
+          "birth": "Date of birth (6 digits)",
+          "birthHint": "For March 4, 2001, enter 010304",
+          "email": "Email",
+          "emailHint": "If you no longer use your school email, a personal email is fine.",
+          "password": "Password",
+          "passwordHint": "Use at least 10 characters.",
+          "passwordConfirm": "Confirm password",
+          "submit": "Get verification code",
+          "submitSignedIn": "Verify identity",
+          "submitting": "Checking",
+          "signedInAs": "Continuing with the account {email}.",
+          "haveAccount": "I already have an account",
+          "attemptsLeft": "If the details don't match {count} more times, you'll need to wait 10 minutes.",
+          "locked": "Paused for now because the details didn't match several times. You can try again from {time}.",
+          "lockedHelp": "The details on the list may be different. Please ask the Career Support Team to check.",
+          "helpLink": "See how to ask for a check"
+        },
+        "emailCode": {
+          "heading": "Email verification",
+          "lead": "Enter the number code we sent to {email}.",
+          "code": "Verification code",
+          "codeHint": "If you don't see the email, please check your spam folder. You can also tap the link in the email.",
+          "submit": "Verify",
+          "submitting": "Checking",
+          "resend": "Send code again",
+          "resent": "We sent the code again.",
+          "changeEmail": "Change email"
+        },
+        "alreadyRegistered": {
+          "title": "This student ID is already registered",
+          "body": "It's registered to the account {email}. Please sign in with that email. If you don't remember your password, you can reset it.",
+          "bodyNoEmail": "An account already exists for this student ID. Please sign in with that account. If you don't remember your password, you can reset it.",
+          "login": "Sign in",
+          "reset": "Reset password"
+        },
+        "pending": {
+          "title": "We've sent a check request",
+          "body": "Your student ID isn't on the graduate list, so a staff member is checking it. In the meantime, you can still do check-ins and book counseling. Applications for selection-based programs open once the check is done."
+        },
+        "consent": {
+          "heading": "Consent",
+          "lead": "We've separated required consent from optional consent. You can turn optional items off and still continue, and change them later in Settings.",
+          "requiredTitle": "Required consent",
+          "service": "I consent to the collection and use of my personal information to use the service",
+          "serviceDetail": "Your student ID, name, email, phone number, department, and graduation date are used only for graduate employment support. They're deleted right away if you leave the service.",
+          "optionalTitle": "Optional consent",
+          "notifications": "Get notifications",
+          "notificationsDetail": "Get check-in reminders and personalized recommendations. Notifications about things you did, like application results, are sent regardless of this consent.",
+          "counselorContact": "Counselor contact",
+          "counselorContactDetail": "Your counselor may reach out to you first.",
+          "moodShare": "Share how you're feeling",
+          "moodShareDetail": "Your counselor sees your check-in answers about how you're feeling and may reach out if it could help.",
+          "deptShare": "Share with your department",
+          "deptShareDetail": "We share your career progress with your department so they can support you too.",
+          "submit": "Consent and continue"
+        },
+        "contact": {
+          "heading": "Contact preferences",
+          "lead": "Choose how and how often we contact you. You can change this later in Settings.",
+          "channel": "Contact method",
+          "channelNote": "KakaoTalk notifications are coming soon.",
+          "frequency": "Contact frequency",
+          "frequencyHint": "We've set it to email once a month to start.",
+          "quietTitle": "Quiet hours",
+          "quietToggle": "Don't contact me during these hours",
+          "quietStart": "Start time",
+          "quietEnd": "End time",
+          "quietHint": "We never send notifications from 10 PM to 8 AM. Times are in Korea time (KST).",
+          "hourOption": "{hour}:00",
+          "submit": "Save and start check-in"
+        }
+      },
+      "checkin": {
+        "progressLabel": "Check-in progress",
+        "progress": "{current} of {total}",
+        "leadFirst": "How have you been lately? It takes about 3 minutes.",
+        "leadMonthly": "Just tell us what's changed since last time. It takes about 1 minute.",
+        "resumed": "Picking up where you left off.",
+        "saveFailed": "We couldn't save a draft, but you can keep going.",
+        "submit": "Finish check-in",
+        "submitting": "Saving",
+        "profile": {
+          "heading": "Confirm your details",
+          "lead": "We only ask this once. It's used to match you with a counselor and to contact you.",
+          "rosterNote": "We've filled in details from the list. If anything is different, please correct it and a staff member will check.",
+          "dept": "Department",
+          "degree": "Degree",
+          "gradDate": "Graduation date",
+          "phone": "Phone number (optional)",
+          "phoneHint": "Example: 010-1234-5678",
+          "contactChannel": "How to contact you",
+          "contactTime": "Best time to contact you"
+        },
+        "status": {
+          "question": "Where are you right now?"
+        },
+        "jobs": {
+          "question": "What kind of work would you like to do?",
+          "jobsLegend": "Work you'd like to do (up to 3)",
+          "jobsHint": "If you haven't decided yet, you can leave this blank.",
+          "jobsMax": "You can choose up to 3.",
+          "region": "Where you'd like to work",
+          "employmentType": "Preferred employment type"
+        },
+        "stage": {
+          "question": "Which stage are you at now?"
+        },
+        "needs": {
+          "question": "What kind of help would be useful?",
+          "hint": "You can choose more than one."
+        },
+        "mood": {
+          "question": "How are you feeling these days?",
+          "privacy": "Only your counselor sees this answer.",
+          "scaleHint": "1 means very worn out, 5 means doing okay.",
+          "low": "Very worn out",
+          "high": "Doing okay",
+          "value": "{value} points",
+          "memo": "Anything you'd like to share (optional)",
+          "memoHint": "This goes to your counselor. You can write up to {max} characters.",
+          "memoCount": "{count}/{max} characters"
+        },
+        "review": {
+          "heading": "Has anything changed since last time?",
+          "lead": "Choose only what's changed. If nothing has, you'll go straight to how you're feeling.",
+          "lastAnswer": "Last answer",
+          "changed": "Changed",
+          "none": "No answer",
+          "items": {
+            "status": "Current status",
+            "jobs": "Work you'd like to do",
+            "stage": "Preparation stage",
+            "needs": "Help you need"
+          }
+        },
+        "errors": {
+          "choose": "Please choose an answer.",
+          "chooseMany": "Please choose at least one.",
+          "moodRequired": "Please choose how you're feeling.",
+          "deptRequired": "Please enter your department.",
+          "degreeRequired": "Please choose your degree.",
+          "gradDateRequired": "Please enter your graduation date.",
+          "phoneInvalid": "Please check the phone number format. Example: 010-1234-5678",
+          "phoneRequired": "We need your phone number to contact you by phone.",
+          "memoTooLong": "Your message can be up to 200 characters."
+        },
+        "done": {
+          "heading": "Check-in complete",
+          "thanks": "Thank you for letting us know.",
+          "nextCheckin": "Your next check-in is on {date}.",
+          "resting": "Taking a rest is part of preparing too. We'll reach out next on {date}.",
+          "recommendations": "We picked {count} personalized recommendations for you.",
+          "seeRecommendations": "See recommendations",
+          "noRecommendations": "We didn't find a program that fits just right for now. Talking with a counselor can help you find your next step together.",
+          "bookCounsel": "Book counseling",
+          "goHome": "Go to home",
+          "employed": "Congratulations! If you share your company and start date, your counselor will confirm it.",
+          "reportEmployment": "Share your job news",
+          "movingToEmployment": "Taking you to the page to share your job news.",
+          "profileMismatch": "Some of your department, degree, or graduation date details differ from the list, so a staff member will check them.",
+          "duplicate": "This matched the answer you just sent, so we saved it only once."
+        },
+        "help": {
+          "title": "There's someone you can talk to right now",
+          "body": "You don't have to carry this alone. You can call the numbers below right away.",
+          "call": "{name} {phone}",
+          "callLabel": "Call {name} ({phone})",
+          "noPhone": "You can find contact details for {name} in Help.",
+          "afterHours": "It's outside counseling hours, so a counselor can't see this right away. We'll check it the next business morning and reach out. If it's urgent, please call a number above.",
+          "close": "Close help contacts",
+          "fallback": {
+            "suicide": "Suicide Prevention Hotline",
+            "crisis": "Mental Health Crisis Hotline",
+            "center": "Campus Student Counseling Center"
+          }
+        },
+        "counselingPrompt": {
+          "title": "If you'd like to talk",
+          "body": "Tap here if you'd like counseling. We'll find a time with your counselor.",
+          "button": "I'd like counseling",
+          "center": "The Campus Student Counseling Center is also there to listen."
+        }
+      },
+      "home": {
+        "greeting": "Hi {name}, how have you been lately?",
+        "greetingNoName": "How have you been lately?",
+        "checkinStart": "Start 3-minute check-in",
+        "pendingApproval": "We're still checking your student ID. In the meantime, you can do check-ins, book counseling, and apply for first-come, first-served programs.",
+        "nextCheckin": {
+          "title": "Next check-in",
+          "date": "We'll check in with you on {date}.",
+          "due": "It's time for your check-in. It takes about 1 minute.",
+          "none": "Once you finish a check-in, we'll let you know the next date.",
+          "action": "Check in now"
+        },
+        "openings": {
+          "title": "Upcoming application openings",
+          "empty": "When a program you saved opens, we'll let you know here.",
+          "opensAt": "Opens {time}",
+          "browse": "Browse programs"
+        },
+        "applications": {
+          "title": "My applications",
+          "empty": "You haven't applied to any programs yet.",
+          "viewAll": "View my applications",
+          "selected": "You've been selected. Please confirm your participation",
+          "confirmDue": "Confirm by {time}",
+          "confirmed": "Confirmed",
+          "waitlisted": "Waitlist",
+          "submitted": "Received",
+          "count": "{count}"
+        },
+        "recommendations": {
+          "title": "Recommended for you",
+          "aiBadge": "Written by AI",
+          "aiNote": "This text was written by AI.",
+          "program": "Program",
+          "jobPosting": "Job posting",
+          "deadline": "Closes {date}",
+          "opensAt": "Applications open {date}",
+          "view": "View details",
+          "openPosting": "View posting",
+          "newWindow": "(new window)",
+          "emptyTitle": "No recommendations that fit just right for now",
+          "emptyBody": "Talking with a counselor can help you find your next step together.",
+          "bookCounsel": "Book counseling",
+          "lockedBody": "We'll pick programs and job postings for you based on your check-in answers."
+        },
+        "interview": {
+          "title": "If you're preparing for interviews",
+          "body": "Go over likely questions and answers with a counselor.",
+          "button": "Book interview prep counseling"
+        },
+        "pwa": {
+          "title": "Add Itda to your home screen",
+          "body": "Open it right away, just like an app.",
+          "install": "Add to home screen",
+          "iosHint": "In Safari, tap the Share button at the bottom and choose 'Add to Home Screen'.",
+          "otherHint": "Choose 'Add to Home Screen' from your browser menu.",
+          "dismiss": "Maybe later"
+        }
+      }
+    }
+  }
+}

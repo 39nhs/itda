@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { getRuleNumbers } from "@/lib/data/support";
+import { getT } from "@/lib/i18n-server";
 import { buildFaqItems, FAQ_IDS, type FaqId } from "@/lib/support/faq";
 import { FaqPopoverButton } from "./faq-popover-client";
 
@@ -28,10 +29,12 @@ export async function FaqPopover({
   label?: string;
 }) {
   await connection();
+  const t = await getT();
   const rules = await getRuleNumbers();
   const items = buildFaqItems(
     rules,
     ids.filter((id) => FAQ_IDS.includes(id)),
+    t,
   );
   return <FaqPopoverButton items={items} label={label} />;
 }

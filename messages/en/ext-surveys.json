@@ -1,0 +1,129 @@
+{
+  "graduate": {
+    "surveys": {
+      "errors": {
+        "not_authenticated": "You've been logged out. Please log in again.",
+        "forbidden": "You can't do this on this page.",
+        "not_registered": "You can use this after you finish signing up.",
+        "not_found": "We couldn't find it. Please refresh the page.",
+        "invalid_input": "Please check what you entered.",
+        "invalid_state": "You can't answer right now. Please refresh the page.",
+        "survey_closed": "The survey isn't open right now.",
+        "followup_closed": "It's not the answer period right now.",
+        "unknown": "Something went wrong for a moment. Please try again a little later."
+      },
+      "common": {
+        "required": "Required",
+        "optional": "Optional",
+        "saving": "Sending",
+        "timezone": "Times are in Korea time (KST)."
+      },
+      "choices": {
+        "job_understanding": "I understand the job better",
+        "documents": "Application documents",
+        "interview": "Interview prep",
+        "practical": "Hands-on experience",
+        "network": "Connecting with people and information",
+        "confidence": "I feel more confident"
+      },
+      "survey": {
+        "title": "Program survey",
+        "intro": "How was {program}? Just three questions. It takes about a minute.",
+        "scoreLabel": "1. Overall, how satisfied were you?",
+        "scoreHint": "1 means it fell short, 5 means it was great",
+        "scoreValue": "{score}/5",
+        "choicesLabel": "2. What was helpful?",
+        "choicesHint": "You can pick more than one, or skip if none apply.",
+        "commentLabel": "3. One-line comment",
+        "commentPlaceholder": "What you'd like next time, or what you liked",
+        "commentCount": "{count}/{max} characters",
+        "publicLabel": "It's okay to show this comment anonymously on the application page for the next session",
+        "publicHint": "Only comments with consent are shown. You can change this anytime during the survey period.",
+        "needScore": "Please choose a satisfaction score.",
+        "submit": "Send",
+        "update": "Send changes",
+        "done": "Thank you for your feedback. We'll use it to prepare the next session.",
+        "submitted": "Sent on {when}. You can edit it during the survey period.",
+        "notOpen": "The survey opens on {when}.",
+        "closed": "The survey period has ended.",
+        "closesAt": "You can answer until {when}.",
+        "backHome": "Home"
+      },
+      "outcome": {
+        "title": "Just one more question",
+        "body": "It's been 3 months since {program} ended. Choose anything you've done since then.",
+        "documents": "I submitted applications",
+        "interview": "I had an interview",
+        "employed": "I got a job",
+        "submit": "Send",
+        "skip": "Skip",
+        "done": "Thanks for letting us know.",
+        "skipped": "We won't ask again.",
+        "employedHint": "If you share your employment news, your counselor will review it."
+      },
+      "reviews": {
+        "title": "Reviews from past sessions",
+        "average": "Average satisfaction {score} ({count} responses)",
+        "hidden": "We don't show satisfaction yet because there are fewer than 5 responses.",
+        "none": "No reviews have been shared yet.",
+        "round": "{round} · ended {date}",
+        "note": "Only reviews whose writers consented to sharing are shown."
+      },
+      "followup": {
+        "title": "Work life check",
+        "intro": "At 1, 3 and 6 months after you start, we'll ask just two or three questions. Only your counselor sees your answers.",
+        "company": "{company} · started {date}",
+        "noEmployment": "You can answer here once your employment news is confirmed.",
+        "reportEmployment": "Share employment news",
+        "milestone": "{months} months in",
+        "state": {
+          "upcoming": "We'll ask on {when}",
+          "open": "You can answer until {when}",
+          "answered": "Answered",
+          "missed": "The answer period has ended",
+          "stopped": "Stopped"
+        },
+        "satisfactionLabel": "1. How satisfied are you with your current work?",
+        "satisfactionHint": "1 means it's really tough, 5 means very satisfied",
+        "intentLabel": "2. Do you plan to stay at your current company?",
+        "intent": {
+          "yes": "Yes",
+          "considering": "Thinking about it",
+          "no": "No"
+        },
+        "helpLabel": "3. Is there any help you need right now?",
+        "help": {
+          "job_change": "Preparing to change jobs",
+          "certificate": "Certifications",
+          "none": "None"
+        },
+        "mentorLabel": "3. Would you like to be a mentor for younger students?",
+        "mentor": {
+          "yes": "Yes, I would",
+          "no": "Not right now"
+        },
+        "needAll": "Please answer every question.",
+        "submit": "Send",
+        "done": "Thank you for your answers.",
+        "counselorWillContact": "Your counselor will contact you soon. If you'd like to talk sooner, please book a counseling session.",
+        "jobChange": "If you're preparing to change jobs, let's make a plan together in counseling.",
+        "bookCounsel": "Book counseling",
+        "mentorGuide": "Thank you. We'll let you know when mentor recruitment opens.",
+        "closed": "Your 6-month check is complete. If you need help again, you can log in anytime.",
+        "resignTitle": "Have you left your company?",
+        "resignBody": "If you record that you've left, you can get personalized recommendations and counseling again.",
+        "resignLink": "Record leaving a job",
+        "answerSummary": "Satisfaction {satisfaction}/5 · Planning to stay: {intent}"
+      },
+      "setting": {
+        "title": "Work life check",
+        "description": "Short check-ins at 1, 3 and 6 months after you start a job. You can turn them off if you prefer.",
+        "turnOff": "Turn off",
+        "turnOn": "Turn back on",
+        "stateOn": "You're receiving these now.",
+        "stateOff": "You're not receiving these now.",
+        "saved": "Saved."
+      }
+    }
+  }
+}

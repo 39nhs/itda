@@ -5,8 +5,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
-import { t, type MessageKey } from "@/lib/i18n";
+import { koT, type MessageKey, type T } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 
 const SUB_MENU: { href: string; labelKey: MessageKey; icon: LucideIcon }[] = [
   {
@@ -18,8 +20,23 @@ const SUB_MENU: { href: string; labelKey: MessageKey; icon: LucideIcon }[] = [
   { href: "/help", labelKey: "graduate.nav.help", icon: CircleQuestionMark },
 ];
 
-/** 졸업생 상단 막대: 서비스 이름과 보조 화면(알림함·설정·도움말). */
+/**
+ * 졸업생 상단 막대: 서비스 이름과 보조 화면(알림함·설정·도움말).
+ * 화면 언어(확장 X13)는 쿠키에서 읽으므로 먼저 한국어 막대를 보여 주고 이어서 바꾼다.
+ */
 export function GraduateHeader() {
+  return (
+    <Suspense fallback={<HeaderView t={koT} />}>
+      <LocalizedHeader />
+    </Suspense>
+  );
+}
+
+async function LocalizedHeader() {
+  return <HeaderView t={await getT()} />;
+}
+
+function HeaderView({ t }: { t: T }) {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
       <div className="mx-auto flex h-14 max-w-screen-sm items-center justify-between px-4">

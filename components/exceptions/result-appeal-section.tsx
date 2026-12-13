@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { APPLICATION_STATUS } from "@/lib/codes";
 import { formatKstDateTime } from "@/lib/datetime";
 import { getMyResultAppealData } from "@/lib/exceptions/data";
-import { t } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 import { ResultAppealDialog } from "./result-appeal-form";
 
 const P = "graduate.exceptions.resultAppeal";
@@ -15,6 +15,7 @@ const P = "graduate.exceptions.resultAppeal";
 const statusLabel = (s: string) => APPLICATION_STATUS.label(s) ?? s;
 
 export async function ResultAppealSection({ userId }: { userId: string }) {
+  const t = await getT();
   let data;
   try {
     data = await getMyResultAppealData(userId);
@@ -57,7 +58,7 @@ export async function ResultAppealSection({ userId }: { userId: string }) {
                 {t(`${P}.corrected`, {
                   from: statusLabel(c.fromStatus),
                   to: statusLabel(c.toStatus),
-                  at: formatKstDateTime(c.createdAt),
+                  at: formatKstDateTime(c.createdAt, t.locale),
                 })}
               </p>
               <p className="text-muted-foreground">
@@ -82,7 +83,9 @@ export async function ResultAppealSection({ userId }: { userId: string }) {
                 >
                   {a.status === "pending"
                     ? t(`${P}.pending`, {
-                        due: a.dueAt ? formatKstDateTime(a.dueAt) : "",
+                        due: a.dueAt
+                          ? formatKstDateTime(a.dueAt, t.locale)
+                          : "",
                       })
                     : t(`${P}.${a.status}`)}
                 </Badge>

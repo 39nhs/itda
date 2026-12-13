@@ -11,7 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import { requireRole } from "@/lib/auth";
 import { getCounselPageData, getRuleNumbers } from "@/lib/data/support";
 import { formatKstShort } from "@/lib/datetime";
-import { t, type MessageKey } from "@/lib/i18n";
+import { koT, type MessageKey, type T } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 import {
   buildSlotDays,
   hasManyCounselors,
@@ -24,32 +25,33 @@ import { CounselBookingForm } from "./booking-form";
 import { CancelSessionButton } from "./cancel-button";
 import { ContactTodayForm } from "./contact-today-form";
 
-const title = t("graduate.pages.counsel.title");
-
-export const metadata: Metadata = { title };
+export const metadata: Metadata = {
+  title: koT("graduate.pages.counsel.title"),
+};
 
 /** 상담 예약 (설계서 "상담 예약 상세"): 담당 상담사 빈 시간(2주), 유형·방식·사전 질문, 내 예약과 취소 */
-export default function CounselPage() {
+export default async function CounselPage() {
+  const t = await getT();
   return (
     <div className="flex flex-col gap-8">
       <SupportPageHeader
-        title={title}
+        title={t("graduate.pages.counsel.title")}
         intro={t("graduate.support.counsel.intro")}
       />
-      <Suspense fallback={<SupportSkeleton rows={4} />}>
+      <Suspense fallback={<SupportSkeleton rows={4} t={t} />}>
         <CounselContent />
       </Suspense>
     </div>
   );
 }
 
-function kindLabel(kind: string | null): string {
+function kindLabel(kind: string | null, t: T): string {
   return isCounselingKind(kind)
     ? t(`graduate.support.counsel.kinds.${kind}`)
     : t("graduate.support.counsel.kindUnknown");
 }
 
-function statusLabel(status: string): string {
+function statusLabel(status: string, t: T): string {
   const key = `graduate.support.counsel.statuses.${status}`;
   return [
     "booked",
@@ -65,11 +67,13 @@ function statusLabel(status: string): string {
 async function CounselContent() {
   await connection();
   await requireRole(["graduate"], "/counsel");
+  const t = await getT();
   const [loaded, rules] = await Promise.all([
     getCounselPageData(),
     getRuleNumbers(),
   ]);
-  if (!loaded.ok) return <SupportLoadError messageKey={loaded.messageKey} />;
+  if (!loaded.ok)
+    return <SupportLoadError messageKey={loaded.messageKey} t={t} />;
 
   const now = new Date();
   const { options, sessions } = loaded;
@@ -155,7 +159,7 @@ async function CounselContent() {
   );
 }
 
-function SessionCard({
+async function SessionCard({
   session,
   freeCancelHours,
   cancellable = false,
@@ -164,8 +168,11 @@ function SessionCard({
   freeCancelHours: number;
   cancellable?: boolean;
 }) {
-  const when = session.scheduled_at ? formatKstShort(session.scheduled_at) : "";
-  const kind = kindLabel(session.kind);
+  const t = await getT();
+  const when = session.scheduled_at
+    ? formatKstShort(session.scheduled_at, t.locale)
+    : "";
+  const kind = kindLabel(session.kind, t);
   return (
     <li className="flex flex-col gap-2 rounded-xl p-4 ring-1 ring-foreground/10">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -175,7 +182,7 @@ function SessionCard({
           </time>
         ) : null}
         <Badge variant={session.status === "booked" ? "default" : "secondary"}>
-          {statusLabel(session.status)}
+          {statusLabel(session.status, t)}
         </Badge>
       </div>
       <p className="text-sm">

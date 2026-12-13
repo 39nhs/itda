@@ -4,7 +4,7 @@ import { useId, useState, useTransition } from "react";
 import { FormMessage } from "@/components/support/form-message";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import { bookCounselingAction } from "./actions";
 
 const QUESTION_MAX = 200;
@@ -14,6 +14,7 @@ const QUESTION_MAX = 200;
  * 남긴 말은 book_counseling이 담당 상담사 할 일·알림으로 전한다. 같은 날 여러 번 보내도 알림은 하루 한 건.
  */
 export function ContactTodayForm() {
+  const t = useT();
   const id = useId();
   const [question, setQuestion] = useState("");
   const [message, setMessage] = useState<{

@@ -7,6 +7,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { requireRole } from "@/lib/auth";
+import { getT } from "@/lib/i18n-server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
   COUNSELING_CHANNELS,
@@ -35,8 +36,9 @@ export async function bookCounselingAction(
   input: BookCounselingInput,
 ): Promise<ActionResult<BookingResult>> {
   await requireRole(["graduate"], "/counsel");
+  const t = await getT();
   const parsed = bookInput.safeParse(input);
-  if (!parsed.success) return invalidResult();
+  if (!parsed.success) return invalidResult(undefined, undefined, t);
   const { slotId, channel, kind, question } = parsed.data;
 
   const supabase = await createServerSupabaseClient();
@@ -50,7 +52,7 @@ export async function bookCounselingAction(
     // 다른 사람이 먼저 잡았거나 마감된 시간은 목록에서 빼 준다
     if (error.message === "slot_taken" || error.message === "booking_closed")
       refresh();
-    return errorResult(error);
+    return errorResult(error, t);
   }
   refresh();
   return { ok: true, data: data as BookingResult };
@@ -60,14 +62,15 @@ export async function cancelCounselingAction(
   sessionId: string,
 ): Promise<ActionResult<{ status: string; late: boolean }>> {
   await requireRole(["graduate"], "/counsel");
+  const t = await getT();
   const id = z.uuid().safeParse(sessionId);
-  if (!id.success) return invalidResult();
+  if (!id.success) return invalidResult(undefined, undefined, t);
 
   const supabase = await createServerSupabaseClient();
   const { data, error } = await supabase.rpc("cancel_counseling", {
     p_session_id: id.data,
   });
-  if (error) return errorResult(error);
+  if (error) return errorResult(error, t);
   refresh();
   const r = data as { status: string; late: boolean };
   return { ok: true, data: { status: r.status, late: r.late } };

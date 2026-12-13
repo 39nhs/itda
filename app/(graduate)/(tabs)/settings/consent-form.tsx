@@ -3,12 +3,13 @@
 import { useId, useState, useTransition } from "react";
 import { FormMessage } from "@/components/support/form-message";
 import { Button } from "@/components/ui/button";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import { CONSENT_KEYS, type ConsentMap } from "@/lib/support/prefs";
 import { saveConsentAction } from "./actions";
 
 /** 선택 동의 바꾸기 (save_consent는 네 항목을 통째로 저장한다) */
 export function ConsentForm({ initial }: { initial: ConsentMap }) {
+  const t = useT();
   const id = useId();
   const [values, setValues] = useState(initial);
   const [message, setMessage] = useState<{

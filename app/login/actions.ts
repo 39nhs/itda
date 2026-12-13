@@ -25,7 +25,8 @@ import {
   type SignInResult,
 } from "@/lib/security/login-guard";
 import { changePasswordAndSignOutOthers } from "@/lib/security/password";
-import { t } from "@/lib/i18n";
+import type { MessageKey, T } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 
 export type AuthFormState = {
   status: "idle" | "error" | "sent";
@@ -37,15 +38,16 @@ export type AuthFormState = {
 };
 
 function toTextErrors(
+  t: T,
   errors: Partial<Record<string, string>>,
 ): Partial<Record<string, string>> {
   const out: Partial<Record<string, string>> = {};
   for (const [k, v] of Object.entries(errors))
-    if (v) out[k] = t(v as Parameters<typeof t>[0]);
+    if (v) out[k] = t(v as MessageKey);
   return out;
 }
 
-const notConfigured = (): AuthFormState => ({
+const notConfigured = (t: T): AuthFormState => ({
   status: "error",
   message: t("graduate.onboarding.errors.notConfigured"),
 });
@@ -84,8 +86,9 @@ export async function loginAction(
   _prev: AuthFormState,
   form: FormData,
 ): Promise<AuthFormState> {
+  const t = await getT();
   const email = formString(form, "email");
-  if (!isSupabaseConfigured()) return { ...notConfigured(), email };
+  if (!isSupabaseConfigured()) return { ...notConfigured(t), email };
 
   const supabase = await createServerSupabaseClient();
   let r: SignInResult;
@@ -104,7 +107,7 @@ export async function loginAction(
       email,
     };
   }
-  if (!r.ok) return { ...signInFailure(r), email };
+  if (!r.ok) return { ...signInFailure(t, r), email };
 
   const { data } = await supabase.auth.getUser();
   if (!data.user)
@@ -130,12 +133,15 @@ export async function loginAction(
 }
 
 /** 로그인 실패 결과 → 화면 상태 (locked는 비밀번호 재설정 링크를 함께 보여 준다) */
-function signInFailure(r: Exclude<SignInResult, { ok: true }>): AuthFormState {
+function signInFailure(
+  t: T,
+  r: Exclude<SignInResult, { ok: true }>,
+): AuthFormState {
   switch (r.code) {
     case "invalid_input":
       return {
         status: "error",
-        fieldErrors: toTextErrors(fieldKeysOf(r.fields)),
+        fieldErrors: toTextErrors(t, fieldKeysOf(r.fields)),
       };
     case "invalid_credentials":
       return {
@@ -158,7 +164,7 @@ function signInFailure(r: Exclude<SignInResult, { ok: true }>): AuthFormState {
     case "auth_error":
       return {
         status: "error",
-        message: messageText(authErrorMessage({ code: r.authCode })),
+        message: messageText(authErrorMessage({ code: r.authCode }), t),
       };
   }
 }
@@ -168,6 +174,7 @@ export async function forgotPasswordAction(
   _prev: AuthFormState,
   form: FormData,
 ): Promise<AuthFormState> {
+  const t = await getT();
   const email = formString(form, "email");
   const parsed = emailSchema.safeParse(email);
   if (!parsed.success) {
@@ -177,7 +184,7 @@ export async function forgotPasswordAction(
       email,
     };
   }
-  if (!isSupabaseConfigured()) return { ...notConfigured(), email };
+  if (!isSupabaseConfigured()) return { ...notConfigured(t), email };
   const supabase = await createServerSupabaseClient();
   const origin = await requestOrigin();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data, {
@@ -186,7 +193,7 @@ export async function forgotPasswordAction(
   if (error) {
     const m = authErrorMessage(error);
     if (m.key === "graduate.onboarding.errors.rateLimited")
-      return { status: "error", message: messageText(m), email };
+      return { status: "error", message: messageText(m, t), email };
   }
   return { status: "sent", email: parsed.data };
 }
@@ -196,6 +203,7 @@ export async function resetPasswordAction(
   _prev: AuthFormState,
   form: FormData,
 ): Promise<AuthFormState> {
+  const t = await getT();
   const parsed = newPasswordSchema.safeParse({
     password: formString(form, "password"),
     passwordConfirm: formString(form, "passwordConfirm"),
@@ -203,9 +211,9 @@ export async function resetPasswordAction(
   if (!parsed.success)
     return {
       status: "error",
-      fieldErrors: toTextErrors(fieldErrorsOf(parsed.error)),
+      fieldErrors: toTextErrors(t, fieldErrorsOf(parsed.error)),
     };
-  if (!isSupabaseConfigured()) return notConfigured();
+  if (!isSupabaseConfigured()) return notConfigured(t);
 
   const supabase = await createServerSupabaseClient();
   const { data: auth } = await supabase.auth.getUser();
@@ -224,12 +232,13 @@ export async function resetPasswordAction(
       return {
         status: "error",
         fieldErrors: toTextErrors(
+          t,
           fieldKeysOf({ password: r.fields._ ?? "required" }),
         ),
       };
     return {
       status: "error",
-      message: messageText(authErrorMessage({ code: r.authCode })),
+      message: messageText(authErrorMessage({ code: r.authCode }), t),
     };
   }
   const to = await destinationFor(supabase, auth.user.id, null);

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { formatKstShort } from "@/lib/datetime";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import type { ProgramCardData } from "@/lib/programs/types";
 import {
   canWish,
@@ -37,6 +37,7 @@ export function ProgramDetailLive({
   card: ProgramCardData;
   serverNow: number;
 }) {
+  const t = useT();
   const initialStats = useMemo(() => [card.stats], [card.stats]);
   const statsMap = useLiveProgramStats(initialStats);
   const stats = statsMap[card.program.id] ?? card.stats;
@@ -69,10 +70,10 @@ export function ProgramDetailLive({
           <CompetitionBadges badges={badges} />
         </div>
         <p className="text-lg font-semibold tabular-nums">
-          {competitionText(competitionDisplay(program, stats, now))}
+          {competitionText(competitionDisplay(program, stats, now), t)}
         </p>
         <p className="text-sm text-muted-foreground">
-          {phaseLabel(program, now)}
+          {phaseLabel(program, now, t)}
         </p>
         <p className="text-xs text-muted-foreground">
           {t("graduate.programs.list.liveNote")}
@@ -90,7 +91,7 @@ export function ProgramDetailLive({
           <div className="flex flex-col gap-2">
             <p className="font-medium">
               {t("graduate.programs.detail.applied", {
-                status: applicationStatusLabel(application.status),
+                status: applicationStatusLabel(application.status, t),
               })}
             </p>
             <Link
@@ -116,7 +117,7 @@ export function ProgramDetailLive({
         ) : phase === "wishing" || phase === "before_wish" ? (
           <p className="text-sm">
             {t("graduate.programs.detail.applyOpensAt", {
-              at: formatKstShort(program.apply_opens_at),
+              at: formatKstShort(program.apply_opens_at, t.locale),
             })}
           </p>
         ) : waitlistClosed ? (
@@ -124,7 +125,7 @@ export function ProgramDetailLive({
             {t("graduate.programs.errors.waitlistFull")}
           </p>
         ) : (
-          <p className="text-sm">{phaseLabel(program, now)}</p>
+          <p className="text-sm">{phaseLabel(program, now, t)}</p>
         )}
         <div className="flex flex-wrap items-start gap-2">
           <WishButton

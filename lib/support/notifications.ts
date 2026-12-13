@@ -6,7 +6,13 @@
  * - 링크는 앱 안 경로만 만든다. payload의 id는 uuid 형식일 때만 경로에 넣는다.
  */
 import { formatKstShort } from "@/lib/datetime";
-import { t, type MessageKey, type MessageValues } from "@/lib/i18n";
+import {
+  koT,
+  type Locale,
+  type MessageKey,
+  type MessageValues,
+  type T,
+} from "@/lib/i18n";
 import { isUuid } from "./files";
 
 export type NotificationRow = {
@@ -129,11 +135,11 @@ function str(v: unknown): string | null {
   return typeof v === "string" && v.trim() !== "" ? v.trim() : null;
 }
 
-function kst(v: unknown): string | null {
+function kst(v: unknown, locale: Locale): string | null {
   const s = str(v);
   if (!s) return null;
   try {
-    return formatKstShort(s);
+    return formatKstShort(s, locale);
   } catch {
     return null;
   }
@@ -155,8 +161,11 @@ function variantKey(
     : null;
 }
 
-/** 알림 한 건의 제목·본문·링크 */
-export function notificationView(row: NotificationRow): NotificationView {
+/** 알림 한 건의 제목·본문·링크. `t`는 locale이 묶인 t (기본 한국어). */
+export function notificationView(
+  row: NotificationRow,
+  t: T = koT,
+): NotificationView {
   const payload = row.payload ?? {};
   const type = row.type;
   const href = notificationHref(type, payload);
@@ -175,9 +184,11 @@ export function notificationView(row: NotificationRow): NotificationView {
   };
   const waitlistNo = num(payload.waitlist_no);
   if (waitlistNo !== null) values.waitlistNo = waitlistNo;
-  const when = kst(payload.scheduled_at) ?? kst(payload.apply_opens_at);
+  const when =
+    kst(payload.scheduled_at, t.locale) ??
+    kst(payload.apply_opens_at, t.locale);
   if (when) values.when = when;
-  const due = kst(payload.confirm_due_at);
+  const due = kst(payload.confirm_due_at, t.locale);
   if (due) values.due = due;
   const reason = str(payload.reason);
   if (reason) values.reason = reason;

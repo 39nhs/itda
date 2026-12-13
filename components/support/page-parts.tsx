@@ -1,5 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { t, type MessageKey } from "@/lib/i18n";
+import { koT, type MessageKey, type T } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 /** 졸업생 지원 화면의 제목과 한 줄 소개 */
@@ -20,8 +20,14 @@ export function SupportPageHeader({
   );
 }
 
-/** 데이터를 기다리는 동안 보이는 자리 */
-export function SupportSkeleton({ rows = 3 }: { rows?: number }) {
+/** 데이터를 기다리는 동안 보이는 자리. `t`는 locale이 묶인 t (기본 한국어). */
+export function SupportSkeleton({
+  rows = 3,
+  t = koT,
+}: {
+  rows?: number;
+  t?: T;
+}) {
   return (
     <div
       className="flex flex-col gap-3"
@@ -36,8 +42,14 @@ export function SupportSkeleton({ rows = 3 }: { rows?: number }) {
   );
 }
 
-/** 불러오기 실패 안내 */
-export function SupportLoadError({ messageKey }: { messageKey: MessageKey }) {
+/** 불러오기 실패 안내. `t`는 locale이 묶인 t (기본 한국어). */
+export function SupportLoadError({
+  messageKey,
+  t = koT,
+}: {
+  messageKey: MessageKey;
+  t?: T;
+}) {
   return (
     <p
       role="alert"

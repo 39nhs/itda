@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { FormMessage } from "@/components/support/form-message";
 import { Button } from "@/components/ui/button";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import { cn } from "@/lib/utils";
 import { markNotificationsReadAction } from "./actions";
 
@@ -22,6 +22,7 @@ export type NotificationItem = {
 
 /** 알림 목록. 누르면 읽음으로 표시하고 관련 화면으로 간다. */
 export function NotificationList({ items }: { items: NotificationItem[] }) {
+  const t = useT();
   const router = useRouter();
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
   const [error, setError] = useState<string | null>(null);

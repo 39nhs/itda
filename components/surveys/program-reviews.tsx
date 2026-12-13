@@ -1,6 +1,6 @@
 import { getProgramReviews } from "@/lib/data/surveys";
 import { formatKstDate } from "@/lib/datetime";
-import { t } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 import { formatScore } from "@/lib/surveys/parse";
 
 /**
@@ -13,6 +13,7 @@ export async function ProgramReviews({ programId }: { programId: string }) {
   if (!data || (data.respondents === 0 && data.reviews.length === 0))
     return null;
   const score = formatScore(data.avgScore);
+  const t = await getT();
 
   return (
     <section aria-labelledby="reviews-title" className="flex flex-col gap-2">
@@ -43,7 +44,7 @@ export async function ProgramReviews({ programId }: { programId: string }) {
               <p className="mt-1 text-xs text-muted-foreground">
                 {t("graduate.surveys.reviews.round", {
                   round: r.roundTitle,
-                  date: r.endedAt ? formatKstDate(r.endedAt) : "",
+                  date: r.endedAt ? formatKstDate(r.endedAt, t.locale) : "",
                 })}
               </p>
             </li>

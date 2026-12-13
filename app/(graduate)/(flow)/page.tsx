@@ -7,9 +7,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { InstitutionFooter } from "@/components/institution/institution-parts";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { t, type MessageKey } from "@/lib/i18n";
+import type { MessageKey } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 
 /**
  * 랜딩 (설계서 "화면 설계"): 졸업 후에도 받을 수 있는 지원 3가지와 "3분 체크인 시작" 버튼.
@@ -48,7 +50,8 @@ const STEPS: MessageKey[] = [
   "graduate.landing.steps.recommend",
 ];
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const t = await getT();
   return (
     <div className="flex flex-col gap-12 pb-6">
       <section
@@ -157,9 +160,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <p className="border-t pt-6 text-sm text-muted-foreground">
-        {t("graduate.landing.footer")}
-      </p>
+      <InstitutionFooter className="border-t pt-6 text-sm text-muted-foreground" />
     </div>
   );
 }

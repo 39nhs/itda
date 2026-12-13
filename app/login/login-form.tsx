@@ -7,7 +7,7 @@ import {
   SubmitButton,
   TextField,
 } from "@/components/onboarding/form-parts";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import { loginAction, type AuthFormState } from "./actions";
 
 const initial: AuthFormState = { status: "idle" };
@@ -22,6 +22,7 @@ export function LoginForm({
   /** 오래 쓰지 않아 proxy가 로그아웃시킨 경우 (?reason=idle) */
   idle?: boolean;
 }) {
+  const t = useT();
   const [state, action, pending] = useActionState(loginAction, initial);
   const errors = state.fieldErrors ?? {};
   return (

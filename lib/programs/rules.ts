@@ -3,7 +3,7 @@
  * 배점은 settings selection.weights에서 읽고, 읽지 못하면 lib/scoring/selection.ts의 기본값(설계서 숫자)을 쓴다.
  * 졸업생 화면이라 "미취업 기간" 대신 "졸업 후 기간"이라고 쓴다 (문구 가이드).
  */
-import { t } from "@/lib/i18n";
+import { koT, type T } from "@/lib/i18n";
 import { SELECTION_DEFAULTS } from "@/lib/scoring/selection";
 import type { SelectionWeights } from "./types";
 
@@ -41,6 +41,7 @@ export function selectionWeightsOrDefault(
 /** 공개 규칙 표의 줄: 항목과 배점 */
 export function scoreRuleRows(
   w: SelectionWeights,
+  t: T = koT,
 ): { label: string; points: string }[] {
   const P = "graduate.programs.detail.scoreRule";
   const max = (points: number) => t(`${P}.max`, { points });

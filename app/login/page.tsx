@@ -5,7 +5,8 @@ import { Suspense } from "react";
 import { SsoLogin } from "@/components/ext-integrations/sso-login";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getOnboardingContext } from "@/lib/data/onboarding";
-import { t } from "@/lib/i18n";
+import { koT, type T } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 import {
   destinationAfterLogin,
   safeNextPath,
@@ -15,9 +16,7 @@ import { IDLE_LOGOUT_REASON } from "@/lib/security/session";
 import { ForgotPasswordForm } from "./forgot-form";
 import { LoginForm } from "./login-form";
 
-const title = t("auth.login.title");
-
-export const metadata: Metadata = { title };
+export const metadata: Metadata = { title: koT("auth.login.title") };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -28,21 +27,22 @@ const first = (v: string | string[] | undefined) =>
  * 로그인 (졸업생·상담사·관리자 공용). 이메일 + 비밀번호(10자 이상).
  * 이미 로그인했으면 역할에 맞는 첫 화면(또는 같은 사이트의 next 경로)으로 보낸다.
  */
-export default function LoginPage({
+export default async function LoginPage({
   searchParams,
 }: {
   searchParams: SearchParams;
 }) {
+  const t = await getT();
   return (
     <section aria-labelledby="page-title" className="flex flex-col gap-6">
-      <Suspense fallback={<LoginSkeleton />}>
+      <Suspense fallback={<LoginSkeleton t={t} />}>
         <LoginContent searchParams={searchParams} />
       </Suspense>
     </section>
   );
 }
 
-function LoginSkeleton() {
+function LoginSkeleton({ t }: { t: T }) {
   return (
     <div
       className="flex flex-col gap-4"
@@ -50,7 +50,7 @@ function LoginSkeleton() {
       aria-label={t("graduate.onboarding.common.loading")}
     >
       <h1 id="page-title" className="text-2xl font-bold tracking-tight">
-        {title}
+        {t("auth.login.title")}
       </h1>
       <Skeleton className="h-11 w-full" />
       <Skeleton className="h-11 w-full" />
@@ -60,6 +60,7 @@ function LoginSkeleton() {
 }
 
 async function LoginContent({ searchParams }: { searchParams: SearchParams }) {
+  const t = await getT();
   const sp = await searchParams;
   const next = safeNextPath(first(sp.next));
   const forgot = first(sp.mode) === "forgot";
@@ -96,7 +97,7 @@ async function LoginContent({ searchParams }: { searchParams: SearchParams }) {
     <>
       <div className="flex flex-col gap-2">
         <h1 id="page-title" className="text-2xl font-bold tracking-tight">
-          {title}
+          {t("auth.login.title")}
         </h1>
         <p className="text-muted-foreground">
           {t("graduate.onboarding.login.lead")}

@@ -5,7 +5,8 @@
  * supabase-js는 이것을 `{ message: 코드, details: 값, code: 'P0001' }`로 돌려준다.
  */
 import { formatKstShort } from "@/lib/datetime";
-import { t, type MessageKey, type MessageValues } from "@/lib/i18n";
+import { koT, type MessageKey, type MessageValues, type T } from "@/lib/i18n";
+import type { Locale } from "@/lib/locale";
 
 /** 신청 엔진·선발 RPC가 내는 오류 코드 (supabase/migrations 주석) */
 export const RPC_ERROR_CODES = [
@@ -78,10 +79,13 @@ export function parseRpcError(error: unknown): ActionError {
 }
 
 /** DETAIL에 들어온 시각 문자열을 KST 표시로. 읽을 수 없거나 infinity면 null */
-export function detailTime(detail: string | null): string | null {
+export function detailTime(
+  detail: string | null,
+  locale: Locale = "ko",
+): string | null {
   if (!detail || /infinity/i.test(detail)) return null;
   try {
-    return formatKstShort(detail);
+    return formatKstShort(detail, locale);
   } catch {
     return null;
   }
@@ -106,6 +110,7 @@ export type ErrorContext = {
 export function errorMessageKey(
   error: ActionError,
   ctx: ErrorContext = {},
+  t: T = koT,
 ): { key: MessageKey; values?: MessageValues } {
   const P = "graduate.programs.errors";
   const k = (name: string) => `${P}.${name}` as MessageKey;
@@ -124,7 +129,7 @@ export function errorMessageKey(
     case "paused":
       return { key: k("paused") };
     case "not_open": {
-      const at = detailTime(detail);
+      const at = detailTime(detail, t.locale);
       if (ctx.action === "wishlist" && at)
         return { key: k("wishNotOpen"), values: { at } };
       return at
@@ -151,7 +156,7 @@ export function errorMessageKey(
         : { key: k("notEligible") };
     }
     case "penalized": {
-      const until = detailTime(detail);
+      const until = detailTime(detail, t.locale);
       return until
         ? { key: k("penalized"), values: { until } }
         : { key: k("penalizedNoDate") };
@@ -199,7 +204,7 @@ export function errorMessageKey(
     case "resume_required":
       return { key: "graduate.documents.apply.requiredError" };
     case "apply_blocked": {
-      const until = detailTime(detail);
+      const until = detailTime(detail, t.locale);
       return until
         ? { key: "graduate.exceptions.errors.applyBlocked", values: { until } }
         : { key: "graduate.exceptions.errors.applyBlockedNoDate" };
@@ -215,8 +220,9 @@ export function errorMessageKey(
 export function errorMessage(
   error: ActionError,
   ctx: ErrorContext = {},
+  t: T = koT,
 ): string {
-  const { key, values } = errorMessageKey(error, ctx);
+  const { key, values } = errorMessageKey(error, ctx, t);
   return t(key, values);
 }
 

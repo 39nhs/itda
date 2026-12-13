@@ -1,6 +1,7 @@
 import Form from "next/form";
 import { JOB_CATEGORY, PROGRAM_TYPE } from "@/lib/codes";
-import { t, type MessageKey } from "@/lib/i18n";
+import type { MessageKey } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 import {
   DEADLINE_FILTERS,
   SORT_OPTIONS,
@@ -14,7 +15,12 @@ const selectClass =
  * 유형·직무·마감 거르기와 정렬. 주소 검색어(GET)로 보내므로 자바스크립트 없이도 되고,
  * 새로 고치거나 주소를 공유해도 같은 목록이 나온다.
  */
-export function ProgramFiltersForm({ filters }: { filters: ProgramFilters }) {
+export async function ProgramFiltersForm({
+  filters,
+}: {
+  filters: ProgramFilters;
+}) {
+  const t = await getT();
   return (
     <Form
       action="/programs"

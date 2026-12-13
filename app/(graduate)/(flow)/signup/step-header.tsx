@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { StepProgress } from "@/components/onboarding/form-parts";
-import { t, type MessageKey } from "@/lib/i18n";
+import type { MessageKey } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import { signupProgress, type SignupStep } from "@/lib/onboarding/signup-steps";
 import { trackSignupStepViewedAction } from "./actions";
 
@@ -28,6 +29,7 @@ export function StepHeader({
   lead?: React.ReactNode;
   focus?: boolean;
 }) {
+  const t = useT();
   const ref = useRef<HTMLHeadingElement>(null);
   const { current, total } = signupProgress(step);
 

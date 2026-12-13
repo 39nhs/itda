@@ -6,7 +6,7 @@ import { ChoiceChip } from "@/components/support/choice-chip";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatKstShort, formatKstTime } from "@/lib/datetime";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import {
   COUNSELING_CHANNELS,
   COUNSELING_KINDS,
@@ -18,6 +18,13 @@ import {
 import { bookCounselingAction } from "./actions";
 
 const QUESTION_MAX = 200;
+
+const WEEKDAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/** 영어 화면(확장 X13)의 요일. 날짜 키("2026-12-14", KST 날짜)로 계산한다. */
+function weekdayEn(dateKey: string): string {
+  return WEEKDAYS_EN[new Date(`${dateKey}T12:00:00Z`).getUTCDay()] ?? "";
+}
 
 type Message = { tone: "success" | "error"; text: string } | null;
 
@@ -31,6 +38,7 @@ export function CounselBookingForm({
   approvalRequired: boolean;
   manyCounselors: boolean;
 }) {
+  const t = useT();
   const ids = useId();
   const [kind, setKind] = useState<CounselingKind | null>(null);
   const [dateKey, setDateKey] = useState<string | null>(() =>
@@ -83,7 +91,7 @@ export function CounselBookingForm({
         return;
       }
       const when = r.data.scheduled_at
-        ? formatKstShort(r.data.scheduled_at)
+        ? formatKstShort(r.data.scheduled_at, t.locale)
         : "";
       setMessage({
         tone: "success",
@@ -167,7 +175,7 @@ export function CounselBookingForm({
                   {t("graduate.support.counsel.dateOption", {
                     month: d.month,
                     day: d.day,
-                    weekday: d.weekday,
+                    weekday: t.locale === "en" ? weekdayEn(d.key) : d.weekday,
                   })}
                 </span>
                 <span className="text-xs font-normal text-muted-foreground">
@@ -190,7 +198,7 @@ export function CounselBookingForm({
         {day && day.slots.length > 0 ? (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {day.slots.map((s) => {
-              const time = formatKstTime(s.starts_at);
+              const time = formatKstTime(s.starts_at, t.locale);
               return (
                 <ChoiceChip
                   key={s.slot_id}

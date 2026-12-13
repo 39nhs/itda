@@ -3,11 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import { pollQueueAction, type QueuePoll } from "./actions";
 
 /** poll_seconds마다 순서를 다시 확인하고, 차례가 되면 신청 화면으로 넘어간다 */
 export function QueueWaiter() {
+  const t = useT();
   const router = useRouter();
   const [state, setState] = useState<QueuePoll | null>(null);
 

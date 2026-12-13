@@ -14,7 +14,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import { isLateCancel } from "@/lib/support/counsel";
 import { cancelCounselingAction } from "./actions";
 
@@ -31,6 +31,7 @@ export function CancelSessionButton({
   summary: { when: string; kind: string };
   freeCancelHours: number;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [late, setLate] = useState(false);
   const [error, setError] = useState<string | null>(null);

@@ -14,7 +14,7 @@ import {
   checkEvidenceFile,
   evidencePath,
 } from "@/lib/programs/evidence";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 import { proofContentType } from "@/lib/support/files";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
@@ -29,6 +29,7 @@ export function AppealForm({
   penaltyId: string;
   userId: string;
 }) {
+  const t = useT();
   const reasonId = useId();
   const fileId = useId();
   const errorId = useId();
@@ -97,10 +98,10 @@ export function AppealForm({
           toast.success(t("graduate.programs.applications.appealSent"));
           setReason("");
         } else {
-          setError(errorMessage(result.error, { action: "appeal" }));
+          setError(errorMessage(result.error, { action: "appeal" }, t));
         }
       } catch {
-        setError(errorMessage({ code: "network", detail: null }));
+        setError(errorMessage({ code: "network", detail: null }, {}, t));
       }
     });
   };

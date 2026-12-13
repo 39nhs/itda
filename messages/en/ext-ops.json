@@ -1,0 +1,31 @@
+{
+  "graduate": {
+    "extops": {
+      "maintenance": {
+        "pageTitle": "Maintenance notice",
+        "allTitle": "We're doing some maintenance",
+        "allBody": "We're doing maintenance to improve the service. You can use it again once maintenance is finished.",
+        "applyTitle": "Applications are under maintenance for a moment",
+        "applyBody": "Applications saved before maintenance are still valid. We'll post a notice about when applications reopen.",
+        "endsAt": "Expected to end: {time}",
+        "notNow": "There's no maintenance right now.",
+        "home": "Go to start page",
+        "login": "Log in"
+      },
+      "queue": {
+        "pageTitle": "Waiting your turn",
+        "title": "You're in line for the application page",
+        "body": "Many people are connected right now, so we're letting everyone in one by one. Keep this page open and you'll move on automatically when it's your turn. Waiting here doesn't lower your chances of applying.",
+        "ahead": "{ahead} people are ahead of you",
+        "wait": "Estimated wait: about {minutes} min",
+        "checking": "Checking your place in line",
+        "ready": "It's your turn. Taking you to the application page.",
+        "error": "We couldn't check your place in line. We'll try again shortly.",
+        "goApply": "Go to application page"
+      },
+      "notice": {
+        "label": "Notice"
+      }
+    }
+  }
+}

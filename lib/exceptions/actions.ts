@@ -8,6 +8,7 @@ import { refresh } from "next/cache";
 import { getCurrentUser, STAFF_ROLES } from "@/lib/auth";
 import { formatKstDateTime } from "@/lib/datetime";
 import { t } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 import { enforceRateLimit, RateLimitError } from "@/lib/security/rate-limit";
 import { asRpcClient } from "@/lib/security/rpc";
 import { isResidenceStatus } from "@/lib/scoring/residence";
@@ -39,6 +40,8 @@ function staffFailure(error: unknown): ActionResult<never> {
 export async function submitResultAppealAction(
   form: FormData,
 ): Promise<ActionResult> {
+  // 졸업생 화면 언어(확장 X13)
+  const t = await getT();
   const user = await getCurrentUser().catch(() => null);
   if (!user || user.role !== "graduate")
     return failure(t("graduate.exceptions.resultAppeal.errors.unknown"));
@@ -55,20 +58,20 @@ export async function submitResultAppealAction(
     await enforceRateLimit(asRpcClient(supabase), "default", applicationId);
   } catch (e) {
     if (e instanceof RateLimitError)
-      return failure(resultAppealErrorMessage({ message: "rate_limited" }));
-    return failure(resultAppealErrorMessage(e));
+      return failure(resultAppealErrorMessage({ message: "rate_limited" }, t));
+    return failure(resultAppealErrorMessage(e, t));
   }
   const { data, error } = await supabase.rpc("submit_result_appeal", {
     p_application_id: applicationId,
     p_reason: reason,
   });
-  if (error) return failure(resultAppealErrorMessage(error));
+  if (error) return failure(resultAppealErrorMessage(error, t));
   const due = (data as { due_at?: string | null } | null)?.due_at;
   refresh();
   return {
     ok: true,
     message: t("graduate.exceptions.resultAppeal.submitted", {
-      due: due ? formatKstDateTime(due) : "",
+      due: due ? formatKstDateTime(due, t.locale) : "",
     }),
   };
 }

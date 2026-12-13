@@ -1,0 +1,460 @@
+{
+  "graduate": {
+    "support": {
+      "common": {
+        "required": "Required",
+        "optional": "Optional",
+        "saving": "Saving",
+        "comingSoon": "Coming soon"
+      },
+      "errors": {
+        "not_authenticated": "You've been signed out. Please sign in again.",
+        "forbidden": "This isn't something you can do on this screen.",
+        "not_my_counselor": "You can only pick times from your own counselor. Please refresh the page.",
+        "not_registered": "You can use this once you've finished signing up.",
+        "invalid_input": "Please check what you entered.",
+        "not_found": "We couldn't find this. Please refresh the page.",
+        "invalid_state": "This can't be done right now. Please refresh the page.",
+        "slot_taken": "Someone just booked this time. Please pick another time.",
+        "booking_closed": "This time can no longer be booked. Please pick another time.",
+        "cancel_closed": "A session that has already started can't be cancelled.",
+        "unknown": "Something went wrong for a moment. Please try again a little later."
+      },
+      "counsel": {
+        "intro": "Pick an open time with your counselor to book a session. You can choose in person, phone, or video, whichever suits you.",
+        "bookingWindow": "You can see open times for the next {weeks} weeks. You can book up to {hours} hours before a session starts.",
+        "approvalNotice": "This booking is confirmed after your counselor reviews it. We'll send you a notification once it's confirmed.",
+        "formTitle": "New counseling booking",
+        "kindLegend": "What kind of counseling would help?",
+        "kinds": {
+          "career": "Career counseling",
+          "documents": "Application documents",
+          "mock_interview": "Mock interview",
+          "wellbeing": "Wellbeing counseling"
+        },
+        "kindHints": {
+          "wellbeing": "We support you together with the Student Counseling Center."
+        },
+        "dateLegend": "Date",
+        "dateOption": "{month}/{day} ({weekday})",
+        "dateSlots": "{count} open times",
+        "dateNoSlots": "No open times",
+        "timeLegend": "Time",
+        "timeWithCounselor": "{time} · Counselor {counselor}",
+        "pickDateFirst": "Please pick a date first.",
+        "noSlots": "There are no open times right now. New times will show up here when your counselor adds them.",
+        "channelLegend": "Session format",
+        "channels": {
+          "in_person": "In person",
+          "phone": "Phone",
+          "video": "Video"
+        },
+        "channelHints": {
+          "in_person": "We'll send the location in your booking confirmation email.",
+          "phone": "Your counselor will call you at the session time.",
+          "video": "We'll include the video link in your booking confirmation email."
+        },
+        "channelFixed": "This time is only open for {channel} sessions.",
+        "questionLabel": "What you'd like to get from this session",
+        "questionPlaceholder": "e.g. I'd like to decide which roles to apply for",
+        "questionHint": "Optional. Up to 200 characters.",
+        "submit": "Book this time",
+        "submitting": "Booking",
+        "needSlot": "Please pick a date and time.",
+        "needKind": "Please pick a counseling type.",
+        "needChannel": "Please pick a session format.",
+        "booked": "You're booked. See you on {when}.",
+        "pendingApproval": "We've received your booking. We'll let you know once your counselor confirms it.",
+        "contactToday": {
+          "title": "We'll reach out today",
+          "body": "Your counselor will contact you first, sometime today. Feel free to leave a time that works for you or anything you'd like to talk about.",
+          "questionLabel": "Message for your counselor",
+          "submit": "Send",
+          "sent": "We've passed it on. We'll reach out today."
+        },
+        "mySessions": {
+          "title": "My bookings",
+          "empty": "You haven't booked any counseling yet.",
+          "upcoming": "Upcoming sessions",
+          "past": "Past bookings",
+          "noUpcoming": "No upcoming sessions.",
+          "counselor": "Counselor {name}",
+          "question": "What you'd like to get: {question}",
+          "cancel": "Cancel booking",
+          "cancelTitle": "Cancel this counseling booking?",
+          "cancelBody": "This cancels your {kind} booking for {when}.",
+          "cancelFree": "You can cancel freely up to {hours} hours before the session starts.",
+          "cancelLate": "It's now less than {hours} hours before the session, so cancelling now will be noted as a 'late cancellation'. It won't be recorded as a no-show.",
+          "cancelKeep": "Keep it",
+          "cancelConfirm": "Cancel booking",
+          "cancelling": "Cancelling",
+          "cancelled": "Your booking has been cancelled.",
+          "lateCancelled": "Your booking has been cancelled. It was noted as a late cancellation."
+        },
+        "statuses": {
+          "booked": "Booked",
+          "completed": "Completed",
+          "cancelled": "Cancelled",
+          "late_cancelled": "Late cancellation",
+          "no_show": "Did not attend"
+        },
+        "kindUnknown": "Counseling"
+      },
+      "employment": {
+        "intro": "Tell us about your new start. Once your counselor confirms it, you'll be taken off the support list. If you leave the job, we're here to help again anytime.",
+        "formTitle": "Share your job news",
+        "company": "Company name",
+        "companyPlaceholder": "e.g. Sample Corp.",
+        "jobTitle": "Role",
+        "jobTitlePlaceholder": "e.g. Marketing",
+        "startDate": "Start date",
+        "proof": "Supporting file",
+        "proofHint": "Optional. A document like a certificate of employment helps us confirm faster. You can upload a PDF or image up to {mb}MB.",
+        "submit": "Share",
+        "submitting": "Sending",
+        "uploading": "Uploading file",
+        "needCompany": "Please enter the company name.",
+        "needStartDate": "Please pick your start date.",
+        "done": "Thank you for letting us know. We'll tell you once your counselor confirms it.",
+        "fileErrors": {
+          "type": "You can only upload a PDF or image (JPG, PNG, WEBP, HEIC) file.",
+          "size": "You can only upload files up to {mb}MB.",
+          "empty": "Empty files can't be uploaded.",
+          "upload": "We couldn't upload the file. You can send without a file, or try again a little later."
+        },
+        "pending": {
+          "title": "Waiting for your counselor to confirm"
+        },
+        "rejected": {
+          "title": "Your counselor asked you to check this once more",
+          "reason": "Counselor's note: {reason}",
+          "retry": "Please update the details and share them again."
+        },
+        "verified": {
+          "title": "Your job news has been confirmed",
+          "body": "{company} · Start date {date}",
+          "jobTitle": "Role: {jobTitle}"
+        },
+        "resignation": {
+          "title": "Have you left your job?",
+          "intro": "If you tell us your last day, we'll pick up program recommendations and counseling again. We'll let your counselor know too.",
+          "endDate": "Last day",
+          "reason": "Reason",
+          "reasonPlaceholder": "Optional. Up to 200 characters.",
+          "submit": "Let us know",
+          "submitting": "Sending",
+          "needEndDate": "Please pick your last day.",
+          "done": "Thank you for letting us know. Let's prepare for your next step together."
+        },
+        "history": {
+          "title": "Past records",
+          "ended": "{company} · {start} – {end}"
+        }
+      },
+      "notifications": {
+        "intro": "Notifications about your applications, counseling, and job news, all in one place.",
+        "empty": "You don't have any notifications yet.",
+        "markAll": "Mark all as read",
+        "markingAll": "Marking",
+        "allRead": "You've read all your notifications.",
+        "unread": "Unread",
+        "unreadCount": "{count} unread notifications",
+        "programFallback": "A program you applied to",
+        "types": {
+          "apply_open_soon": {
+            "title": "A program you saved opens soon",
+            "body": "Applications for {program} open on {when}."
+          },
+          "application_result": {
+            "title": "Application result",
+            "confirmed": "Your spot in {program} is confirmed.",
+            "waitlisted": "You're number {waitlistNo} on the waitlist for {program}. We'll let you know if someone ahead of you cancels.",
+            "submitted": "We've received your application for {program}. We'll share the result after applications close."
+          },
+          "application_cancelled": {
+            "title": "Application cancelled",
+            "body": "Your application for {program} has been cancelled."
+          },
+          "late_cancel_penalty": {
+            "title": "About selection-based applications",
+            "body": "Because of several late cancellations, your next selection-based application is paused once. You can see the details in My applications."
+          },
+          "waitlist_moved": {
+            "title": "Your waitlist number has changed",
+            "body": "You're number {waitlistNo} on the waitlist for {program}."
+          },
+          "waitlist_promoted": {
+            "title": "A spot has opened up",
+            "body": "Please confirm your spot in {program} by {due}."
+          },
+          "schedule_conflict_choice": {
+            "title": "Some program dates overlap",
+            "body": "A spot opened up in {program}, but its dates overlap with a program you've confirmed. Please choose one."
+          },
+          "confirm_due_soon": {
+            "title": "Your confirmation deadline is coming up",
+            "body": "The deadline to confirm {program} is {due}."
+          },
+          "confirm_expired": {
+            "title": "The confirmation deadline has passed",
+            "body": "Your spot in {program} has gone to the next person on the waitlist. We'll help you find similar programs."
+          },
+          "program_changed": {
+            "title": "Program details have changed",
+            "body": "Please check the updated details for {program}."
+          },
+          "program_cancelled": {
+            "title": "A program has been cancelled",
+            "body": "{program} has been cancelled. We'll suggest similar programs."
+          },
+          "next_round_open": {
+            "title": "A new round has been added",
+            "body": "Take a look at the next round of {program}."
+          },
+          "program_starting": {
+            "title": "Your program starts soon",
+            "body": "Before {program} starts, please check the location and what to bring."
+          },
+          "selection_result": {
+            "title": "Selection results are in",
+            "selected": "You've been selected for {program}. Please confirm your spot by {due}.",
+            "waitlisted": "You're number {waitlistNo} on the waitlist for {program}. We'll let you know right away if a spot opens up.",
+            "rejected": "You weren't selected for {program} this time. We'll help you find similar programs."
+          },
+          "program_completed": {
+            "title": "Congratulations on completing your program",
+            "body": "You've completed {program}. We'll recommend programs for your next step."
+          },
+          "no_show_penalty": {
+            "title": "About a missed program",
+            "body": "Because you didn't attend {program}, your next selection-based application is paused once. If something came up, you can submit an appeal."
+          },
+          "appeal_answered": {
+            "title": "Your appeal has been answered",
+            "accepted": "Your appeal was accepted. The application limit has been lifted.",
+            "rejected": "Your appeal wasn't accepted this time. You can see the reason in My applications."
+          },
+          "counseling_booked": {
+            "title": "Counseling booked",
+            "body": "Your session is set for {when}.",
+            "approval": "We've received your booking for {when}. It will be confirmed once your counselor reviews it."
+          },
+          "counseling_approved": {
+            "title": "Your counseling booking is confirmed",
+            "body": "See you on {when}."
+          },
+          "counseling_rejected": {
+            "title": "Your counseling booking wasn't confirmed",
+            "body": "Please pick another time and book again."
+          },
+          "counseling_reminder_day_before": {
+            "title": "You have counseling tomorrow",
+            "body": "Your session is at {when}."
+          },
+          "counseling_reminder_hour_before": {
+            "title": "Your counseling session starts soon",
+            "body": "Your session is at {when}."
+          },
+          "counseling_cancelled": {
+            "title": "Counseling booking cancelled",
+            "body": "Your booking for {when} has been cancelled.",
+            "late": "Your booking for {when} was noted as a late cancellation."
+          },
+          "counseling_cancelled_by_counselor": {
+            "title": "Your counselor had to cancel your booking",
+            "body": "We're sorry. Please pick another time and book again."
+          },
+          "employment_rejected": {
+            "title": "Please check your job news once more",
+            "body": "Counselor's note: {reason}",
+            "noReason": "Your counselor asked you to check the details once more."
+          },
+          "registration_approved": {
+            "title": "Your sign-up has been confirmed",
+            "body": "You can now apply to selection-based programs too."
+          },
+          "registration_rejected": {
+            "title": "We couldn't confirm your sign-up",
+            "body": "Please contact the Career Support Team."
+          },
+          "counselor_changed": {
+            "title": "You have a new counselor",
+            "body": "Your new counselor will continue supporting you."
+          },
+          "interview_result_check": {
+            "title": "How did your interview go?",
+            "body": "If you've heard back, let us know in a check-in."
+          },
+          "checkin_reminder": {
+            "title": "How have you been?",
+            "body": "It only takes 3 minutes. Tell us where you are now, and we'll pick programs that fit."
+          },
+          "checkin_reminder_resend": {
+            "title": "How have you been?",
+            "body": "Whenever it suits you, take 3 minutes. We'll support you based on where you are now."
+          },
+          "recommendation_digest": {
+            "title": "Your recommended programs are here",
+            "body": "We picked programs that match the roles you're interested in."
+          },
+          "welcome": {
+            "title": "Welcome to Itda",
+            "body": "Tell us where you are now with a 3-minute check-in."
+          },
+          "fallback": {
+            "title": "You have an update",
+            "body": "Please take a look at the details."
+          }
+        }
+      },
+      "settings": {
+        "intro": "Get only as many notifications and messages as you want.",
+        "prefs": {
+          "title": "Notifications",
+          "description": "Notifications you turn off won't be sent by email or to Notifications. We'll always send notifications about things you did yourself, like applications, selection, and counseling bookings.",
+          "needsConsent": "Turn on consent to receive notifications to get these.",
+          "groups": {
+            "checkinReminder": {
+              "label": "Check-in reminders",
+              "hint": "When we haven't heard from you for a while after your last check-in"
+            },
+            "recommendation": {
+              "label": "Recommended programs",
+              "hint": "When new programs that fit you are added, once a week"
+            },
+            "completion": {
+              "label": "Completion and next steps",
+              "hint": "After you finish a program"
+            },
+            "interviewCheck": {
+              "label": "Interview follow-up",
+              "hint": "Some time after you tell us you're interviewing"
+            },
+            "applyOpenSoon": {
+              "label": "Saved program opening soon",
+              "hint": "Before applications open for a program you saved"
+            },
+            "counselingReminder": {
+              "label": "Counseling reminders",
+              "hint": "The evening before and just before your session"
+            }
+          },
+          "save": "Save notification settings",
+          "saved": "Your notification settings have been saved."
+        },
+        "consent": {
+          "title": "My consent",
+          "requiredLabel": "Collection and use of personal information (required)",
+          "requiredAt": "You gave consent on {when}.",
+          "requiredMissing": "We don't have a record of your consent yet. Please give consent on the sign-up screen.",
+          "optionalTitle": "Optional consent",
+          "optionalHint": "You can change optional consent anytime, and you can keep using the service either way.",
+          "items": {
+            "notifications": {
+              "label": "Receive notifications",
+              "hint": "Notifications like check-in reminders and recommended programs"
+            },
+            "counselor_contact": {
+              "label": "Counselor contact",
+              "hint": "Your counselor may reach out first by phone or email"
+            },
+            "mood_share": {
+              "label": "Share how you're feeling",
+              "hint": "Share your check-in wellbeing answers with your counselor"
+            },
+            "dept_share": {
+              "label": "Share your department",
+              "hint": "Share your department with program staff"
+            }
+          },
+          "save": "Save consent",
+          "saved": "Your consent choices have been saved."
+        },
+        "contact": {
+          "title": "Pause contact",
+          "description": "If you pause contact, check-in reminders and counselor contact will both stop, and you'll be taken off the support list. Programs you applied to and counseling you booked stay as they are.",
+          "stop": "Stop contacting me",
+          "confirmTitle": "Pause contact?",
+          "confirmBody": "Check-in reminders, recommendations, and counselor contact will all stop. You can turn them back on from this screen anytime.",
+          "confirmKeep": "Keep receiving",
+          "confirmStop": "Pause contact",
+          "stopping": "Pausing",
+          "stopped": "Contact is paused. Come back anytime you need us.",
+          "stoppedState": "Contact is currently paused.",
+          "resume": "Resume contact",
+          "resuming": "Updating",
+          "resumed": "We'll be in touch again. Do a check-in to turn personalized recommendations back on.",
+          "resumeCheckin": "Go to check-in"
+        },
+        "withdraw": {
+          "title": "Delete account",
+          "description": "If you delete your account, we'll erase personal information like your name and contact details and keep only anonymous statistics. Any applications in progress will be cancelled.",
+          "button": "Delete account",
+          "notReady": "Account deletion is coming soon. If you'd like to delete your account now, please let the Career Support Team know."
+        }
+      },
+      "help": {
+        "intro": "Here are some frequently asked questions.",
+        "askCounsel": "If your question isn't here, feel free to ask during counseling.",
+        "askCounselLink": "Book counseling",
+        "popoverLabel": "Frequently asked questions",
+        "popoverMore": "See all Help",
+        "faq": {
+          "ratio": {
+            "q": "How is the competition ratio calculated?",
+            "a": "For selection-based programs, it's the number of people who have applied so far divided by the number of seats. The \"expected competition ratio\" shown before applications open is based on how many people saved the program, so it may differ from the actual ratio."
+          },
+          "selectionTypes": {
+            "q": "What's the difference between first-come, first-served and selection-based?",
+            "a": "First-come, first-served programs are confirmed right away in the order people apply. Selection-based programs choose participants after applications close, using published scoring criteria."
+          },
+          "waitlist": {
+            "q": "When does my waitlist number change?",
+            "a": "It moves up one place when someone ahead of you cancels or doesn't confirm within {confirmHours} hours. We'll send you a notification when it's your turn."
+          },
+          "selected": {
+            "q": "What do I do if I'm selected?",
+            "a": "Please tap \"Confirm\" within {confirmHours} hours. After that, your spot goes to the next person on the waitlist."
+          },
+          "selectiveLimit": {
+            "q": "How many selection-based programs can I apply to?",
+            "a": "Up to {selectiveLimit} at a time. There's no limit for first-come, first-served programs. You can't confirm programs whose dates overlap."
+          },
+          "cancel": {
+            "q": "Until when can I cancel?",
+            "a": "You can cancel freely up to {cancelDays} days before the start. If you don't attend without letting us know, your next selection-based application is paused once."
+          },
+          "myScore": {
+            "q": "Where can I see my selection score?",
+            "a": "You can see your score for each item in My applications. Other people's scores and lists are never shared."
+          },
+          "checkinRequired": {
+            "q": "Do I have to do check-ins?",
+            "a": "No, it's up to you. Check-ins make your recommendations more accurate, and they also count toward the participation item in selection scores."
+          },
+          "checkinVisibility": {
+            "q": "Who sees my check-in answers?",
+            "a": "Only your counselor. Your wellbeing answers aren't visible to administrators either."
+          },
+          "stopContact": {
+            "q": "I'd like to stop being contacted",
+            "a": "In Settings, you can turn off consent for notifications and counselor contact."
+          },
+          "employed": {
+            "q": "I got a job",
+            "a": "Let us know with \"Share your job news\" on the home screen. Once your counselor confirms it, you'll be taken off the support list."
+          },
+          "withdraw": {
+            "q": "What happens to my information if I delete my account?",
+            "a": "Under our operating policy, we erase personal information like your name and contact details and keep only anonymous statistics."
+          }
+        },
+        "links": {
+          "settings": "Go to Settings",
+          "employment": "Share your job news",
+          "applications": "View my applications"
+        }
+      }
+    }
+  }
+}

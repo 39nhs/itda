@@ -17,7 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ActionForm, SubmitButton } from "@/components/staff-ops/action-form";
 import { submitResultAppealAction } from "@/lib/exceptions/actions";
-import { t } from "@/lib/i18n";
+import { useT } from "@/lib/i18n-client";
 
 const P = "graduate.exceptions.resultAppeal";
 
@@ -28,6 +28,7 @@ export function ResultAppealDialog({
   applicationId: string;
   programTitle: string;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const reasonId = useId();
   return (

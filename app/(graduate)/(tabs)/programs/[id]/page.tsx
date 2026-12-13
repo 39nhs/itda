@@ -19,20 +19,26 @@ import { requireRole } from "@/lib/auth";
 import { getProgramDetail } from "@/lib/data/programs";
 import { formatKstDate, formatKstDateTime } from "@/lib/datetime";
 import { isUuid } from "@/lib/security/validation";
-import { t, type MessageKey } from "@/lib/i18n";
+import { koT, type MessageKey } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 import { cancelDeadline } from "@/lib/programs/applications";
 import { selectionWeightsOrDefault, scoreRuleRows } from "@/lib/programs/rules";
 import { eligibilityRuleTexts } from "@/lib/programs/view";
 import { formatRatio } from "@/lib/scoring/competition";
 
-const title = t("graduate.pages.programDetail.title");
-
-export const metadata: Metadata = { title };
+export const metadata: Metadata = {
+  title: koT("graduate.pages.programDetail.title"),
+};
 
 type Params = Promise<{ id: string }>;
 
 /** 프로그램 상세: 일정, 자격, 선발 방식, 선발 점수 공개 규칙, 지난 회차 경쟁률·커트라인, 추천 이유, 담기·신청 버튼 */
-export default function ProgramDetailPage({ params }: { params: Params }) {
+export default async function ProgramDetailPage({
+  params,
+}: {
+  params: Params;
+}) {
+  const t = await getT();
   return (
     <div className="flex flex-col gap-5">
       <Link
@@ -42,7 +48,7 @@ export default function ProgramDetailPage({ params }: { params: Params }) {
         <ChevronLeft aria-hidden className="size-4" />
         {t("graduate.programs.detail.back")}
       </Link>
-      <Suspense fallback={<ListSkeleton count={2} />}>
+      <Suspense fallback={<ListSkeleton count={2} t={t} />}>
         <DetailContent params={params} />
       </Suspense>
     </div>
@@ -87,12 +93,14 @@ async function DetailContent({ params }: { params: Params }) {
   if (!isUuid(id)) notFound();
   const data = await getProgramDetail(user.id, id);
   if (!data) notFound();
+  const t = await getT();
 
   const { card, prevProgram, rules } = data;
   const { program, stats, recommendation } = card;
   const notSet = t("graduate.programs.detail.notSet");
-  const when = (v: string | null) => (v ? formatKstDateTime(v) : notSet);
-  const eligibilityTexts = eligibilityRuleTexts(program.eligibility);
+  const when = (v: string | null) =>
+    v ? formatKstDateTime(v, t.locale) : notSet;
+  const eligibilityTexts = eligibilityRuleTexts(program.eligibility, t);
   const separator = t("graduate.programs.eligibility.separator");
   const selective = program.selection_type !== "first_come";
   const freeCancelUntil = cancelDeadline(program, rules.cancelDeadlineDays);
@@ -180,14 +188,17 @@ async function DetailContent({ params }: { params: Params }) {
           <Row term={t("graduate.programs.detail.period")}>
             {program.starts_at
               ? t("graduate.programs.detail.periodValue", {
-                  start: formatKstDate(program.starts_at),
-                  end: formatKstDate(program.ends_at ?? program.starts_at),
+                  start: formatKstDate(program.starts_at, t.locale),
+                  end: formatKstDate(
+                    program.ends_at ?? program.starts_at,
+                    t.locale,
+                  ),
                 })
               : notSet}
           </Row>
           {freeCancelUntil != null ? (
             <Row term={t("graduate.programs.detail.cancelDeadline")}>
-              {formatKstDateTime(freeCancelUntil)}
+              {formatKstDateTime(freeCancelUntil, t.locale)}
             </Row>
           ) : null}
           {program.location ? (
@@ -286,6 +297,7 @@ async function DetailContent({ params }: { params: Params }) {
             <tbody>
               {scoreRuleRows(
                 selectionWeightsOrDefault(rules.selectionWeights),
+                t,
               ).map((row) => (
                 <tr key={row.label} className="border-b last:border-b-0">
                   <th scope="row" className="py-2 pr-2 text-left font-normal">
@@ -314,7 +326,7 @@ async function DetailContent({ params }: { params: Params }) {
               <li className="text-muted-foreground">
                 {t("graduate.programs.detail.prevProgram", {
                   title: prevProgram.title,
-                  date: formatKstDate(prevProgram.apply_opens_at),
+                  date: formatKstDate(prevProgram.apply_opens_at, t.locale),
                 })}
               </li>
             ) : null}

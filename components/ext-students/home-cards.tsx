@@ -5,16 +5,21 @@ import { GraduationCap, HandCoins } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { formatKstDate } from "@/lib/datetime";
-import { t } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 import type { PreGraduateStatus } from "@/lib/students";
 
 const linkClass =
   "inline-flex min-h-11 w-fit items-center rounded-md text-sm font-semibold text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50";
 
 /** 예비 졸업생 카드: 학위수여일 전환 안내 + (1개월 전부터) 진로 확인 */
-export function PreGraduateCard({ status }: { status: PreGraduateStatus }) {
+export async function PreGraduateCard({
+  status,
+}: {
+  status: PreGraduateStatus;
+}) {
+  const t = await getT();
   const date = status.gradDate
-    ? formatKstDate(`${status.gradDate}T00:00:00+09:00`)
+    ? formatKstDate(`${status.gradDate}T00:00:00+09:00`, t.locale)
     : null;
   return (
     <section
@@ -62,7 +67,8 @@ export function PreGraduateCard({ status }: { status: PreGraduateStatus }) {
 }
 
 /** 외부 지원 제도 바로가기 */
-export function PoliciesHomeLink() {
+export async function PoliciesHomeLink() {
+  const t = await getT();
   return (
     <section
       aria-labelledby="home-policies"

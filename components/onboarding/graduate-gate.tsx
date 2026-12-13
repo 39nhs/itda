@@ -4,7 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { hasNoCheckin } from "@/lib/data/onboarding";
-import { t } from "@/lib/i18n";
+import { getT } from "@/lib/i18n-server";
 
 /**
  * 졸업생 앱 화면(하단 탭 묶음)의 역할 확인. requireRole(["graduate"])과 같은 규칙이다.
@@ -36,7 +36,8 @@ export async function GraduateGate({
   );
 }
 
-function CheckinBanner() {
+async function CheckinBanner() {
+  const t = await getT();
   return (
     <Link
       href="/checkin?from=home"

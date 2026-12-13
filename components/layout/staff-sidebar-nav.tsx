@@ -1,15 +1,22 @@
 "use client";
 
 import {
+  Building2,
   ChartColumn,
   ClipboardCheck,
   FileBarChart,
+  FileChartColumn,
+  FileText,
   FolderKanban,
   HandCoins,
+  HeartHandshake,
   LayoutDashboard,
+  ListChecks,
+  Plug,
   Send,
   Server,
   ShieldAlert,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
@@ -78,6 +85,14 @@ const ITEMS: (NavItem & { icon: LucideIcon; roles: Role[] })[] = [
     icon: HandCoins,
     roles: ["admin"],
   },
+  // 확장 B~D (합칠 때 등록)
+  { href: "/staff/reviews", labelKey: "staff.nav.reviews", icon: FileText, roles: STAFF },
+  { href: "/staff/interview-bank", labelKey: "staff.nav.interviewBank", icon: ListChecks, roles: ["admin"] },
+  { href: "/staff/groups", labelKey: "staff.nav.groups", icon: Users, roles: STAFF },
+  { href: "/staff/mentoring", labelKey: "staff.nav.mentoring", icon: HeartHandshake, roles: STAFF },
+  { href: "/staff/partners", labelKey: "staff.nav.partners", icon: Building2, roles: ["admin"] },
+  { href: "/staff/integrations", labelKey: "staff.nav.integrations", icon: Plug, roles: ["admin"] },
+  { href: "/staff/outcome-report", labelKey: "staff.nav.outcome", icon: FileChartColumn, roles: ["admin"] },
   {
     href: "/staff/system",
     labelKey: "staff.nav.system",

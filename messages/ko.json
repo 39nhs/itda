@@ -25,7 +25,8 @@
       "subLabel": "보조 메뉴",
       "notifications": "알림함",
       "settings": "설정",
-      "help": "도움말"
+      "help": "도움말",
+      "more": "더 보기"
     },
     "landing": {
       "eyebrow": "졸업생을 위한 학교 취업 지원",
@@ -64,18 +65,76 @@
       "checkinBanner": "체크인을 마치면 맞춤 추천이 열려요"
     },
     "pages": {
-      "signup": { "title": "가입·동의" },
-      "checkin": { "title": "3분 체크인" },
-      "home": { "title": "홈" },
-      "programs": { "title": "프로그램" },
-      "programDetail": { "title": "프로그램 상세" },
-      "apply": { "title": "신청" },
-      "applications": { "title": "내 신청 현황" },
-      "counsel": { "title": "상담 예약" },
-      "employment": { "title": "취업 소식 알리기" },
-      "notifications": { "title": "알림함" },
-      "settings": { "title": "설정" },
-      "help": { "title": "도움말" }
+      "signup": {
+        "title": "가입·동의"
+      },
+      "checkin": {
+        "title": "3분 체크인"
+      },
+      "home": {
+        "title": "홈"
+      },
+      "programs": {
+        "title": "프로그램"
+      },
+      "programDetail": {
+        "title": "프로그램 상세"
+      },
+      "apply": {
+        "title": "신청"
+      },
+      "applications": {
+        "title": "내 신청 현황"
+      },
+      "counsel": {
+        "title": "상담 예약"
+      },
+      "employment": {
+        "title": "취업 소식 알리기"
+      },
+      "notifications": {
+        "title": "알림함"
+      },
+      "settings": {
+        "title": "설정"
+      },
+      "help": {
+        "title": "도움말"
+      }
+    },
+    "more": {
+      "title": "더 보기",
+      "intro": "준비를 도와주는 다른 기능이에요. 필요한 것만 골라 쓰세요.",
+      "items": {
+        "documents": {
+          "title": "서류 준비",
+          "desc": "이력서·자기소개서를 저장하고 첨삭을 신청해요"
+        },
+        "interview": {
+          "title": "모의면접",
+          "desc": "혼자 연습하거나 상담사와 모의면접을 해요"
+        },
+        "groups": {
+          "title": "스터디 그룹",
+          "desc": "같은 직무를 준비하는 사람들과 함께해요"
+        },
+        "progress": {
+          "title": "내 진행",
+          "desc": "이번 주 할 일과 지금까지 한 일을 봐요"
+        },
+        "mentoring": {
+          "title": "동문 멘토링",
+          "desc": "먼저 취업한 선배와 30분 이야기해요"
+        },
+        "policies": {
+          "title": "외부 지원사업",
+          "desc": "받을 수 있는 정부·지자체 지원을 찾아봐요"
+        },
+        "followup": {
+          "title": "회사 생활 체크",
+          "desc": "입사 뒤 짧게 근황을 알려 주세요"
+        }
+      }
     }
   },
   "staff": {
@@ -86,17 +145,40 @@
       "outreach": "일괄 연락",
       "programs": "프로그램·공고 관리",
       "stats": "통계",
-      "system": "시스템"
+      "system": "시스템",
+      "reviews": "첨삭 대기열",
+      "interviewBank": "질문 은행",
+      "groups": "스터디 그룹",
+      "mentoring": "동문 멘토링",
+      "partners": "기업 파트너",
+      "integrations": "연동 상태",
+      "outcome": "성과 보고서"
     },
     "pages": {
-      "dashboard": { "title": "대시보드" },
-      "graduateDetail": { "title": "졸업생 상세" },
-      "counseling": { "title": "상담 기록" },
-      "outreach": { "title": "일괄 연락" },
-      "selection": { "title": "선발 관리" },
-      "programs": { "title": "프로그램·공고 관리" },
-      "stats": { "title": "통계" },
-      "system": { "title": "시스템" }
+      "dashboard": {
+        "title": "대시보드"
+      },
+      "graduateDetail": {
+        "title": "졸업생 상세"
+      },
+      "counseling": {
+        "title": "상담 기록"
+      },
+      "outreach": {
+        "title": "일괄 연락"
+      },
+      "selection": {
+        "title": "선발 관리"
+      },
+      "programs": {
+        "title": "프로그램·공고 관리"
+      },
+      "stats": {
+        "title": "통계"
+      },
+      "system": {
+        "title": "시스템"
+      }
     }
   }
 }

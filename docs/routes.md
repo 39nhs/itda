@@ -92,3 +92,21 @@
 - 로그인 없이 볼 수 있는 경로: `/`, `/login`, `/signup`, `/help`, `/auth/*`, `/api/*`(예약 작업은 `CRON_SECRET`으로 따로 확인). 나머지는 세션이 없으면 `/login?next=원래경로`로 보낸다.
 - Supabase 환경변수가 없으면(빌드, Supabase 없는 미리보기) 확인 없이 통과시킨다.
 - 역할(졸업생·상담사·관리자) 확인은 proxy가 아니라 서버 레이아웃·서버 액션·RLS에서 한다 (다음 단계).
+
+## 확장 B~D 경로 (6차)
+
+| 경로 | 화면 | 사용자 | 상태 |
+| --- | --- | --- | --- |
+| `/more` | 더 보기 (확장 기능 입구) | 졸업생 | 완료 |
+| `/documents` · `/documents/resume/[id]` · `/documents/essays` | 서류 준비·첨삭 신청 (X6) | 졸업생 | 완료 |
+| `/interview` · `/interview/[sessionId]` | 모의면접 (X6) | 졸업생 | 완료 |
+| `/staff/reviews` · `/staff/reviews/[id]` | 첨삭 대기열 (X6) | 상담사·관리자 | 완료 |
+| `/staff/interview-bank` | 면접 질문 은행 (X6) | 관리자 | 완료 |
+| `/groups` · `/groups/[id]` · `/me/progress` | 스터디 그룹·내 진행 (X7) | 졸업생 | 완료 |
+| `/staff/groups` | 스터디 그룹 현황 (X7) | 상담사·관리자 | 완료 |
+| `/partner/dashboard` · `/partner/postings` · `/partner/applicants` · `/partner/interviews` | 기업 파트너 포털 (X11) | 기업 담당자 | 완료 |
+| `/staff/partners` | 협약 기업·공고 검토 (X11) | 관리자 | 완료 |
+| `/mentoring` · `/mentoring/[mentorId]` · `/mentoring/requests` · `/mentoring/me` · `/mentoring/me/certificate` | 동문 멘토링 (X12) | 졸업생 | 완료 (기능 스위치) |
+| `/staff/mentoring` | 멘토 승인·신고 검토 (X12) | 상담사·관리자 | 완료 |
+| `/staff/integrations` | 외부 연동 상태 (X2·X9·X10) | 관리자 | 완료 (어댑터 자리) |
+| `/staff/outcome-report` | 성과 분석 보고서 | 관리자 | 완료 |

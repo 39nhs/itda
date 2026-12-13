@@ -25,7 +25,8 @@
       "subLabel": "More menu",
       "notifications": "Notifications",
       "settings": "Settings",
-      "help": "Help"
+      "help": "Help",
+      "more": "More"
     },
     "landing": {
       "eyebrow": "Career support for graduates",
@@ -64,18 +65,76 @@
       "checkinBanner": "Finish your check-in to unlock personalized recommendations"
     },
     "pages": {
-      "signup": { "title": "Sign up and consent" },
-      "checkin": { "title": "3-minute check-in" },
-      "home": { "title": "Home" },
-      "programs": { "title": "Programs" },
-      "programDetail": { "title": "Program details" },
-      "apply": { "title": "Apply" },
-      "applications": { "title": "My applications" },
-      "counsel": { "title": "Book counseling" },
-      "employment": { "title": "Share your job news" },
-      "notifications": { "title": "Notifications" },
-      "settings": { "title": "Settings" },
-      "help": { "title": "Help" }
+      "signup": {
+        "title": "Sign up and consent"
+      },
+      "checkin": {
+        "title": "3-minute check-in"
+      },
+      "home": {
+        "title": "Home"
+      },
+      "programs": {
+        "title": "Programs"
+      },
+      "programDetail": {
+        "title": "Program details"
+      },
+      "apply": {
+        "title": "Apply"
+      },
+      "applications": {
+        "title": "My applications"
+      },
+      "counsel": {
+        "title": "Book counseling"
+      },
+      "employment": {
+        "title": "Share your job news"
+      },
+      "notifications": {
+        "title": "Notifications"
+      },
+      "settings": {
+        "title": "Settings"
+      },
+      "help": {
+        "title": "Help"
+      }
+    },
+    "more": {
+      "title": "More",
+      "intro": "Other tools that can help you prepare. Use only what you need.",
+      "items": {
+        "documents": {
+          "title": "Documents",
+          "desc": "Save your resume and cover letters and request feedback"
+        },
+        "interview": {
+          "title": "Mock interview",
+          "desc": "Practice on your own or with a counselor"
+        },
+        "groups": {
+          "title": "Study groups",
+          "desc": "Prepare together with people aiming for the same job"
+        },
+        "progress": {
+          "title": "My progress",
+          "desc": "See this week's to-dos and what you've done so far"
+        },
+        "mentoring": {
+          "title": "Alumni mentoring",
+          "desc": "Talk for 30 minutes with a graduate who already got a job"
+        },
+        "policies": {
+          "title": "Government support",
+          "desc": "Find national and local support you may be eligible for"
+        },
+        "followup": {
+          "title": "Work check-in",
+          "desc": "Tell us briefly how things are going after you start"
+        }
+      }
     }
   }
 }

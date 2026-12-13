@@ -1,6 +1,7 @@
 import {
   Bell,
   CircleQuestionMark,
+  LayoutGrid,
   Settings,
   type LucideIcon,
 } from "lucide-react";
@@ -18,6 +19,8 @@ const SUB_MENU: { href: string; labelKey: MessageKey; icon: LucideIcon }[] = [
   },
   { href: "/settings", labelKey: "graduate.nav.settings", icon: Settings },
   { href: "/help", labelKey: "graduate.nav.help", icon: CircleQuestionMark },
+  // 확장 기능 모음 (서류·모의면접·스터디·멘토링·외부 지원사업 등)
+  { href: "/more", labelKey: "graduate.nav.more", icon: LayoutGrid },
 ];
 
 /**

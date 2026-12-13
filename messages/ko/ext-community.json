@@ -1,1 +1,319 @@
-{}
+{
+  "graduate": {
+    "community": {
+      "pages": {
+        "groups": "스터디 그룹",
+        "groupDetail": "스터디 그룹",
+        "progress": "내 진행"
+      },
+      "common": {
+        "loadError": "불러오지 못했어요. 잠시 뒤 다시 열어 주세요.",
+        "saving": "저장하는 중…"
+      },
+      "kind": {
+        "job_study": "직무 스터디",
+        "interview_study": "면접 스터디",
+        "cert_study": "자격증 스터디",
+        "life_share": "근황 나눔"
+      },
+      "kindHint": {
+        "job_study": "예: 공기업 NCS 같이 풀기",
+        "interview_study": "서로 질문하고 답해 보기",
+        "cert_study": "같은 자격증 함께 준비하기",
+        "life_share": "한 주 근황을 짧게 나누기"
+      },
+      "region": {
+        "daegu_gyeongbuk": "대구·경북",
+        "capital": "수도권",
+        "other": "기타 지역",
+        "online": "온라인"
+      },
+      "groups": {
+        "intro": "같은 길을 준비하는 {min}~{max}명이 일주일에 한 번 출석하며 함께 가요. 대화는 그룹이 쓰는 메신저에서 하고, 여기서는 모집과 출석만 해요.",
+        "mine": {
+          "title": "내 그룹",
+          "empty": "아직 들어간 그룹이 없어요.",
+          "pending": "개설자 승인을 기다리는 중",
+          "declined": "이번에는 함께하지 못하게 됐어요. 다른 그룹도 둘러보세요.",
+          "attended": "이번 주 출석했어요",
+          "notAttended": "이번 주 출석 전",
+          "dormant": "쉬는 중 · 계속할지 답해 주세요",
+          "owner": "내가 만든 그룹"
+        },
+        "suggest": {
+          "title": "나에게 맞을 것 같은 그룹",
+          "body": "최근 체크인의 희망 직무와 지역을 보고 골랐어요.",
+          "reason_job": "희망 직무가 같아요",
+          "reason_region": "지역이 같아요"
+        },
+        "browse": {
+          "title": "함께할 그룹 찾기",
+          "filter": "유형",
+          "all": "전체",
+          "apply": "보기",
+          "empty": "지금 모집 중인 그룹이 없어요. 직접 만들어 보세요."
+        },
+        "card": {
+          "members": "{count}/{capacity}명",
+          "full": "정원이 찼어요",
+          "public": "공개 · 바로 가입",
+          "private": "비공개 · 개설자 승인",
+          "view": "자세히 보기"
+        },
+        "create": {
+          "title": "그룹 만들기",
+          "open": "새 그룹 만들기",
+          "name": "그룹 이름",
+          "namePlaceholder": "예: 공기업 NCS 아침반",
+          "kind": "그룹 유형",
+          "visibility": "가입 방식",
+          "public": "공개: 누구나 바로 가입",
+          "private": "비공개: 내가 승인한 사람만",
+          "capacity": "정원",
+          "capacityHint": "나를 포함한 인원이에요.",
+          "capacityOption": "{count}명",
+          "job": "준비하는 직무 (선택)",
+          "region": "모이는 곳 (선택)",
+          "none": "정하지 않음",
+          "description": "소개 (선택)",
+          "descriptionPlaceholder": "예: 평일 아침 7시에 각자 풀고 주말에 메신저로 답 맞춰 봐요.",
+          "messenger": "그룹 메신저 주소 (선택)",
+          "messengerHint": "멤버에게만 보여요. https://로 시작하는 주소를 넣어 주세요.",
+          "submit": "그룹 만들기",
+          "done": "그룹을 만들었어요."
+        },
+        "profile": {
+          "title": "그룹에서 보일 내 정보",
+          "nickname": "닉네임 (선택)",
+          "nicknameHint": "적으면 실명 대신 닉네임이 보여요.",
+          "showDept": "학과 보이기",
+          "showGradYear": "졸업연도 보이기",
+          "hiddenNote": "고르지 않으면 학과와 졸업연도는 보이지 않아요.",
+          "save": "내 정보 저장",
+          "saved": "저장했어요."
+        },
+        "join": {
+          "public": "가입하기",
+          "private": "가입 신청하기",
+          "joined": "그룹에 들어왔어요.",
+          "requested": "개설자에게 신청을 보냈어요. 승인되면 알려 드릴게요."
+        },
+        "detail": {
+          "back": "그룹 목록으로",
+          "notMember": "멤버가 되면 출석과 진행 상황을 함께 볼 수 있어요.",
+          "pendingNotice": "개설자 승인을 기다리고 있어요.",
+          "disbanded": "해산한 그룹이에요.",
+          "members": "멤버",
+          "owner": "개설자",
+          "me": "나",
+          "attended": "이번 주 출석",
+          "notAttended": "이번 주 아직",
+          "messenger": "그룹 메신저",
+          "messengerOpen": "메신저 열기",
+          "messengerNone": "등록된 메신저 주소가 없어요.",
+          "dept": "{dept}",
+          "gradYear": "{year}년 졸업"
+        },
+        "checkin": {
+          "title": "이번 주 출석",
+          "body": "이번 주 진행 상황을 한 줄로 남겨 주세요. 비워 둬도 출석돼요.",
+          "label": "한 줄 진행 상황 (선택)",
+          "placeholder": "예: NCS 모듈 2까지 풀었어요",
+          "submit": "출석하기",
+          "update": "한 줄 다시 남기기",
+          "done": "출석했어요."
+        },
+        "weeks": {
+          "title": "최근 4주 기록",
+          "week": "{date} 주",
+          "empty": "아직 출석 기록이 없어요. 이번 주 첫 출석을 남겨 보세요.",
+          "attendedOnly": "출석"
+        },
+        "pending": {
+          "title": "가입 신청",
+          "approve": "함께하기",
+          "decline": "이번에는 어려워요",
+          "approved": "멤버로 받았어요.",
+          "declined": "신청을 정리했어요.",
+          "requestedAt": "{date} 신청"
+        },
+        "dormant": {
+          "title": "한동안 출석이 없었어요",
+          "body": "출석 기록이 없어 그룹이 쉬는 중으로 바뀌었어요. 계속할지 멤버의 생각을 물어요. 한 명이라도 계속하거나 출석하면 다시 활동해요.",
+          "keep": "계속할게요",
+          "disband": "해산해도 괜찮아요",
+          "votes": "해산 답 {votes}명 / 멤버 {members}명",
+          "voted": "해산에 답했어요. 멤버 절반을 넘으면 해산돼요.",
+          "kept": "다시 함께해요."
+        },
+        "leave": {
+          "button": "그룹 나가기",
+          "cancel": "신청 취소",
+          "confirm": "이 그룹에서 나갈까요?",
+          "done": "그룹에서 나왔어요."
+        }
+      },
+      "goals": {
+        "title": "이번 주 할 일",
+        "body": "이번 주에 해 볼 일을 1~{max}개 골라 보세요. 작은 것도 좋아요.",
+        "code": {
+          "view_postings": "채용공고 3개 보기",
+          "write_essay": "자기소개서 1개 쓰기",
+          "update_resume": "이력서 한 번 다듬기",
+          "apply_one": "한 곳에 지원하기",
+          "practice_interview": "면접 연습 1번 하기",
+          "browse_programs": "프로그램 둘러보기",
+          "study_plan": "공부 계획 하나 지키기",
+          "take_rest": "충분히 쉬기"
+        },
+        "custom": "직접 쓰기 (선택)",
+        "customPlaceholder": "예: 포트폴리오 정리",
+        "chosen": "{count}/{max}개 골랐어요",
+        "save": "이번 주 할 일 정하기",
+        "saved": "이번 주 할 일을 정했어요.",
+        "current": "이번 주에 하기로 한 일",
+        "none": "아직 이번 주 할 일을 정하지 않았어요.",
+        "change": "바꾸기",
+        "check": {
+          "title": "지난주 할 일, 어땠나요?",
+          "body": "해낸 것에 표시해 주세요. 못 한 것이 있어도 괜찮아요.",
+          "submit": "기록하기",
+          "done": "기록했어요. 이번 주도 천천히 해 봐요."
+        },
+        "doneMark": "했어요"
+      },
+      "streak": {
+        "months": "체크인 {count}개월째 이어 가는 중"
+      },
+      "progress": {
+        "intro": "내가 해 온 일을 시간순으로 모았어요. 나만 보는 화면이에요.",
+        "badges": {
+          "title": "배지",
+          "first_checkin": "첫 체크인",
+          "first_application": "첫 신청",
+          "first_counseling": "첫 상담",
+          "first_completion": "첫 수료",
+          "notYet": "아직"
+        },
+        "timeline": {
+          "title": "내가 한 일",
+          "empty": "체크인을 하면 여기에 기록이 쌓여요.",
+          "checkin": "체크인",
+          "application": "프로그램 신청: {title}",
+          "applicationNoTitle": "프로그램 신청",
+          "completed": "수료: {title}",
+          "counseling": "상담",
+          "counselingBooked": "상담 예약",
+          "review": "서류 첨삭 요청"
+        },
+        "cheers": {
+          "title": "상담사 응원 메시지",
+          "from": "{name} 상담사",
+          "fromNoName": "담당 상담사",
+          "completion": "수료 축하",
+          "interview": "면접 응원"
+        }
+      },
+      "home": {
+        "title": "나의 작은 걸음",
+        "progressLink": "내 진행 보기",
+        "groupsLink": "스터디 그룹",
+        "cheerTitle": "상담사 응원이 왔어요"
+      },
+      "errors": {
+        "not_authenticated": "다시 로그인해 주세요.",
+        "forbidden": "이 계정으로는 쓸 수 없는 기능이에요.",
+        "forbidden_approval": "가입 확인이 끝나면 쓸 수 있어요.",
+        "not_registered": "가입을 먼저 마쳐 주세요.",
+        "invalid_input": "입력한 내용을 다시 확인해 주세요.",
+        "not_found": "그룹을 찾을 수 없어요.",
+        "group_full": "정원이 다 찼어요.",
+        "group_closed": "지금은 들어갈 수 없는 그룹이에요.",
+        "group_limit": "그룹은 한 번에 {limit}개까지 함께할 수 있어요.",
+        "not_member": "그룹 멤버만 할 수 있어요.",
+        "not_owner": "개설자만 할 수 있어요.",
+        "not_dormant": "이미 다시 활동 중인 그룹이에요.",
+        "not_eligible": "지금은 할 수 없어요.",
+        "invalid_state": "이미 기록을 마친 주예요.",
+        "unknown": "잠시 뒤 다시 시도해 주세요.",
+        "field": {
+          "name": "그룹 이름은 2~40자로 적어 주세요.",
+          "capacity": "정원을 골라 주세요.",
+          "kind": "그룹 유형을 골라 주세요.",
+          "visibility": "가입 방식을 골라 주세요.",
+          "description": "소개는 300자까지 적을 수 있어요.",
+          "messenger_url": "https://로 시작하는 주소를 넣어 주세요.",
+          "nickname": "닉네임은 20자까지 적을 수 있어요.",
+          "progress": "한 줄은 100자까지 적을 수 있어요.",
+          "count": "할 일을 1~{max}개 골라 주세요.",
+          "custom": "직접 쓴 할 일은 40자까지 적을 수 있어요.",
+          "code": "목록에 있는 할 일을 골라 주세요."
+        }
+      }
+    }
+  },
+  "staff": {
+    "community": {
+      "nav": "스터디 그룹",
+      "groups": {
+        "title": "스터디 그룹",
+        "description": "그룹 목록과 활동 수만 보여요. 멤버 이름, 대화와 진행 상황 내용은 보지 않아요.",
+        "empty": "아직 만든 그룹이 없어요.",
+        "summary": "활동 {active} · 휴면 {dormant} · 해산 {disbanded}",
+        "col": {
+          "name": "그룹",
+          "kind": "유형",
+          "visibility": "가입 방식",
+          "status": "상태",
+          "members": "인원",
+          "pending": "승인 대기",
+          "attendance4w": "최근 4주 출석",
+          "attendanceTotal": "전체 출석",
+          "lastAttendance": "마지막 출석",
+          "createdAt": "만든 날"
+        },
+        "status": {
+          "active": "활동",
+          "dormant": "휴면",
+          "disbanded": "해산"
+        },
+        "visibility": {
+          "public": "공개",
+          "private": "비공개"
+        },
+        "members": "{count}/{capacity}명",
+        "none": "-"
+      },
+      "cheer": {
+        "title": "응원 메시지",
+        "description": "수료하거나 면접이 진행 중일 때 짧은 메시지를 보낼 수 있어요. 졸업생 알림과 내 진행 화면에 보여요.",
+        "occasion": "보낼 일",
+        "completion": "수료: {program}",
+        "interview": "면접 진행",
+        "body": "메시지",
+        "bodyHint": "{max}자까지 적을 수 있어요.",
+        "presets": {
+          "completion": "수료를 축하해요. 끝까지 해낸 것 자체가 큰 걸음이에요.",
+          "interview": "면접 잘 다녀오세요. 준비한 만큼 충분히 보여 줄 수 있을 거예요."
+        },
+        "send": "응원 메시지 보내기",
+        "sent": "응원 메시지를 보냈어요.",
+        "duplicate": "이 일에는 이미 메시지를 보냈어요. 같은 일에는 한 번만 보내요.",
+        "none": "지금은 보낼 일이 없어요. 프로그램을 수료했거나 면접이 진행 중일 때 보낼 수 있어요.",
+        "recent": "최근에 보낸 메시지",
+        "occasionLabel": {
+          "completion": "수료",
+          "interview": "면접"
+        },
+        "cheered": "보냄",
+        "errors": {
+          "forbidden": "담당 상담사만 보낼 수 있어요.",
+          "not_eligible": "지금은 보낼 일이 없어요.",
+          "invalid_input": "메시지를 1~{max}자로 적어 주세요.",
+          "unknown": "보내지 못했어요. 잠시 뒤 다시 시도해 주세요."
+        }
+      },
+      "loadError": "불러오지 못했어요. 잠시 뒤 다시 열어 주세요."
+    }
+  }
+}

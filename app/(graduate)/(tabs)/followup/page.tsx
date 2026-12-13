@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { MentorRegisterLink } from "@/components/mentoring/mentor-register-link";
 import { FollowupToggle } from "@/components/surveys/followup-toggle";
 import {
   SupportLoadError,
@@ -128,6 +129,9 @@ async function FollowupContent() {
         <p className="text-xs text-muted-foreground">
           {t("graduate.surveys.common.timezone")}
         </p>
+      ) : null}
+      {items.some((i) => i.mentorInterest === true) ? (
+        <MentorRegisterLink />
       ) : null}
 
       {employment ? (

@@ -10,6 +10,7 @@ import {
   regionLabel,
   selectionTypeLabel,
 } from "@/lib/programs/labels";
+import { InterviewQuestions } from "@/components/ext-ai/interview-questions";
 import { ProgramDetailLive } from "@/components/programs/program-detail-live";
 import { ListSkeleton } from "@/components/programs/skeletons";
 import { ProgramReviews } from "@/components/surveys/program-reviews";
@@ -151,6 +152,8 @@ async function DetailContent({ params }: { params: Params }) {
           <p className="text-sm whitespace-pre-line">{program.description}</p>
         </Section>
       ) : null}
+
+      <InterviewQuestions programId={program.id} />
 
       <Section
         id="schedule-title"

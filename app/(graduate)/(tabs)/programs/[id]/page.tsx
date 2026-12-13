@@ -13,6 +13,7 @@ import {
 import { ProgramDetailLive } from "@/components/programs/program-detail-live";
 import { ListSkeleton } from "@/components/programs/skeletons";
 import { ProgramReviews } from "@/components/surveys/program-reviews";
+import { PartnerApplySection } from "@/components/partners/partner-apply-section";
 import { requireRole } from "@/lib/auth";
 import { getProgramDetail } from "@/lib/data/programs";
 import { formatKstDate, formatKstDateTime } from "@/lib/datetime";
@@ -128,6 +129,11 @@ async function DetailContent({ params }: { params: Params }) {
       </header>
 
       <ProgramDetailLive card={card} serverNow={data.serverNow} />
+
+      {/* 확장 X11: 기업 공고면 기업 정보 제공 동의·면접 시간·결과 */}
+      <Suspense fallback={null}>
+        <PartnerApplySection programId={program.id} />
+      </Suspense>
 
       {recommendation?.reason ? (
         <Section

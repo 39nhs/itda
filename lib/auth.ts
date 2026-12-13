@@ -10,8 +10,8 @@ import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
-/** professor: 학과 교수·조교 (확장 X5). 학과 리포트(/staff/reports)만 쓴다. */
-export type Role = "graduate" | "counselor" | "admin" | "professor";
+/** professor: 학과 교수·조교 (확장 X5). 학과 리포트(/staff/reports)만 쓴다. partner: 기업 담당자 (확장 X11, /partner/*) */
+export type Role = "graduate" | "counselor" | "admin" | "professor" | "partner";
 
 export type CurrentUser = {
   id: string;
@@ -63,6 +63,7 @@ export async function requireUser(next?: string): Promise<CurrentUser> {
 export function homePathForRole(role: Role): string {
   if (role === "graduate") return "/home";
   if (role === "professor") return "/staff/reports";
+  if (role === "partner") return "/partner/dashboard";
   return "/staff/dashboard";
 }
 
@@ -85,3 +86,6 @@ export const STAFF_ROLES: Role[] = ["counselor", "admin"];
 
 /** 학과 리포트 화면(/staff/reports)을 쓰는 역할 */
 export const REPORT_ROLES: Role[] = ["admin", "professor"];
+
+/** 기업 포털(/partner/*)을 쓰는 역할 (확장 X11) */
+export const PARTNER_ROLES: Role[] = ["partner"];

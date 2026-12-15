@@ -7,6 +7,7 @@ import "server-only";
  * - 규칙 숫자(settings)만 졸업생이 RLS로 읽을 수 없어 service role로 정해 둔 키만 읽는다.
  * - `cookies()`를 읽으므로 부르는 컴포넌트는 `<Suspense>` 안에 둔다 (cacheComponents).
  */
+import { INBOX_VISIBLE_FILTER } from "@/lib/support/inbox";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -109,8 +110,9 @@ export async function getMyEmployments(
 export const NOTIFICATION_PAGE_SIZE = 50;
 
 /**
- * 알림함: 예약 시각이 지났고 건너뛰지(skipped) 않은 본인 알림, 최신순.
- * 건너뜀 = 본인이 끈 종류·연락 중단·취소된 상담의 리마인드 등이라 알림함에도 보이지 않는다.
+ * 알림함: 예약 시각이 지난 본인 알림, 최신순.
+ * 본인이 끈 종류·연락 중단·취소된 상담의 리마인드처럼 건너뛴 것은 보이지 않는다.
+ * 메일을 보낼 수단이 없어 건너뛴 것은 보인다 (lib/support/inbox.ts).
  * (mark_notifications_read의 안 읽은 수와 같은 기준)
  */
 export async function getMyNotifications(
@@ -122,7 +124,7 @@ export async function getMyNotifications(
     .from("notifications")
     .select("id, type, target_id, payload, scheduled_at, read_at")
     .eq("user_id", userId)
-    .neq("status", "skipped")
+    .or(INBOX_VISIBLE_FILTER)
     .lte("scheduled_at", now.toISOString())
     .order("scheduled_at", { ascending: false })
     .limit(NOTIFICATION_PAGE_SIZE);

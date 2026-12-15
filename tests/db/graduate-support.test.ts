@@ -1,4 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { JobDb } from "@/lib/jobs/db";
+import { dispatchDueNotifications } from "@/lib/notify/dispatch";
+import { createResendSender } from "@/lib/notify/resend";
+import { DELIVERY_SKIP_REASONS } from "@/lib/support/inbox";
 import { PREF_TYPES } from "@/lib/support/prefs";
 import { createTestDb, type TestDb } from "./harness";
 import { createGraduate, createStaff } from "./fixtures";
@@ -24,21 +28,52 @@ async function grad() {
 async function addNotification(
   userId: string,
   type: string,
-  opts: { status?: string; minutesFromNow?: number; targetId?: string } = {},
+  opts: {
+    status?: string;
+    reason?: string;
+    minutesFromNow?: number;
+    targetId?: string;
+  } = {},
 ) {
   const [{ id }] = await t.sql<{ id: string }>(
-    `insert into public.notifications (user_id, type, target_id, status, scheduled_at)
-     values ($1, $2, $3, $4, now() + make_interval(mins => $5)) returning id`,
+    `insert into public.notifications (user_id, type, target_id, status, scheduled_at, status_reason)
+     values ($1, $2, $3, $4, now() + make_interval(mins => $5), $6) returning id`,
     [
       userId,
       type,
       opts.targetId ?? `${type}:${Math.random()}`,
       opts.status ?? "sent",
       opts.minutesFromNow ?? -5,
+      opts.reason ?? null,
     ],
   );
   return id;
 }
+
+/** 발송 작업이 쓰는 RPC 창구를 PGlite에 붙인다 (행을 돌려주는 함수는 배열, 나머지는 값 하나) */
+const ROW_FUNCTIONS = [
+  "claim_due_notifications",
+  "notification_template_overrides",
+];
+const jobDb: JobDb = {
+  async rpc<R>(fn: string, args: Record<string, unknown> = {}) {
+    const named = Object.keys(args)
+      .map((key, i) => key + " => $" + (i + 1))
+      .join(", ");
+    const invoke = "public." + fn + "(" + named + ")";
+    const params = Object.values(args);
+    if (ROW_FUNCTIONS.includes(fn))
+      return (await t.asService("select * from " + invoke, params)) as R;
+    const rows = await t.asService<{ r: unknown }>(
+      "select " + invoke + " as r",
+      params,
+    );
+    return rows[0]?.r as R;
+  },
+  async insert() {
+    throw new Error("쓰지 않음");
+  },
+};
 
 beforeAll(async () => {
   t = await createTestDb();
@@ -206,6 +241,54 @@ describe("mark_notifications_read", () => {
     await addNotification(g, "checkin_reminder", { status: "skipped" });
     const r = await call(t, g, "mark_notifications_read($1)", [[]]);
     expect(r).toEqual({ updated: 0, unread: 1 });
+  });
+
+  it("메일을 보낼 수단이 없어 건너뛴 알림은 알림함에 남는다", async () => {
+    const g = await grad();
+    for (const reason of DELIVERY_SKIP_REASONS)
+      await addNotification(g, "waitlist_promoted", {
+        status: "skipped",
+        reason,
+      });
+    const r = await call(t, g, "mark_notifications_read($1)", [[]]);
+    expect(r).toEqual({ updated: 0, unread: DELIVERY_SKIP_REASONS.length });
+  });
+
+  it("본인이 껐거나 기한이 지나 건너뛴 알림은 계속 숨긴다", async () => {
+    const g = await grad();
+    for (const reason of [
+      "pref_off",
+      "contact_stopped",
+      "closed",
+      "no_consent",
+      "expired",
+      "inactive",
+    ])
+      await addNotification(g, "checkin_reminder", {
+        status: "skipped",
+        reason,
+      });
+    const r = await call(t, g, "mark_notifications_read($1)", [[]]);
+    expect(r).toEqual({ updated: 0, unread: 0 });
+  });
+
+  it("메일 키 없이 발송 작업이 돌아도 대기 승격 알림이 남는다", async () => {
+    const g = await grad();
+    const id = await addNotification(g, "waitlist_promoted", {
+      status: "pending",
+    });
+    await dispatchDueNotifications({
+      db: jobDb,
+      sender: createResendSender({ apiKey: null, from: "a", appEnv: "local" }),
+      appUrl: "http://localhost:3000",
+    });
+    const [row] = await t.sql<{ status: string; status_reason: string }>(
+      `select status, status_reason from public.notifications where id = $1`,
+      [id],
+    );
+    expect(row).toEqual({ status: "skipped", status_reason: "no_api_key" });
+    const r = await call(t, g, "mark_notifications_read($1)", [[]]);
+    expect(r.unread).toBe(1);
   });
 
   it("로그인하지 않으면 부를 수 없다", async () => {

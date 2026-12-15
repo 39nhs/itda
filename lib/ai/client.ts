@@ -5,11 +5,22 @@ import type {
   BetaMessage,
   MessageCreateParamsNonStreaming,
 } from "@anthropic-ai/sdk/resources/beta/messages/messages";
+import { EXAMPLE_MODEL } from "./example";
+import { createLocalMessage } from "./local";
+import { findMock } from "./mock";
+import {
+  DEFAULT_LOCAL_TIMEOUT_MS,
+  localConfigFromEnv,
+  resolveProvider,
+  resolveTimeoutMs,
+  type AiProvider,
+} from "./provider";
 import { findPii, type PseudonymizeOptions } from "./pseudonymize";
 
 /**
- * Claude 호출 래퍼 (계획서 "AI 처리 흐름" 3~4번).
+ * AI 호출 래퍼 (계획서 "AI 처리 흐름" 3~4번). 모든 AI 기능이 이 함수 하나를 지난다.
  *
+ * - 어떤 모델로 보낼지는 AI_PROVIDER가 정한다 (provider.ts). 어느 쪽이든 개인정보 검사를 먼저 거친다.
  * - 서버 전용. 브라우저 코드에서 import하면 빌드가 실패한다(server-only).
  * - 예외를 던지지 않는다. 키가 없거나, 개인정보가 남았거나, 시간 초과·API 오류면
  *   `{ ok: false, reason }`을 돌려주고 호출한 쪽이 대체 결과를 쓴다.
@@ -20,12 +31,16 @@ import { findPii, type PseudonymizeOptions } from "./pseudonymize";
 export const DEFAULT_MODEL = "claude-sonnet-5-5";
 export const DEFAULT_TIMEOUT_MS = 20_000;
 
-/** X6 서류·모의면접: document_check, mock_interview_feedback (lib/ai/documents.ts) */
+/** ai_calls.purpose 값. X6 서류·모의면접(documents.ts), X13 확장 네 가지(ext-call.ts) */
 export type AiPurpose =
   | "note_summary"
   | "recommendation_reason"
   | "document_check"
-  | "mock_interview_feedback";
+  | "mock_interview_feedback"
+  | "counsel_briefing"
+  | "program_tagging"
+  | "interview_questions"
+  | "faq_assistant";
 
 /** ai_calls 테이블 한 행에 들어갈 값. 본문은 넣지 않는다. */
 export interface AiCallRecord {
@@ -47,6 +62,10 @@ export type CreateMessage = (
 ) => Promise<BetaMessage>;
 
 export interface AiDeps {
+  /** 기본값 AI_PROVIDER. apiKey나 createMessage를 넘기면 claude로 본다 (테스트). */
+  provider?: AiProvider;
+  /** 테스트에서 로컬 모델 서버를 가짜로 바꾼다. */
+  fetch?: typeof fetch;
   /** 기본값 process.env.ANTHROPIC_API_KEY. 비어 있으면 호출하지 않고 대체 결과를 쓴다. */
   apiKey?: string;
   /** 기본값 process.env.ANTHROPIC_MODEL, 없으면 DEFAULT_MODEL. */
@@ -60,6 +79,10 @@ export interface AiDeps {
 
 export type AiFailureReason =
   | "no_api_key"
+  /** AI_PROVIDER=off, 또는 local인데 모델 이름이 없음 */
+  | "ai_off"
+  /** 목업에 저장해 둔 입력이 아님 */
+  | "no_example"
   | "daily_limit"
   | "pii_detected"
   | "timeout"
@@ -111,17 +134,40 @@ export async function callClaude(
   req: CallRequest,
   deps: AiDeps = {},
 ): Promise<CallResult> {
+  const provider =
+    deps.provider ??
+    (deps.createMessage || deps.apiKey !== undefined
+      ? "claude"
+      : resolveProvider());
   const apiKey = (deps.apiKey ?? process.env.ANTHROPIC_API_KEY ?? "").trim();
-  if (!apiKey) return { ok: false, reason: "no_api_key" };
+  const local = provider === "local" ? localConfigFromEnv(req.purpose) : null;
+  if (provider === "off" || (provider === "local" && !local))
+    return { ok: false, reason: "ai_off" };
+  if (provider === "claude" && !apiKey)
+    return { ok: false, reason: "no_api_key" };
 
   // 3. 검사: 보낼 본문 전체에 개인정보 패턴이 남아 있으면 보내지 않는다.
   if (findPii(`${req.system}\n${req.user}`, req.piiGuard).length > 0) {
     return { ok: false, reason: "pii_detected" };
   }
 
-  const model = deps.model?.trim() || resolveModel();
-  const timeoutMs = deps.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-  const createMessage = deps.createMessage ?? defaultCreateMessage(apiKey);
+  // 목업은 보내지 않으므로 onCall(호출 기록·한도)도 부르지 않는다.
+  if (provider === "mock") {
+    const text = findMock(req.purpose, req.user);
+    return text
+      ? { ok: true, text, model: EXAMPLE_MODEL }
+      : { ok: false, reason: "no_example" };
+  }
+
+  const model = local?.model ?? (deps.model?.trim() || resolveModel());
+  const timeoutMs =
+    deps.timeoutMs ??
+    resolveTimeoutMs(local ? DEFAULT_LOCAL_TIMEOUT_MS : DEFAULT_TIMEOUT_MS);
+  const createMessage =
+    deps.createMessage ??
+    (local
+      ? createLocalMessage(local, deps.fetch)
+      : defaultCreateMessage(apiKey));
   const now = deps.now ?? (() => new Date());
 
   const params: MessageCreateParamsNonStreaming = {

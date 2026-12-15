@@ -245,9 +245,21 @@ export function CounselingEditor({
                 {t("staff.core.counseling.ai.result")}
               </h3>
               <Badge variant="outline">
-                {t("staff.core.common.aiWritten")}
+                {draftData.isExample
+                  ? t("staff.core.counseling.ai.example")
+                  : t("staff.core.common.aiWritten")}
               </Badge>
             </div>
+            {draftData.isExample && (
+              <p className="text-sm text-muted-foreground">
+                {t("staff.core.counseling.ai.exampleHint")}
+              </p>
+            )}
+            <input
+              type="hidden"
+              name="isExample"
+              value={draftData.isExample ? "1" : ""}
+            />
             <input type="hidden" name="sessionId" value={sessionId} />
             <input type="hidden" name="note" value={note} />
             <label htmlFor={`${id}-sum`} className="text-sm">

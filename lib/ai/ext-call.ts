@@ -3,7 +3,6 @@ import {
   callClaude,
   type AiDeps,
   type AiFailureReason,
-  type AiPurpose,
   type CallRequest,
   type CallResult,
 } from "./client";
@@ -34,18 +33,11 @@ export type ExtCallRequest = Omit<CallRequest, "purpose"> & {
   purpose: ExtAiPurpose;
 };
 
-/**
- * callClaude는 AiPurpose(MVP 용도)만 받는다. 공용 파일 client.ts의 타입을 고치면 다른 확장과 겹치므로
- * 여기서 넓혀 넘긴다. purpose는 onCall 기록에만 쓰이고, 확장 기록은 ai_ext_finish가 맡는다.
- */
 export function callExtClaude(
   req: ExtCallRequest,
   deps: AiDeps = {},
 ): Promise<CallResult> {
-  return callClaude(
-    { ...req, purpose: req.purpose as unknown as AiPurpose },
-    deps,
-  );
+  return callClaude(req, deps);
 }
 
 /** 응답 텍스트가 ```json 울타리로 감싸져 와도 읽는다. 읽지 못하면 undefined. */

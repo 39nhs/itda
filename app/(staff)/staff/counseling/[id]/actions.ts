@@ -1,5 +1,6 @@
 "use server";
 
+import { isExampleModel } from "@/lib/ai/example";
 import { refresh } from "next/cache";
 import {
   previewPseudonymization,
@@ -140,6 +141,8 @@ export async function previewAction(
 }
 
 export interface SummaryDraft {
+  /** 목업이 돌려준 예시 결과 */
+  isExample: boolean;
   summary: string[];
   nextActions: string[];
   followUpDays: number;
@@ -219,6 +222,7 @@ export async function summarizeAction(
     status: "ok",
     message: t("staff.core.counseling.ai.result"),
     data: {
+      isExample: isExampleModel(res.model),
       summary: res.summary.summary,
       nextActions: res.summary.next_actions,
       followUpDays: res.summary.follow_up_days,
@@ -261,7 +265,10 @@ export async function saveSummaryAction(
   }
   const r = await callRpc("save_counseling_summary", {
     p_session_id: sessionId,
-    p_summary: { ...parsed.value, ai_generated: true },
+    p_summary: {
+      ...parsed.value,
+      ai_generated: formString(form, "isExample") !== "1",
+    },
     p_next_action: null,
     p_next_due: due.value,
   });

@@ -41,6 +41,7 @@ const FAQ = buildFaqItems({
   confirmHours: 48,
   selectiveLimit: 3,
   cancelDays: 3,
+  fileMonths: 5,
 }).map(({ id, question, answer }) => ({ id, question, answer }));
 
 const NAME = "김가상";

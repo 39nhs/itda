@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { FormMessage } from "@/components/support/form-message";
 import { Button } from "@/components/ui/button";
@@ -21,8 +22,9 @@ import { withdrawAction } from "./actions";
 /**
  * 탈퇴 (되돌릴 수 없음): 확인 대화상자에서 체크해야 누를 수 있다.
  * 성공하면 서버 액션이 첫 화면(/?deleted=1)으로 보낸다. 실패하면 이유를 보이고 다시 누를 수 있다(멱등).
+ * fileMonths: 올린 파일을 보관하는 개월 수
  */
-export function WithdrawButton() {
+export function WithdrawButton({ fileMonths }: { fileMonths: number }) {
   const t = useT();
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -31,9 +33,15 @@ export function WithdrawButton() {
   const [pending, startTransition] = useTransition();
 
   function withdraw() {
+    setError(null);
     startTransition(async () => {
-      const r = await withdrawAction(agreed);
-      if (r && !r.ok) setError(r.message);
+      try {
+        const r = await withdrawAction(agreed);
+        if (r && !r.ok) setError(r.message);
+      } catch (e) {
+        unstable_rethrow(e); // 성공했을 때의 redirect
+        setError(t("graduate.support.settings.withdraw.errors.failed"));
+      }
     });
   }
 
@@ -63,7 +71,9 @@ export function WithdrawButton() {
             {t("graduate.support.settings.withdraw.confirmTitle")}
           </DialogTitle>
           <DialogDescription>
-            {t("graduate.support.settings.withdraw.confirmBody")}
+            {t("graduate.support.settings.withdraw.confirmBody", {
+              months: fileMonths,
+            })}
           </DialogDescription>
         </DialogHeader>
         {error ? <FormMessage tone="error">{error}</FormMessage> : null}

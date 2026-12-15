@@ -64,21 +64,36 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** "김민수" → /김\s?민수/g, 그리고 이름만 부를 때("민수 씨")를 잡는 패턴. */
+/** 두 글자 성 (통계청 성씨 가운데 흔한 것, 임의 목록) */
+const COMPOUND_SURNAMES = [
+  "남궁",
+  "황보",
+  "제갈",
+  "선우",
+  "독고",
+  "사공",
+  "서문",
+  "동방",
+];
+
+/**
+ * 한글 이름을 찾는 패턴.
+ * - 글자 사이를 띄어 쓴 것도 잡는다: "김민수", "김 민수", "이 솔", "남궁 민수"
+ * - 성 없이 부른 이름은 일반 낱말("지원")과 겹칠 수 있어 호칭이 붙은 경우만 잡는다: "민수 씨"
+ *   한 글자 이름("솔 씨")은 앞이 한글이 아닐 때만 잡는다("사진 님"의 "진"은 잡지 않는다).
+ */
 function namePatterns(fullName: string): RegExp[] {
   const name = fullName.replace(/\s+/g, "");
   if (name.length < 2) return [];
-  const patterns: RegExp[] = [];
-  if (/^[가-힣]+$/.test(name) && name.length >= 3) {
-    const surname = name.slice(0, 1);
-    const given = name.slice(1);
-    patterns.push(
-      new RegExp(`${escapeRegExp(surname)}\\s?${escapeRegExp(given)}`, "g"),
-    );
-    // 이름만 쓰면 일반 낱말("지원")과 겹칠 수 있어 호칭이 붙은 경우만 바꾼다.
-    patterns.push(new RegExp(`${escapeRegExp(given)}(?=${HONORIFIC})`, "g"));
-  } else {
-    patterns.push(new RegExp(escapeRegExp(name), "gi"));
+  if (!/^[가-힣]+$/.test(name)) return [new RegExp(escapeRegExp(name), "gi")];
+
+  const patterns = [new RegExp([...name].join("\\s?"), "g")];
+  const givenNames = new Set([name.slice(1)]);
+  if (name.length >= 3 && COMPOUND_SURNAMES.includes(name.slice(0, 2)))
+    givenNames.add(name.slice(2));
+  for (const given of [...givenNames].sort((x, y) => y.length - x.length)) {
+    const boundary = given.length === 1 ? "(?<![가-힣])" : "";
+    patterns.push(new RegExp(`${boundary}${given}(?=${HONORIFIC})`, "g"));
   }
   return patterns;
 }

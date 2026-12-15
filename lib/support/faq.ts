@@ -1,9 +1,10 @@
 /**
  * 졸업생 FAQ (설계서 "졸업생 FAQ" 12문항). 도움말 화면과 신청 화면의 물음표 버튼이 같이 쓴다.
  *
- * 숫자(참여 확정 48시간, 선발형 동시 신청 3개, 자유 취소 3일)는 규칙 설정값에서 읽어 넣는다.
+ * 숫자(참여 확정 48시간, 선발형 동시 신청 3개, 자유 취소 3일, 탈퇴 뒤 파일 보관 6개월)는 규칙 설정값에서 읽어 넣는다.
  * 관리자가 설정값을 바꾸면 FAQ도 함께 바뀐다.
  */
+import { fileKeepMonths } from "@/lib/support/rules";
 import { koT, type MessageKey, type T } from "@/lib/i18n";
 
 export const FAQ_IDS = [
@@ -27,6 +28,7 @@ export type FaqRuleValues = {
   confirmHours: number;
   selectiveLimit: number;
   cancelDays: number;
+  fileMonths: number;
 };
 
 /** 답 아래에 붙이는 바로가기 */
@@ -66,6 +68,7 @@ export function buildFaqItems(
     confirmHours: rules.confirmHours,
     selectiveLimit: rules.selectiveLimit,
     cancelDays: rules.cancelDays,
+    fileMonths: fileKeepMonths(rules.fileMonths),
   };
   return ids.map((id) => {
     const link = FAQ_LINKS[id];

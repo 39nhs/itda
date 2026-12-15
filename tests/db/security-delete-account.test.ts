@@ -4,7 +4,7 @@ import { deleteAccountWith } from "@/lib/security/delete-account";
 import { createGraduate, createStaff } from "./fixtures";
 import { errorOf } from "./graduate-helpers";
 import { createTestDb, type TestDb } from "./harness";
-import { userRpc } from "./rpc-adapter";
+import { serviceRpc, userRpc } from "./rpc-adapter";
 
 /**
  * 탈퇴 (설계서 "예외 상황 > 탈퇴 요청"): 개인 식별 정보 즉시 삭제, 통계용 집계는 익명으로 유지,
@@ -389,43 +389,36 @@ describe("lib/security/delete-account (서버 액션 순서)", () => {
   });
   afterAll(() => t.close());
 
-  it("RPC → 증빙 파일 삭제 → auth 사용자 soft delete → 세션 쿠키 삭제 순서로 한다", async () => {
-    const me = await createGraduate(t, {
-      email: "del2@example.test",
-      name: "테스트 탈퇴2",
-      studentNo: "D0000010",
+  const makeMe = (n: number) =>
+    createGraduate(t, {
+      email: `del${n}@example.test`,
+      name: `테스트 탈퇴${n}`,
+      studentNo: `D00001${n}`,
       dept: "가상학과",
       counselorId: null,
     });
+  const cleanup = async (id: string) =>
+    (
+      await t.sql<{
+        auth: boolean;
+        files: boolean;
+        attempts: number;
+        months: number;
+      }>(
+        `select auth_deleted_at is not null as auth, files_deleted_at is not null as files, attempts,
+                round(extract(epoch from files_delete_after - erased_at) / 2629800)::int as months
+           from public.erasure_cleanups where user_id = $1`,
+        [id],
+      )
+    )[0];
+
+  it("RPC → 로그인 계정 삭제 → 세션 쿠키 삭제 순서로 하고, 파일은 보관 기간만 적어 둔다", async () => {
+    const me = await makeMe(10);
     const calls: string[] = [];
     const r = await deleteAccountWith({
       userId: me,
       user: userRpc(t, me),
-      listFolder: async (prefix) => {
-        calls.push(`list:${prefix.split("/").slice(1).join("/") || "."}`);
-        const tree: Record<
-          string,
-          Array<{ name: string; isFolder: boolean }>
-        > = {
-          [me]: [
-            { name: "employment", isFolder: true },
-            { name: "appeals", isFolder: true },
-            { name: "loose.pdf", isFolder: false },
-          ],
-          [`${me}/employment`]: [{ name: "a.pdf", isFolder: false }],
-          [`${me}/appeals`]: [{ name: "b.jpg", isFolder: false }],
-        };
-        return tree[prefix] ?? [];
-      },
-      removeFiles: async (paths) => {
-        calls.push(`remove:${paths.length}`);
-        expect(paths).toEqual([
-          `${me}/employment/a.pdf`,
-          `${me}/appeals/b.jpg`,
-          `${me}/loose.pdf`,
-        ]);
-        return { error: null };
-      },
+      service: serviceRpc(t),
       deleteAuthUser: async (id) => {
         calls.push(`auth:${id === me}`);
         return { error: null };
@@ -439,53 +432,35 @@ describe("lib/security/delete-account (서버 액션 순서)", () => {
       alreadyDeleted: false,
       cancelledApplications: 0,
       cancelledSessions: 0,
-      removedFiles: 3,
+      loginDeleted: true,
     });
-    expect(calls).toEqual([
-      "list:.",
-      "list:employment",
-      "list:appeals",
-      "remove:3",
-      "auth:true",
-      "signout",
-    ]);
+    expect(calls).toEqual(["auth:true", "signout"]);
+    expect(await cleanup(me)).toEqual({
+      auth: true,
+      files: false,
+      attempts: 0,
+      months: 6,
+    });
+  });
+
+  it("계정 삭제와 쿠키 삭제가 실패해도 탈퇴는 끝나고, 할 일이 남는다", async () => {
+    const me = await makeMe(11);
+    const r = await deleteAccountWith({
+      userId: me,
+      user: userRpc(t, me),
+      service: serviceRpc(t),
+      deleteAuthUser: async () => ({ error: "network" }),
+      signOutLocal: async () => {
+        throw new Error("cookie");
+      },
+    });
+    expect(r).toMatchObject({ ok: true, loginDeleted: false });
+    expect(await cleanup(me)).toMatchObject({ auth: false, attempts: 1 });
     const [u] = await t.sql<{ is_active: boolean }>(
       `select is_active from public.users where id = $1`,
       [me],
     );
     expect(u.is_active).toBe(false);
-  });
-
-  it("auth 사용자 삭제가 실패하면 단계와 함께 실패를 돌려주고, 다시 부르면 남은 단계를 한다", async () => {
-    const me = await createGraduate(t, {
-      email: "del3@example.test",
-      name: "테스트 탈퇴3",
-      studentNo: "D0000011",
-      dept: "가상학과",
-      counselorId: null,
-    });
-    const base = {
-      userId: me,
-      user: userRpc(t, me),
-      listFolder: async () => [],
-      removeFiles: async () => ({ error: null }),
-      signOutLocal: async () => {},
-    };
-    const fail = await deleteAccountWith({
-      ...base,
-      deleteAuthUser: async () => ({ error: "network" }),
-    });
-    expect(fail).toEqual({
-      ok: false,
-      code: "auth_error",
-      detail: "network",
-      step: "auth_user",
-    });
-    const retry = await deleteAccountWith({
-      ...base,
-      deleteAuthUser: async () => ({ error: null }),
-    });
-    expect(retry).toMatchObject({ ok: true, alreadyDeleted: true });
   });
 
   it("상담사가 부르면 RPC 단계에서 forbidden", async () => {
@@ -498,8 +473,7 @@ describe("lib/security/delete-account (서버 액션 순서)", () => {
     const r = await deleteAccountWith({
       userId: c,
       user: userRpc(t, c),
-      listFolder: async () => [],
-      removeFiles: async () => ({ error: null }),
+      service: serviceRpc(t),
       deleteAuthUser: async () => ({ error: null }),
       signOutLocal: async () => {},
     });
@@ -507,7 +481,6 @@ describe("lib/security/delete-account (서버 액션 순서)", () => {
       ok: false,
       code: "forbidden",
       detail: null,
-      step: "rpc",
     });
   });
 });

@@ -190,24 +190,21 @@ const url = await createEvidenceSignedUrl(employment.proof_file_url); // 10분, 
 
 ## 탈퇴
 
-설정 화면의 서버 액션:
+설정 화면의 `withdrawAction`이 `deleteMyAccount()`(`lib/security/delete-account.ts`)를 부른다.
 
-```ts
-"use server";
-import { redirect } from "next/navigation";
-import { deleteMyAccount } from "@/lib/security/delete-account";
+1. `delete_my_account` RPC: 진행 중 신청·상담 취소, 개인 식별 정보와 본인이 쓴 글 파기, 감사 로그. 여기까지 끝나면 탈퇴된 것이다.
+2. auth 사용자 soft delete(service role). hard delete는 cascade로 통계가 사라지므로 쓰지 않는다.
+3. 이 기기 세션 쿠키 삭제.
 
-export async function deleteAccountAction() {
-  const r = await deleteMyAccount();
-  if (r.ok) redirect("/");
-  return r; // r.code: rate_limited | not_authenticated | forbidden | storage_error | auth_error, r.step
-}
+파기 본문은 보존 기간 파기(`purge_expired_data`), 외부 요청 삭제(`admin_delete_graduate`)와 같은 `anonymize_graduates`다. 다시 불러도 같은 결과다.
+
+**올린 파일은 바로 지우지 않는다.** `proofs/<uid>/`는 설정값 `retention.file_months`(3~6개월) 동안 보관한 뒤 지운다. 보관하는 동안 DB에는 파일 경로가 없고 로그인도 막혀, service role만 접근할 수 있다.
+
+파기할 때 `erasure_cleanups`에 한 줄이 생기고, 예약 작업 `finish_erasures`가 매일 남은 로그인 계정과 기한이 된 파일을 지운다. 실패하면 이유를 적고 다음 날 다시 한다. 오래 남은 일은 이렇게 본다.
+
+```sql
+select * from public.erasure_cleanups where attempts > 2 order by erased_at;
 ```
-
-순서: `delete_my_account` RPC(진행 중 신청·상담 취소, 관심 담기 삭제, 상담사 할 일 종료, 파기, 감사 로그) →
-`proofs/<uid>/` 파일 삭제(service role) → auth 사용자 soft delete(service role) → 이 기기 세션 쿠키 삭제.
-hard delete는 `public.users → graduates → applications`가 cascade로 지워져 통계가 사라지므로 쓰지 않는다.
-파기 본문은 `purge_expired_data`와 같은 `anonymize_graduates`다. 다시 불러도 같은 결과다.
 
 ## 실제 Supabase에서 할 일
 

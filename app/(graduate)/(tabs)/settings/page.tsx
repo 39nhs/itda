@@ -12,7 +12,7 @@ import { NotifyChannelSection } from "@/components/ext-integrations/notify-chann
 import { LanguageSettingSection } from "@/components/i18n/language-setting";
 import { FollowupSettingSection } from "@/components/surveys/followup-setting";
 import { requireRole } from "@/lib/auth";
-import { getMySettings } from "@/lib/data/support";
+import { getMySettings, getRuleNumbers } from "@/lib/data/support";
 import { formatKstDateTime } from "@/lib/datetime";
 import { koT, type T } from "@/lib/i18n";
 import { getT } from "@/lib/i18n-server";
@@ -22,6 +22,7 @@ import {
   isGroupEnabled,
   type PrefGroupId,
 } from "@/lib/support/prefs";
+import { fileKeepMonths } from "@/lib/support/rules";
 import { ConsentForm } from "./consent-form";
 import { ContactStop } from "./contact-stop";
 import { PrefsForm } from "./prefs-form";
@@ -57,7 +58,9 @@ export default async function SettingsPage() {
           {t("graduate.exceptions.export.settingsLink")}
         </Link>
       </SupportSection>
-      <WithdrawSection t={t} />
+      <Suspense fallback={<SupportSkeleton rows={1} t={t} />}>
+        <WithdrawSection t={t} />
+      </Suspense>
     </div>
   );
 }
@@ -128,15 +131,18 @@ async function SettingsContent() {
   );
 }
 
-/** 탈퇴: 확인 대화상자 → withdrawAction(개인 정보 파기, 파일·로그인 계정 삭제) → 첫 화면 */
-function WithdrawSection({ t }: { t: T }) {
+/** 탈퇴: 확인 대화상자 → withdrawAction(개인 정보 파기, 로그인 계정 삭제) → 첫 화면. 올린 파일은 보관 기간 뒤 삭제 */
+async function WithdrawSection({ t }: { t: T }) {
+  const months = fileKeepMonths((await getRuleNumbers()).fileMonths);
   return (
     <SupportSection
       id="settings-withdraw"
       title={t("graduate.support.settings.withdraw.title")}
-      description={t("graduate.support.settings.withdraw.description")}
+      description={t("graduate.support.settings.withdraw.description", {
+        months,
+      })}
     >
-      <WithdrawButton />
+      <WithdrawButton fileMonths={months} />
     </SupportSection>
   );
 }

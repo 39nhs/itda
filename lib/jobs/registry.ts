@@ -33,6 +33,8 @@ export const JOBS = {
   review_deadline_check: "sql",
   collect_work24_postings: "server",
   sync_academic_roster: "server",
+  // 탈퇴·파기 뒤 남은 로그인 계정과 보관 기간이 끝난 파일 정리 (20261219004000, 시각은 임의)
+  finish_erasures: "server",
 } as const;
 
 export type JobName = keyof typeof JOBS;

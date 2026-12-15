@@ -144,19 +144,12 @@ describe("외부 요청 삭제", () => {
         cancelled_sessions: 1,
       },
     });
-    const removeFiles = vi.fn(async () => ({ error: null }));
+    const service = fakeRpc({ data: null });
     const deleteAuthUser = vi.fn(async () => ({ error: null }));
     const r = await deleteGraduateByExternalRequest(
       {
         admin: client,
-        listFolder: async (prefix) =>
-          prefix === input.graduateId
-            ? [
-                { name: "appeals", isFolder: true },
-                { name: "a.pdf", isFolder: false },
-              ]
-            : [{ name: "b.png", isFolder: false }],
-        removeFiles,
+        service: service.client,
         deleteAuthUser,
       },
       input,
@@ -169,9 +162,17 @@ describe("외부 요청 삭제", () => {
         p_reason: input.reason,
       },
     });
-    expect(removeFiles).toHaveBeenCalledWith([
-      `${input.graduateId}/appeals/b.png`,
-      `${input.graduateId}/a.pdf`,
+    // 올린 파일은 보관 기간이 있어 여기서 지우지 않는다. 계정 정리 결과만 적는다
+    expect(service.calls).toEqual([
+      {
+        fn: "record_erasure_cleanup",
+        args: {
+          p_user_id: input.graduateId,
+          p_auth_done: true,
+          p_files_done: false,
+          p_error: null,
+        },
+      },
     ]);
     expect(deleteAuthUser).toHaveBeenCalledWith(input.graduateId);
     expect(r).toEqual({
@@ -179,7 +180,7 @@ describe("외부 요청 삭제", () => {
       alreadyDeleted: false,
       cancelledApplications: 2,
       cancelledSessions: 1,
-      removedFiles: 2,
+      loginDeleted: true,
     });
   });
 
@@ -189,32 +190,26 @@ describe("외부 요청 삭제", () => {
     const r = await deleteGraduateByExternalRequest(
       {
         admin: client,
-        listFolder: async () => [],
-        removeFiles: async () => ({ error: null }),
+        service: fakeRpc({ data: null }).client,
         deleteAuthUser,
       },
       input,
     );
-    expect(r).toMatchObject({ ok: false, code: "forbidden", step: "rpc" });
+    expect(r).toMatchObject({ ok: false, code: "forbidden" });
     expect(deleteAuthUser).not.toHaveBeenCalled();
   });
 
-  it("계정 정리 실패는 단계와 함께 돌려준다", async () => {
+  it("계정 정리가 실패해도 삭제는 끝난 것이고, 예약 작업이 이어서 한다", async () => {
     const { client } = fakeRpc({ data: { already_deleted: true } });
     const r = await deleteGraduateByExternalRequest(
       {
         admin: client,
-        listFolder: async () => [],
-        removeFiles: async () => ({ error: null }),
+        service: fakeRpc({ data: null }).client,
         deleteAuthUser: async () => ({ error: "boom" }),
       },
       input,
     );
-    expect(r).toMatchObject({
-      ok: false,
-      code: "auth_error",
-      step: "auth_user",
-    });
+    expect(r).toMatchObject({ ok: true, loginDeleted: false });
   });
 
   it("요청 종류 코드", () => {

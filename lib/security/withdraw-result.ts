@@ -1,15 +1,10 @@
 import type { MessageKey } from "@/lib/i18n";
 import type { DeleteAccountResult } from "./delete-account";
 
-/**
- * 탈퇴 실패 → 화면 문구. 개인 정보 파기(rpc)까지 끝났는데 파일·로그인 계정 정리가 남은 경우는
- * 다시 누르면 이어서 하므로 따로 안내한다.
- */
+/** 탈퇴 실패 → 화면 문구. 실패는 아무것도 지우지 못한 경우뿐이다(파기 뒤의 정리는 예약 작업이 맡는다). */
 export function withdrawErrorKey(
   r: Extract<DeleteAccountResult, { ok: false }>,
 ): MessageKey {
-  if (r.step !== "rpc")
-    return "graduate.support.settings.withdraw.errors.partial";
   if (r.code === "rate_limited")
     return "graduate.support.settings.withdraw.errors.tooMany";
   if (r.code === "not_authenticated")

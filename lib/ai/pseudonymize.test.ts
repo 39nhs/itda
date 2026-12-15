@@ -84,6 +84,27 @@ describe("pseudonymize", () => {
     );
   });
 
+  it.each([
+    ["이솔", "이 솔 님 통화", "졸업생 님 통화"],
+    ["이솔", "솔 씨 통화", "졸업생 씨 통화"],
+    ["남궁민수", "남궁 민수 님 통화", "졸업생 님 통화"],
+    ["남궁민수", "민수 씨 통화", "졸업생 씨 통화"],
+    ["김하늘", "김 하 늘 통화", "졸업생 통화"],
+  ])(
+    "%s: 띄어 쓴 이름과 성 없이 부른 이름도 가린다 (%s)",
+    (name, text, want) => {
+      expect(pseudonymize(text, { graduateName: name }).masked).toBe(want);
+      // 가리지 못했다면 보내기 전 검사가 막는다
+      expect(findPii(text, { graduateName: name }).length).toBeGreaterThan(0);
+    },
+  );
+
+  it("한 글자 이름은 다른 낱말의 끝 글자와 헷갈리지 않는다", () => {
+    expect(
+      pseudonymize("사진 님께 전달", { graduateName: "이진" }).masked,
+    ).toBe("사진 님께 전달");
+  });
+
   it("다른 사람 이름을 넘기면 '다른 사람'으로 바꾼다", () => {
     const { masked } = pseudonymize("어머니 이보호 님과 함께 옴", {
       extraNames: ["이보호"],

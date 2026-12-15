@@ -7,6 +7,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
+import { FormMessage } from "@/components/support/form-message";
 import { InstitutionFooter } from "@/components/institution/institution-parts";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -50,10 +52,13 @@ const STEPS: MessageKey[] = [
   "graduate.landing.steps.recommend",
 ];
 
-export default async function LandingPage() {
+export default async function LandingPage({ searchParams }: PageProps<"/">) {
   const t = await getT();
   return (
     <div className="flex flex-col gap-12 pb-6">
+      <Suspense fallback={null}>
+        <DeletedNotice searchParams={searchParams} />
+      </Suspense>
       <section
         aria-labelledby="landing-title"
         className="flex flex-col gap-5 pt-4 sm:pt-10"
@@ -162,5 +167,16 @@ export default async function LandingPage() {
 
       <InstitutionFooter className="border-t pt-6 text-sm text-muted-foreground" />
     </div>
+  );
+}
+
+/** 탈퇴를 마치고 온 사람에게만 보인다 (/?deleted=1) */
+async function DeletedNotice({
+  searchParams,
+}: Pick<PageProps<"/">, "searchParams">) {
+  if ((await searchParams).deleted !== "1") return null;
+  const t = await getT();
+  return (
+    <FormMessage tone="success">{t("graduate.landing.deleted")}</FormMessage>
   );
 }

@@ -33,7 +33,7 @@
 | 경로             | 화면                              | 파일                                           | 로그인 | 상태                       |
 | ---------------- | --------------------------------- | ---------------------------------------------- | ------ | -------------------------- |
 | `/notifications` | 알림함                            | `app/(graduate)/(tabs)/notifications/page.tsx` | 필요   | 완성                       |
-| `/settings`      | 설정 (알림 수신, 연락 중단, 탈퇴) | `app/(graduate)/(tabs)/settings/page.tsx`      | 필요   | 완성 (탈퇴 버튼은 준비 중) |
+| `/settings`      | 설정 (알림 수신, 연락 중단, 탈퇴) | `app/(graduate)/(tabs)/settings/page.tsx`      | 필요   | 완성 |
 | `/help`          | 도움말 (FAQ)                      | `app/(graduate)/(tabs)/help/page.tsx`          | 불필요 | 완성                       |
 
 ## 상담사·관리자 (MVP 8개)

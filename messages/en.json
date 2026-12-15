@@ -64,7 +64,8 @@
       "privacyTitle": "Only your counselor sees your answers",
       "privacyBody": "Only your assigned counselor can see your check-in answers. You get notifications and contact only when you want them, and you can turn them off in Settings at any time.",
       "helpLink": "See frequently asked questions",
-      "footer": "Run by the Career Support Team."
+      "footer": "Run by the Career Support Team.",
+      "deleted": "Your account is deleted and your personal information is erased. Thank you for being with us."
     },
     "onboarding": {
       "checkinBanner": "Finish your check-in to unlock personalized recommendations"

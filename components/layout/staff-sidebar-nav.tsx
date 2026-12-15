@@ -23,14 +23,19 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import type { Role } from "@/lib/auth";
+import { visibleItems, type MenuFeature } from "@/lib/features/menu";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
 import { isNavItemActive, type NavItem } from "./nav-items";
 
 const STAFF: Role[] = ["counselor", "admin"];
 
-/** roles: 이 메뉴를 보이는 역할 */
-const ITEMS: (NavItem & { icon: LucideIcon; roles: Role[] })[] = [
+/** roles: 이 메뉴를 보이는 역할. feature: 이 스위치가 켜졌을 때만 보인다 */
+const ITEMS: (NavItem & {
+  icon: LucideIcon;
+  roles: Role[];
+  feature?: MenuFeature;
+})[] = [
   {
     href: "/staff/dashboard",
     labelKey: "staff.nav.dashboard",
@@ -86,13 +91,53 @@ const ITEMS: (NavItem & { icon: LucideIcon; roles: Role[] })[] = [
     roles: ["admin"],
   },
   // 확장 B~D (합칠 때 등록)
-  { href: "/staff/reviews", labelKey: "staff.nav.reviews", icon: FileText, roles: STAFF },
-  { href: "/staff/interview-bank", labelKey: "staff.nav.interviewBank", icon: ListChecks, roles: ["admin"] },
-  { href: "/staff/groups", labelKey: "staff.nav.groups", icon: Users, roles: STAFF },
-  { href: "/staff/mentoring", labelKey: "staff.nav.mentoring", icon: HeartHandshake, roles: STAFF },
-  { href: "/staff/partners", labelKey: "staff.nav.partners", icon: Building2, roles: ["admin"] },
-  { href: "/staff/integrations", labelKey: "staff.nav.integrations", icon: Plug, roles: ["admin"] },
-  { href: "/staff/outcome-report", labelKey: "staff.nav.outcome", icon: FileChartColumn, roles: ["admin"] },
+  {
+    href: "/staff/reviews",
+    labelKey: "staff.nav.reviews",
+    icon: FileText,
+    roles: STAFF,
+  },
+  {
+    href: "/staff/interview-bank",
+    labelKey: "staff.nav.interviewBank",
+    icon: ListChecks,
+    roles: ["admin"],
+  },
+  {
+    href: "/staff/groups",
+    labelKey: "staff.nav.groups",
+    icon: Users,
+    roles: STAFF,
+    feature: "study_groups",
+  },
+  {
+    href: "/staff/mentoring",
+    labelKey: "staff.nav.mentoring",
+    icon: HeartHandshake,
+    roles: STAFF,
+    feature: "mentoring",
+  },
+  {
+    href: "/staff/partners",
+    labelKey: "staff.nav.partners",
+    icon: Building2,
+    roles: ["admin"],
+    feature: "partners",
+  },
+  {
+    href: "/staff/integrations",
+    labelKey: "staff.nav.integrations",
+    icon: Plug,
+    roles: ["admin"],
+    feature: "integrations_page",
+  },
+  {
+    href: "/staff/outcome-report",
+    labelKey: "staff.nav.outcome",
+    icon: FileChartColumn,
+    roles: ["admin"],
+    feature: "outcome_report",
+  },
   {
     href: "/staff/system",
     labelKey: "staff.nav.system",
@@ -103,38 +148,60 @@ const ITEMS: (NavItem & { icon: LucideIcon; roles: Role[] })[] = [
 
 /**
  * 역할에 맞는 메뉴: undefined(아직 모름)는 상담사 메뉴, null(로그인 확인 없이 여는 미리보기)은 전부.
+ * features: 켜진 기능. 스위치가 꺼진 기능의 메뉴는 숨긴다.
  */
-function itemsFor(role: Role | null | undefined) {
+export function staffNavItemsFor(
+  role: Role | null | undefined,
+  features: readonly MenuFeature[] = [],
+) {
   if (role === null) return ITEMS;
   const r = role ?? "counselor";
-  return ITEMS.filter((item) => item.roles.includes(r));
+  return visibleItems(ITEMS, features).filter((item) => item.roles.includes(r));
 }
 
 /** 상담사·관리자·교수 메뉴. PC(md 이상)에서는 왼쪽 세로 막대, 좁은 화면에서는 가로로 넘기는 줄. */
-export function StaffSidebarNav({ role }: { role?: Role | null }) {
+export function StaffSidebarNav({
+  role,
+  features,
+}: {
+  role?: Role | null;
+  features?: MenuFeature[];
+}) {
   // 동적 경로([id])는 경로를 요청 때 알 수 있으므로, 먼저 활성 표시 없는 메뉴를 보여 주고 이어서 채운다.
   return (
-    <Suspense fallback={<SidebarNav pathname={null} role={role} />}>
-      <SidebarNavWithPathname role={role} />
+    <Suspense
+      fallback={<SidebarNav pathname={null} role={role} features={features} />}
+    >
+      <SidebarNavWithPathname role={role} features={features} />
     </Suspense>
   );
 }
 
-function SidebarNavWithPathname({ role }: { role?: Role | null }) {
-  return <SidebarNav pathname={usePathname()} role={role} />;
+function SidebarNavWithPathname({
+  role,
+  features,
+}: {
+  role?: Role | null;
+  features?: MenuFeature[];
+}) {
+  return (
+    <SidebarNav pathname={usePathname()} role={role} features={features} />
+  );
 }
 
 function SidebarNav({
   pathname,
   role,
+  features,
 }: {
   pathname: string | null;
   role?: Role | null;
+  features?: MenuFeature[];
 }) {
   return (
     <nav aria-label={t("staff.nav.label")}>
       <ul className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible">
-        {itemsFor(role).map((item) => {
+        {staffNavItemsFor(role, features).map((item) => {
           const active = pathname !== null && isNavItemActive(pathname, item);
           const Icon = item.icon;
           return (

@@ -490,7 +490,24 @@
           "names": {
             "ai_summary": "AI 상담 요약",
             "ai_recommendation_reason": "AI 추천 이유",
-            "kakao_alimtalk": "카카오 알림톡"
+            "kakao_alimtalk": "카카오 알림톡",
+            "documents_ai": "AI 서류 점검·모의면접 피드백",
+            "ai_counsel_briefing": "AI 상담 전 브리핑",
+            "ai_program_tagging": "AI 프로그램 태그 제안",
+            "ai_interview_questions": "AI 면접 예상 질문",
+            "ai_faq_assistant": "AI 자주 묻는 질문 도우미",
+            "mentoring": "동문 멘토링 화면",
+            "study_groups": "스터디 그룹 화면",
+            "partners": "협력 기업 화면",
+            "outcome_report": "성과 보고서 화면",
+            "integrations_page": "연동 상태 화면",
+            "students": "재학생 연계",
+            "apply_queue": "신청 대기열",
+            "staff_mfa": "직원 2단계 인증",
+            "column_encryption": "컬럼 암호화",
+            "sso_login": "학교 로그인(SSO)",
+            "academic_roster_sync": "학적 명단 연동",
+            "work24_jobs": "고용24 공고 수집"
           }
         },
         "audit": {

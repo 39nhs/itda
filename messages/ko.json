@@ -7,7 +7,12 @@
     "comingSoonDescription": "이 화면은 지금 만들고 있어요. 곧 열어 드릴게요.",
     "loading": "불러오는 중이에요",
     "backToHome": "홈으로",
-    "timezoneNote": "시각은 모두 한국 시간(KST) 기준이에요."
+    "timezoneNote": "시각은 모두 한국 시간(KST) 기준이에요.",
+    "featureClosed": {
+      "title": "지금은 열려 있지 않은 화면이에요",
+      "description": "준비되면 메뉴에서 볼 수 있어요.",
+      "back": "처음 화면으로"
+    }
   },
   "auth": {
     "login": {

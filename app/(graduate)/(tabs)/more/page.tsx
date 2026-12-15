@@ -1,42 +1,47 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ChevronRight } from "lucide-react";
+import { visibleItems, type MenuFeature } from "@/lib/features/menu";
+import { getMenuFeatures } from "@/lib/features/open";
 import { koT, type MessageKey, type T } from "@/lib/i18n";
 import { getT } from "@/lib/i18n-server";
 
 /**
  * 더 보기: 확장 기능으로 가는 입구 모음 (서류 준비, 모의면접, 스터디, 내 진행, 멘토링, 외부 지원사업, 회사 생활 체크).
- * 각 화면이 기능 스위치로 꺼져 있으면 그 화면이 안내를 보여 준다.
+ * feature가 있는 항목은 그 기능 스위치가 켜졌을 때만 보인다.
  */
-const ITEMS: { href: string; key: string }[] = [
+const ITEMS: { href: string; key: string; feature?: MenuFeature }[] = [
   { href: "/documents", key: "documents" },
   { href: "/interview", key: "interview" },
-  { href: "/groups", key: "groups" },
+  { href: "/groups", key: "groups", feature: "study_groups" },
   { href: "/me/progress", key: "progress" },
-  { href: "/mentoring", key: "mentoring" },
+  { href: "/mentoring", key: "mentoring", feature: "mentoring" },
   { href: "/policies", key: "policies" },
   { href: "/followup", key: "followup" },
 ];
 
 export default function MorePage() {
   return (
-    <Suspense fallback={<MoreView t={koT} />}>
+    <Suspense fallback={<MoreView t={koT} features={[]} />}>
       <LocalizedMore />
     </Suspense>
   );
 }
 
 async function LocalizedMore() {
-  return <MoreView t={await getT()} />;
+  const [t, features] = await Promise.all([getT(), getMenuFeatures()]);
+  return <MoreView t={t} features={features} />;
 }
 
-function MoreView({ t }: { t: T }) {
+function MoreView({ t, features }: { t: T; features: MenuFeature[] }) {
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-bold">{t("graduate.more.title")}</h1>
-      <p className="text-sm text-muted-foreground">{t("graduate.more.intro")}</p>
+      <p className="text-sm text-muted-foreground">
+        {t("graduate.more.intro")}
+      </p>
       <ul className="divide-y rounded-lg border">
-        {ITEMS.map(({ href, key }) => (
+        {visibleItems(ITEMS, features).map(({ href, key }) => (
           <li key={href}>
             <Link
               href={href}

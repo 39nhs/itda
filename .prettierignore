@@ -23,3 +23,7 @@ supabase/.branches/
 # Supabase CLI 설정: CLI가 만든 JSONC 모양을 그대로 둔다 (prettier가 뒤따르는 쉼표를 붙이지 않게)
 supabase/config.jsonc
 docs/notification-types.md
+
+# 만들어지는 파일 (node presentation/build.mjs)
+presentation/index.html
+presentation/script.md

@@ -7,7 +7,12 @@
     "comingSoonDescription": "We're still building this page. It will open soon.",
     "loading": "Loading",
     "backToHome": "Back to home",
-    "timezoneNote": "All times are in Korea Standard Time (KST)."
+    "timezoneNote": "All times are in Korea Standard Time (KST).",
+    "featureClosed": {
+      "title": "This page isn't open right now",
+      "description": "You'll find it in the menu when it's ready.",
+      "back": "Back to start"
+    }
   },
   "auth": {
     "login": {

@@ -110,3 +110,16 @@
 | `/staff/mentoring` | 멘토 승인·신고 검토 (X12) | 상담사·관리자 | 완료 |
 | `/staff/integrations` | 외부 연동 상태 (X2·X9·X10) | 관리자 | 완료 (어댑터 자리) |
 | `/staff/outcome-report` | 성과 분석 보고서 | 관리자 | 완료 |
+
+## 스위치로 여닫는 화면
+
+아래 화면은 기능 스위치(`/staff/system` → 기능 스위치)가 꺼져 있으면 메뉴에 나오지 않고, 주소로 들어가도 안내만 보인다.
+처음에는 모두 꺼져 있다. 목록은 `lib/features/menu.ts`와 DB 함수 `open_menu_features`에 있다.
+
+| 스위치              | 화면                               |
+| ------------------- | ---------------------------------- |
+| `study_groups`      | `/groups`, `/staff/groups`         |
+| `mentoring`         | `/mentoring/*`, `/staff/mentoring` |
+| `partners`          | `/partner/*`, `/staff/partners`    |
+| `outcome_report`    | `/staff/outcome-report`            |
+| `integrations_page` | `/staff/integrations`              |

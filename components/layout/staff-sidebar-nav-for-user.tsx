@@ -5,6 +5,7 @@
  */
 import { connection } from "next/server";
 import { getCurrentUser, type Role } from "@/lib/auth";
+import { getMenuFeatures } from "@/lib/features/open";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { StaffSidebarNav } from "./staff-sidebar-nav";
 
@@ -18,5 +19,10 @@ export async function StaffSidebarNavForUser() {
     role = null;
   }
   // 로그인 정보를 읽지 못하면 상담사 메뉴(undefined)로 둔다. 화면 접근은 각 레이아웃의 확인이 막는다.
-  return <StaffSidebarNav role={role ?? undefined} />;
+  return (
+    <StaffSidebarNav
+      role={role ?? undefined}
+      features={await getMenuFeatures()}
+    />
+  );
 }

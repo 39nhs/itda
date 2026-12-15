@@ -12,6 +12,7 @@ import { Suspense } from "react";
 import { GoalCheck } from "@/components/community/goals";
 import { checkinStreakMonths, recentCheer } from "@/lib/community";
 import { getMyProgress } from "@/lib/data/community";
+import { getMenuFeatures } from "@/lib/features/open";
 import { t } from "@/lib/i18n";
 
 const linkClass =
@@ -26,7 +27,10 @@ export function CommunityHomeCard() {
 }
 
 async function CommunityHomeCardContent() {
-  const progress = await getMyProgress(0).catch(() => null);
+  const [progress, features] = await Promise.all([
+    getMyProgress(0).catch(() => null),
+    getMenuFeatures(),
+  ]);
   if (!progress) return null;
   const now = new Date();
   const streak = checkinStreakMonths(progress.checkin_months, now);
@@ -70,9 +74,11 @@ async function CommunityHomeCardContent() {
         <Link href="/me/progress" className={linkClass}>
           {t("graduate.community.home.progressLink")}
         </Link>
-        <Link href="/groups" className={linkClass}>
-          {t("graduate.community.home.groupsLink")}
-        </Link>
+        {features.includes("study_groups") ? (
+          <Link href="/groups" className={linkClass}>
+            {t("graduate.community.home.groupsLink")}
+          </Link>
+        ) : null}
       </div>
     </section>
   );

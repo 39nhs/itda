@@ -12,7 +12,8 @@
       "title": "This page isn't open right now",
       "description": "You'll find it in the menu when it's ready.",
       "back": "Back to start"
-    }
+    },
+    "logout": "Log out"
   },
   "auth": {
     "login": {

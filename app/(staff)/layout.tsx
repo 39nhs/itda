@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { NoticeBanners } from "@/components/ext-ops/notice-banners";
 import { StaffSidebarNav } from "@/components/layout/staff-sidebar-nav";
+import { LogoutButton } from "@/components/layout/logout-button";
 import { StaffSidebarNavForUser } from "@/components/layout/staff-sidebar-nav-for-user";
 import { requireRole, STAFF_ROLES } from "@/lib/auth";
 import { t } from "@/lib/i18n";
@@ -40,6 +41,7 @@ export default function StaffLayout({
           <Suspense fallback={<StaffSidebarNav />}>
             <StaffSidebarNavForUser />
           </Suspense>
+          <LogoutButton className="min-h-10 w-full justify-start gap-2 px-3 text-muted-foreground" />
         </div>
       </aside>
       <main

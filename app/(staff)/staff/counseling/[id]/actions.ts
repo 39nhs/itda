@@ -193,7 +193,9 @@ export async function summarizeAction(
     return errorState({ code: "daily_limit", detail: null });
 
   const supabase = await createServerSupabaseClient();
+  let sent = false;
   const onCall = async (rec: AiCallRecord) => {
+    sent = true;
     // 본문은 넘기지 않는다. 시각은 DB now()로 남는다
     await supabase.rpc("record_ai_call", {
       p_purpose: rec.purpose,
@@ -227,7 +229,7 @@ export async function summarizeAction(
       nextActions: res.summary.next_actions,
       followUpDays: res.summary.follow_up_days,
       suggestedNextDue: kstDatePlusDays(new Date(), res.summary.follow_up_days),
-      remaining: Math.max(quota.data.remaining - 1, 0),
+      remaining: Math.max(quota.data.remaining - (sent ? 1 : 0), 0),
     },
   };
 }

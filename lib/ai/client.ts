@@ -24,6 +24,7 @@ import { findPii, type PseudonymizeOptions } from "./pseudonymize";
  * - 서버 전용. 브라우저 코드에서 import하면 빌드가 실패한다(server-only).
  * - 예외를 던지지 않는다. 키가 없거나, 개인정보가 남았거나, 시간 초과·API 오류면
  *   `{ ok: false, reason }`을 돌려주고 호출한 쪽이 대체 결과를 쓴다.
+ * - onCall은 모델이 일을 했을 때만 부른다(답을 받았거나 시간 초과). 하루 한도는 이 호출로 센다.
  * - 보낸 본문과 응답 본문은 기록하지 않는다. onCall 콜백에는 시각·용도·토큰 수만 넘긴다.
  */
 
@@ -204,6 +205,9 @@ export async function callClaude(
     const timedOut =
       error instanceof TimeoutError ||
       error instanceof Anthropic.APIConnectionTimeoutError;
+    // 모델에 닿지 못했거나 서버가 오류를 돌려준 호출은 세지 않는다(하루 한도가 줄지 않게).
+    // 시간 초과는 모델이 일을 했으므로 센다. 느린 로컬 모델에 요청이 끝없이 쌓이는 것도 막는다.
+    if (!timedOut) return { ok: false, reason: "api_error" };
     await log(deps.onCall, {
       userId: req.userId,
       purpose: req.purpose,
@@ -213,7 +217,7 @@ export async function callClaude(
       createdAt: now(),
       ok: false,
     });
-    return { ok: false, reason: timedOut ? "timeout" : "api_error" };
+    return { ok: false, reason: "timeout" };
   } finally {
     clearTimeout(timer);
   }

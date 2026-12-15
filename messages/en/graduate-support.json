@@ -388,9 +388,20 @@
         },
         "withdraw": {
           "title": "Delete account",
-          "description": "If you delete your account, we'll erase personal information like your name and contact details and keep only anonymous statistics. Any applications in progress will be cancelled.",
+          "description": "If you delete your account, we'll erase personal information such as your name, contact details, and anything you wrote, including resumes, cover letters, and notes. We keep only anonymous statistics. Applications in progress and counseling bookings will be cancelled.",
           "button": "Delete account",
-          "notReady": "Account deletion is coming soon. If you'd like to delete your account now, please let the Career Support Team know."
+          "confirmTitle": "Delete your account?",
+          "confirmBody": "We'll erase your personal information and uploaded files right away. Applications in progress and counseling bookings will be cancelled, and you won't be able to log in again.",
+          "confirmCheck": "I understand that erased information can't be restored.",
+          "keep": "Keep my account",
+          "confirm": "Delete account",
+          "pending": "Deleting",
+          "errors": {
+            "notAgreed": "Please tick the box first.",
+            "tooMany": "Too many requests. Please try again in a moment.",
+            "failed": "We couldn't delete your account. Please try again in a moment.",
+            "partial": "Your personal information is erased, but some files or your login still need to be removed. Please press the button once more."
+          }
         }
       },
       "help": {

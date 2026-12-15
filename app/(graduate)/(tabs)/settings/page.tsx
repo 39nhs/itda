@@ -8,8 +8,6 @@ import {
   SupportSection,
   SupportSkeleton,
 } from "@/components/support/page-parts";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { NotifyChannelSection } from "@/components/ext-integrations/notify-channel-section";
 import { LanguageSettingSection } from "@/components/i18n/language-setting";
 import { FollowupSettingSection } from "@/components/surveys/followup-setting";
@@ -27,12 +25,13 @@ import {
 import { ConsentForm } from "./consent-form";
 import { ContactStop } from "./contact-stop";
 import { PrefsForm } from "./prefs-form";
+import { WithdrawButton } from "./withdraw-button";
 
 export const metadata: Metadata = {
   title: koT("graduate.pages.settings.title"),
 };
 
-/** 설정: 알림 종류별 수신, 내 동의, 연락 중단, 탈퇴(준비 중) */
+/** 설정: 알림 종류별 수신, 내 동의, 연락 중단, 탈퇴 */
 export default async function SettingsPage() {
   const t = await getT();
   return (
@@ -129,10 +128,7 @@ async function SettingsContent() {
   );
 }
 
-/**
- * 탈퇴: delete_my_account(E25)가 아직 main에 없어 버튼은 막아 두고 "준비 중"으로 안내한다.
- * E25가 합쳐지면 확인 대화상자와 서버 액션을 붙인다.
- */
+/** 탈퇴: 확인 대화상자 → withdrawAction(개인 정보 파기, 파일·로그인 계정 삭제) → 첫 화면 */
 function WithdrawSection({ t }: { t: T }) {
   return (
     <SupportSection
@@ -140,24 +136,7 @@ function WithdrawSection({ t }: { t: T }) {
       title={t("graduate.support.settings.withdraw.title")}
       description={t("graduate.support.settings.withdraw.description")}
     >
-      <div className="flex items-center gap-2">
-        <Button
-          type="button"
-          size="lg"
-          variant="outline"
-          className="h-11"
-          disabled
-          aria-describedby="settings-withdraw-note"
-        >
-          {t("graduate.support.settings.withdraw.button")}
-        </Button>
-        <Badge variant="secondary">
-          {t("graduate.support.common.comingSoon")}
-        </Badge>
-      </div>
-      <p id="settings-withdraw-note" className="text-sm text-muted-foreground">
-        {t("graduate.support.settings.withdraw.notReady")}
-      </p>
+      <WithdrawButton />
     </SupportSection>
   );
 }

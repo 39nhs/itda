@@ -12,6 +12,7 @@ export const RULE_SETTING_KEYS = {
   openWeeks: "counseling.open_weeks",
   freeCancelHours: "counseling.free_cancel_hours",
   bookUntilHours: "counseling.book_until_hours",
+  fileMonths: "retention.file_months",
 } as const;
 
 export type RuleName = keyof typeof RULE_SETTING_KEYS;
@@ -28,6 +29,7 @@ export const RULE_FALLBACKS: RuleNumbers = {
   openWeeks: 2,
   freeCancelHours: 3,
   bookUntilHours: 2,
+  fileMonths: 6,
 };
 
 /** settings 행 → 규칙 숫자. 없거나 0 이상의 정수가 아닌 값은 대체값을 쓴다. */
@@ -42,4 +44,9 @@ export function parseRuleSettings(
     if (typeof n === "number" && Number.isInteger(n) && n >= 0) out[name] = n;
   }
   return out;
+}
+
+/** 탈퇴 뒤 올린 파일 보관 개월 수. DB 함수 retention_file_months와 같이 3~6개월 안으로 맞춘다. */
+export function fileKeepMonths(months: number): number {
+  return Math.min(Math.max(months, 3), 6);
 }

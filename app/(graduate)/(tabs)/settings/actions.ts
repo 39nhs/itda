@@ -106,8 +106,7 @@ export async function resumeContactAction(): Promise<ActionResult> {
 
 /**
  * 탈퇴. 성공하면 첫 화면으로 보내고, 실패하면 문구를 돌려준다.
- * 파기까지 끝난 뒤 남은 정리를 다시 할 때는 계정이 이미 비활성이라 requireRole을 쓰지 않는다.
- * 로그인과 졸업생 여부는 deleteMyAccount와 delete_my_account RPC가 확인한다.
+ * 이미 탈퇴한 계정이 다시 눌러도 성공으로 끝나게 requireRole을 쓰지 않는다. 로그인과 졸업생 여부는 deleteMyAccount와 delete_my_account RPC가 확인한다.
  */
 export async function withdrawAction(
   agreed: boolean,

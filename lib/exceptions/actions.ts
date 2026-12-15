@@ -21,7 +21,7 @@ import {
 } from "@/lib/staff-ops/guard";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { PROOF_BUCKET } from "@/lib/support/files";
+import { createErasureBackend } from "@/lib/security/erasure";
 import { exceptionsErrorMessage, resultAppealErrorMessage } from "./errors";
 import {
   deleteGraduateByExternalRequest,
@@ -190,42 +190,16 @@ export async function deleteGraduateAction(
     return failure(t("staff.exceptions.errors.reason_too_long"));
 
   const service = createServiceRoleClient();
-  const bucket = service.storage.from(PROOF_BUCKET);
   const r = await deleteGraduateByExternalRequest(
     {
       admin: asRpcClient(g.supabase),
-      listFolder: async (prefix) => {
-        const entries: Array<{ name: string; isFolder: boolean }> = [];
-        for (let offset = 0; ; offset += 100) {
-          const { data: page, error } = await bucket.list(prefix, {
-            limit: 100,
-            offset,
-          });
-          if (error || !page?.length) break;
-          entries.push(
-            ...page.map((f) => ({ name: f.name, isFolder: f.id == null })),
-          );
-          if (page.length < 100) break;
-        }
-        return entries;
-      },
-      removeFiles: async (paths) => {
-        const { error } = await bucket.remove(paths);
-        return { error: error ? error.message : null };
-      },
-      deleteAuthUser: async (userId) => {
-        const { error } = await service.auth.admin.deleteUser(userId, true);
-        if (error && error.status !== 404) return { error: error.message };
-        return { error: null };
-      },
+      service: asRpcClient(service),
+      deleteAuthUser: createErasureBackend(service).deleteAuthUser,
     },
     { graduateId, reasonCode, reason },
   );
-  if (!r.ok) {
-    if (r.step === "rpc")
-      return staffFailure({ message: r.code, details: r.detail ?? null });
-    return failure(t("staff.exceptions.graduates.delete.partial"));
-  }
+  if (!r.ok)
+    return staffFailure({ message: r.code, details: r.detail ?? null });
   refresh();
   return {
     ok: true,

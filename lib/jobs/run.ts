@@ -15,6 +15,7 @@ import {
 } from "@/lib/notify/dispatch";
 import type { EmailSender } from "@/lib/notify/resend";
 import { renderEmail } from "@/lib/notify/templates";
+import { finishErasures, type ErasureBackend } from "@/lib/security/erasure";
 import { isMissingFunction, RpcError, type JobDb } from "./db";
 import { jobKind, type JobName } from "./registry";
 
@@ -30,6 +31,8 @@ export interface JobDeps {
     db: JobDb;
     ai?: AiDeps;
   }) => Promise<Record<string, unknown>>;
+  /** 파기 뒤 로그인 계정·파일 정리 (finish_erasures). service role이 필요해 주입받는다 */
+  erasure?: ErasureBackend;
 }
 
 export interface RunOptions {
@@ -226,6 +229,16 @@ const HANDLERS: Record<
     };
   },
   send_invites: sendInvites,
+  async finish_erasures(deps) {
+    if (!deps.erasure)
+      return { processed: 0, error: "not_configured: erasure" };
+    const r = await finishErasures(deps.db, deps.erasure);
+    return {
+      processed: r.processed,
+      detail: { ...r },
+      error: r.failed > 0 ? `failed: ${r.failed}` : null,
+    };
+  },
 };
 
 export async function runJob(

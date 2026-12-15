@@ -203,6 +203,7 @@ CI는 GitHub Actions로 돌리고, 2~6번 단계가 모두 통과해야 PR을 �
 | send_checkin_reminders | 매일 10:00 | pg_net → 서버 경로 → Resend | 다음 날 다시 대상에 포함 |
 | weekly_digest | 매주 월 09:00 | pg_net → 서버 경로 | 관리자가 다시 실행 |
 | purge_expired_data | 매월 1일 | SQL 함수 | 관리자에게 즉시 알림 (개인정보 파기는 빠지면 안 됨) |
+| finish_erasures | 매일 03:30 (임의 값) | pg_net → 서버 경로 → Auth·Storage | 다음 날 다시 시도, 관리자에게 작업 실패 알림 |
 | send_invites | 매일 09:00 (임의 값) | pg_net → 서버 경로 → Resend | 다음 날 다시 대상에 포함 |
 | update_lifecycle | 매일 03:30 (임의 값) | SQL 함수 | 다음 회차에 이어서 처리 |
 | crisis_followup_check | 영업일 09:00 (임의 값) | SQL 함수, 알림은 send_due_notifications가 보냄 | 관리자에게 즉시 알림 (빠지면 안 됨) |

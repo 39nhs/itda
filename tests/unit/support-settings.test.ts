@@ -88,6 +88,7 @@ describe("FAQ 12문항", () => {
       confirmHours: 72,
       selectiveLimit: 5,
       cancelDays: 7,
+      fileMonths: 5,
     });
     expect(items).toHaveLength(12);
     const byId = Object.fromEntries(items.map((i) => [i.id, i]));

@@ -388,10 +388,10 @@
         },
         "withdraw": {
           "title": "Delete account",
-          "description": "If you delete your account, we'll erase personal information such as your name, contact details, and anything you wrote, including resumes, cover letters, and notes. We keep only anonymous statistics. Applications in progress and counseling bookings will be cancelled.",
+          "description": "If you delete your account, we'll erase personal information right away, including your name, contact details, and anything you wrote such as resumes, cover letters, and notes. We keep only anonymous statistics. Uploaded files are kept for {months} months and then erased. Applications in progress and counseling bookings will be cancelled.",
           "button": "Delete account",
           "confirmTitle": "Delete your account?",
-          "confirmBody": "We'll erase your personal information and uploaded files right away. Applications in progress and counseling bookings will be cancelled, and you won't be able to log in again.",
+          "confirmBody": "We'll erase your personal information right away. Uploaded files are kept for {months} months and then erased; no one can open them in the app during that time. Applications in progress and counseling bookings will be cancelled, and you won't be able to log in again.",
           "confirmCheck": "I understand that erased information can't be restored.",
           "keep": "Keep my account",
           "confirm": "Delete account",
@@ -399,8 +399,7 @@
           "errors": {
             "notAgreed": "Please tick the box first.",
             "tooMany": "Too many requests. Please try again in a moment.",
-            "failed": "We couldn't delete your account. Please try again in a moment.",
-            "partial": "Your personal information is erased, but some files or your login still need to be removed. Please press the button once more."
+            "failed": "We couldn't delete your account. Please try again in a moment."
           }
         }
       },
@@ -457,7 +456,7 @@
           },
           "withdraw": {
             "q": "What happens to my information if I delete my account?",
-            "a": "Under our operating policy, we erase personal information like your name and contact details and keep only anonymous statistics."
+            "a": "We erase personal information such as your name, contact details, and anything you wrote right away, and keep only anonymous statistics. Uploaded files are kept for {fileMonths} months under our operating policy and then erased."
           }
         },
         "links": {

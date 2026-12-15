@@ -15,6 +15,7 @@ import {
   type DocumentCheckItem,
 } from "@/lib/ai/documents";
 import type { AiCallRecord } from "@/lib/ai/client";
+import { isExampleModel } from "@/lib/ai/example";
 import { requireRole } from "@/lib/auth";
 import {
   checkEssayRules,
@@ -189,6 +190,8 @@ export interface CheckResult {
   paragraphs: Paragraph[];
   /** AI 참고 의견. AI를 쓰지 못했으면 null */
   ai: DocumentCheckItem[] | null;
+  /** 목업이 돌려준 예시 의견 */
+  isExample?: boolean;
   /** AI를 쓰지 못한 이유 문구 (한도·꺼짐·오류) */
   aiMessage: string | null;
   remaining: number | null;
@@ -331,7 +334,15 @@ export async function checkDocumentAction(
       },
     };
   }
-  return { ok: true, data: { ...base, ai: res.items, remaining } };
+  return {
+    ok: true,
+    data: {
+      ...base,
+      ai: res.items,
+      isExample: isExampleModel(res.model),
+      remaining: sent ? remaining : remaining + 1,
+    },
+  };
 }
 
 // ═════════════ 상담사 첨삭 신청 ═════════════

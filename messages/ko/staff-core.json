@@ -259,7 +259,9 @@
             "html": "HTML은 넣을 수 없어요."
           },
           "saveNoteOnlyHint": "위의 \"요약 없이 메모만 저장\" 버튼으로 메모를 저장할 수 있어요.",
-          "nextActionsTitle": "다음 행동"
+          "nextActionsTitle": "다음 행동",
+          "example": "예시",
+          "exampleHint": "시연용으로 저장해 둔 예시예요. AI가 이 메모를 읽고 쓴 것이 아니에요."
         },
         "noShow": {
           "button": "노쇼로 기록",

@@ -148,7 +148,8 @@
           "tooLong": "{where}이(가) {chars}자예요. {limit}자 안팎으로 줄이면 읽기 쉬워요.",
           "tooShort": "답변이 {chars}자예요. {min}자 이상이면 경험을 더 잘 보여 줄 수 있어요.",
           "vague": "{where}의 \"{phrase}\"에 구체적인 사례나 숫자를 붙여 보세요."
-        }
+        },
+        "example": "예시 (AI가 쓴 글 아님)"
       },
       "review": {
         "title": "상담사 첨삭",

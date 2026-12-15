@@ -128,7 +128,9 @@ function CheckResultView({ result }: { result: CheckResult }) {
             {t("graduate.documents.check.aiTitle")}
           </h3>
           <Badge variant="outline">
-            {t("graduate.documents.common.aiWritten")}
+            {result.isExample
+              ? t("graduate.documents.check.example")
+              : t("graduate.documents.common.aiWritten")}
           </Badge>
           <Badge variant="secondary">
             {t("graduate.documents.common.referenceOnly")}

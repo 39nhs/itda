@@ -18,12 +18,13 @@ export default function GraduateFlowLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh flex-col">
-      <PublicHeader className="max-w-screen-md" />
+    <div className="group/flow flex min-h-dvh flex-col">
+      {/* data-wide가 있는 화면(랜딩)만 넓게 쓴다 */}
+      <PublicHeader className="max-w-screen-md group-has-[[data-wide]]/flow:max-w-screen-lg" />
       <main
         id="main"
         tabIndex={-1}
-        className="mx-auto w-full max-w-screen-md flex-1 px-4 py-6 outline-none"
+        className="mx-auto w-full max-w-screen-md flex-1 group-has-[[data-wide]]/flow:max-w-screen-lg px-4 py-6 outline-none"
       >
         <Suspense fallback={<FlowFallback />}>
           <LocaleBoundary>{children}</LocaleBoundary>

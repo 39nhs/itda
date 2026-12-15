@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ConnectionPreview } from "@/components/onboarding/connection-preview";
 import { FormMessage } from "@/components/support/form-message";
 import { InstitutionFooter } from "@/components/institution/institution-parts";
 import { Button } from "@/components/ui/button";
@@ -55,45 +56,48 @@ const STEPS: MessageKey[] = [
 export default async function LandingPage({ searchParams }: PageProps<"/">) {
   const t = await getT();
   return (
-    <div className="flex flex-col gap-12 pb-6">
+    <div data-wide className="flex flex-col gap-16 pb-6">
       <Suspense fallback={null}>
         <DeletedNotice searchParams={searchParams} />
       </Suspense>
       <section
         aria-labelledby="landing-title"
-        className="flex flex-col gap-5 pt-4 sm:pt-10"
+        className="grid items-center gap-10 pt-4 sm:pt-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16 lg:pt-16"
       >
-        <p className="text-sm font-semibold text-primary">
-          {t("graduate.landing.eyebrow")}
-        </p>
-        <h1
-          id="landing-title"
-          className="text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl"
-        >
-          {t("graduate.landing.title")}
-        </h1>
-        <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
-          {t("graduate.landing.lead")}
-        </p>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Button asChild size="lg" className="h-12 px-6 text-base">
-            <Link href="/signup" aria-describedby="landing-cta-hint">
-              {t("graduate.landing.cta")}
-              <ArrowRight aria-hidden className="size-5" />
-            </Link>
-          </Button>
-          <Button
-            asChild
-            size="lg"
-            variant="outline"
-            className="h-12 px-6 text-base"
+        <div className="flex flex-col gap-5">
+          <p className="text-sm font-semibold text-thread-strong">
+            {t("graduate.landing.eyebrow")}
+          </p>
+          <h1
+            id="landing-title"
+            className="text-4xl leading-[1.2] font-extrabold tracking-tight text-balance sm:text-5xl sm:leading-[1.15]"
           >
-            <Link href="/login">{t("graduate.landing.login")}</Link>
-          </Button>
+            {t("graduate.landing.title")}
+          </h1>
+          <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
+            {t("graduate.landing.lead")}
+          </p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Button asChild size="lg" className="h-12 px-6 text-base">
+              <Link href="/signup" aria-describedby="landing-cta-hint">
+                {t("graduate.landing.cta")}
+                <ArrowRight aria-hidden className="size-5" />
+              </Link>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="h-12 px-6 text-base"
+            >
+              <Link href="/login">{t("graduate.landing.login")}</Link>
+            </Button>
+          </div>
+          <p id="landing-cta-hint" className="text-sm text-muted-foreground">
+            {t("graduate.landing.ctaHint")}
+          </p>
         </div>
-        <p id="landing-cta-hint" className="text-sm text-muted-foreground">
-          {t("graduate.landing.ctaHint")}
-        </p>
+        <ConnectionPreview t={t} />
       </section>
 
       <section

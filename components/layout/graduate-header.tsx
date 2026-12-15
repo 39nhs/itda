@@ -1,13 +1,14 @@
 import {
   Bell,
   CircleQuestionMark,
-  LayoutGrid,
+  Menu,
   Settings,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
+import { Brand } from "./brand";
 import { koT, type MessageKey, type T } from "@/lib/i18n";
 import { getT } from "@/lib/i18n-server";
 
@@ -20,7 +21,7 @@ const SUB_MENU: { href: string; labelKey: MessageKey; icon: LucideIcon }[] = [
   { href: "/settings", labelKey: "graduate.nav.settings", icon: Settings },
   { href: "/help", labelKey: "graduate.nav.help", icon: CircleQuestionMark },
   // 확장 기능 모음 (서류·모의면접·스터디·멘토링·외부 지원사업 등)
-  { href: "/more", labelKey: "graduate.nav.more", icon: LayoutGrid },
+  { href: "/more", labelKey: "graduate.nav.more", icon: Menu },
 ];
 
 /**
@@ -47,7 +48,7 @@ function HeaderView({ t }: { t: T }) {
           href="/home"
           className="rounded-md text-lg font-bold text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          {t("common.appName")}
+          <Brand name={t("common.appName")} />
         </Link>
         <nav aria-label={t("graduate.nav.subLabel")}>
           <ul className="flex items-center gap-1">

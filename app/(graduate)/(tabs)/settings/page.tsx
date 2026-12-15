@@ -9,6 +9,7 @@ import {
   SupportSkeleton,
 } from "@/components/support/page-parts";
 import { NotifyChannelSection } from "@/components/ext-integrations/notify-channel-section";
+import { LogoutButton } from "@/components/layout/logout-button";
 import { LanguageSettingSection } from "@/components/i18n/language-setting";
 import { FollowupSettingSection } from "@/components/surveys/followup-setting";
 import { requireRole } from "@/lib/auth";
@@ -45,6 +46,7 @@ export default async function SettingsPage() {
         <SettingsContent />
       </Suspense>
       <LanguageSettingSection />
+      <LogoutButton t={t} variant="outline" className="h-11 w-fit gap-2 px-4" />
       {/* 확장 X15: 내 정보 내려받기 */}
       <SupportSection
         id="settings-export"

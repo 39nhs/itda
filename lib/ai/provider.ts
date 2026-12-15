@@ -7,12 +7,14 @@ import type { AiPurpose } from "./client";
  * AI_PROVIDER
  *   claude : Claude API (비워 두면 이것. 키가 없으면 AI 없이 대체 결과)
  *   local  : Ollama 같은 OpenAI 호환 서버 (LOCAL_AI_BASE_URL, LOCAL_AI_MODEL)
- *   mock   : 저장해 둔 예시 결과 (lib/ai/mock.ts). APP_ENV=production이면 쓰지 않는다
+ *   mock   : 저장해 둔 예시 결과 (lib/ai/mock.ts). APP_ENV가 local이나 preview일 때만 쓴다
  *   off    : AI를 부르지 않는다. 모르는 값도 off로 본다
  */
 export type AiProvider = "claude" | "local" | "mock" | "off";
 
 type Env = Record<string, string | undefined>;
+
+const MOCK_ENVS = ["local", "preview"];
 
 export const DEFAULT_LOCAL_BASE_URL = "http://127.0.0.1:11434/v1";
 /** 로컬 모델의 기본 시간 제한 (임의 값). 실제 장비에서 재고 AI_TIMEOUT_MS로 맞춘다 */
@@ -22,8 +24,11 @@ export function resolveProvider(env: Env = process.env): AiProvider {
   const value = env.AI_PROVIDER?.trim().toLowerCase() ?? "";
   if (value === "" || value === "claude") return "claude";
   if (value === "local") return "local";
+  // 예시가 실제 사용자에게 나가지 않게, 시연 환경이라고 적어 둔 곳에서만 켠다 (비어 있으면 끈다)
   if (value === "mock")
-    return env.APP_ENV?.trim() === "production" ? "off" : "mock";
+    return MOCK_ENVS.includes(env.APP_ENV?.trim().toLowerCase() ?? "")
+      ? "mock"
+      : "off";
   return "off";
 }
 

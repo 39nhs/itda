@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { LogoutButton } from "@/components/layout/logout-button";
 import { PartnerNav } from "@/components/partners/partner-nav";
 import { PARTNER_ROLES, requireRole } from "@/lib/auth";
 import { t } from "@/lib/i18n";
@@ -37,6 +38,7 @@ export default function PartnerLayout({
             </span>
           </Link>
           <PartnerNav />
+          <LogoutButton className="min-h-10 gap-2 text-muted-foreground" />
         </div>
       </header>
       <main

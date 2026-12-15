@@ -243,6 +243,22 @@ describe("mark_notifications_read", () => {
     expect(r).toEqual({ updated: 0, unread: 1 });
   });
 
+  it("모두 읽음은 아직 오지 않은 알림을 읽음으로 바꾸지 않는다", async () => {
+    const g = await grad();
+    await addNotification(g, "counseling_booked");
+    const later = await addNotification(g, "counseling_reminder_day_before", {
+      status: "pending",
+      minutesFromNow: 600,
+    });
+    const r = await call(t, g, "mark_notifications_read()");
+    expect(r).toEqual({ updated: 1, unread: 0 });
+    const [{ read_at }] = await t.sql<{ read_at: Date | null }>(
+      `select read_at from public.notifications where id = $1`,
+      [later],
+    );
+    expect(read_at).toBeNull();
+  });
+
   it("메일을 보낼 수단이 없어 건너뛴 알림은 알림함에 남는다", async () => {
     const g = await grad();
     for (const reason of DELIVERY_SKIP_REASONS)

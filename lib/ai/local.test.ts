@@ -100,13 +100,17 @@ describe("모델 선택", () => {
     expect(resolveProvider({ AI_PROVIDER: "gpt" })).toBe("off");
   });
 
-  it("운영 환경에서는 목업을 쓰지 않는다", () => {
-    expect(resolveProvider({ AI_PROVIDER: "mock", APP_ENV: "local" })).toBe(
-      "mock",
-    );
-    expect(
-      resolveProvider({ AI_PROVIDER: "mock", APP_ENV: "production" }),
-    ).toBe("off");
+  it("목업은 local·preview라고 적은 환경에서만 쓴다 (비어 있으면 끔)", () => {
+    for (const APP_ENV of ["local", "preview"])
+      expect(resolveProvider({ AI_PROVIDER: "mock", APP_ENV })).toBe("mock");
+    for (const APP_ENV of [
+      "production",
+      "Production",
+      "staging",
+      "",
+      undefined,
+    ])
+      expect(resolveProvider({ AI_PROVIDER: "mock", APP_ENV })).toBe("off");
   });
 
   it("용도별 모델이 있으면 그 용도에만 쓴다", () => {
@@ -208,24 +212,30 @@ describe("로컬 모델 서버", () => {
     vi.stubEnv("AI_PROVIDER", "local");
     vi.stubEnv("LOCAL_AI_BASE_URL", "http://127.0.0.1:1/v1");
     vi.stubEnv("LOCAL_AI_MODEL", "m");
-    expect(await callClaude(REQUEST)).toEqual({
+    const onCall = vi.fn();
+    expect(await callClaude(REQUEST, { onCall })).toEqual({
       ok: false,
       reason: "api_error",
     });
+    // 모델에 닿지 못했으니 하루 한도에 세지 않는다
+    expect(onCall).not.toHaveBeenCalled();
   });
 
   it("시간 제한을 넘기면 timeout", async () => {
     await startServer({ text: GOOD, delayMs: 2_000 });
-    expect(await callClaude(REQUEST, { timeoutMs: 50 })).toEqual({
+    const onCall = vi.fn();
+    expect(await callClaude(REQUEST, { timeoutMs: 50, onCall })).toEqual({
       ok: false,
       reason: "timeout",
     });
+    expect(onCall).toHaveBeenCalledTimes(1);
   });
 });
 
 describe("목업", () => {
   it("저장해 둔 데모 메모면 예시를 돌려주고, 호출 기록은 남기지 않는다", async () => {
     vi.stubEnv("AI_PROVIDER", "mock");
+    vi.stubEnv("APP_ENV", "local");
     const onCall = vi.fn();
     const res = await summarizeNote(
       { note: DEMO_NOTE, userId: "c1", graduateName: "김하늘" },
@@ -238,6 +248,7 @@ describe("목업", () => {
 
   it("다른 메모면 AI가 없을 때와 같다", async () => {
     vi.stubEnv("AI_PROVIDER", "mock");
+    vi.stubEnv("APP_ENV", "local");
     expect(
       await summarizeNote({ note: `${DEMO_NOTE} 추가`, userId: "c1" }),
     ).toEqual({
@@ -249,6 +260,7 @@ describe("목업", () => {
 
   it("데모 자기소개서는 희망 직무가 달라도 예시가 나온다", async () => {
     vi.stubEnv("AI_PROVIDER", "mock");
+    vi.stubEnv("APP_ENV", "local");
     for (const jobTag of [null, "marketing"]) {
       const res = await checkDocumentWithAi({
         kind: "essay",

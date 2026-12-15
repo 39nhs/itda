@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { LogoutButton } from "@/components/layout/logout-button";
 import { StaffSidebarNavForUser } from "@/components/layout/staff-sidebar-nav-for-user";
 import { requireRole, REPORT_ROLES } from "@/lib/auth";
 import { t } from "@/lib/i18n";
@@ -24,7 +25,7 @@ export default function ReportsLayout({
 }) {
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
-      <aside className="border-b bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:h-dvh md:w-60 md:shrink-0 md:border-r md:border-b-0">
+      <aside className="border-b bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:h-dvh md:w-60 md:overflow-y-auto md:shrink-0 md:border-r md:border-b-0">
         <div className="flex flex-col gap-3 p-3 md:gap-6 md:p-4">
           <Link
             href="/staff/reports"
@@ -40,6 +41,7 @@ export default function ReportsLayout({
           <Suspense fallback={<div className="min-h-10" aria-hidden />}>
             <StaffSidebarNavForUser />
           </Suspense>
+          <LogoutButton className="min-h-10 w-full justify-start gap-2 px-3 text-muted-foreground" />
         </div>
       </aside>
       <main

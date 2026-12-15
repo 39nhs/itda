@@ -333,7 +333,7 @@
         "inviting": "초대하는 중",
         "invited": "담당자로 지정했어요.",
         "unchanged": "이미 그 기업의 담당자예요.",
-        "inviteUnavailable": "초대 메일을 보낼 수 없는 환경이에요. 서버 설정(SUPABASE_SERVICE_ROLE_KEY)을 확인해 주세요.",
+        "inviteUnavailable": "초대 메일을 보낼 수 없는 환경이에요. 서버 설정은 docs/adopt-another-university.md를 확인해 주세요.",
         "listTitle": "담당자 계정",
         "description": "{days}일 동안 로그인하지 않은 계정은 자동으로 잠기고 관리자에게 알림이 가요.",
         "empty": "담당자가 없어요.",

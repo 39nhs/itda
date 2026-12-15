@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { Brand } from "@/components/layout/brand";
 import { LogoutButton } from "@/components/layout/logout-button";
 import { PartnerNav } from "@/components/partners/partner-nav";
 import { PARTNER_ROLES, requireRole } from "@/lib/auth";
@@ -28,11 +29,9 @@ export default function PartnerLayout({
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <Link
             href="/partner/dashboard"
-            className="flex items-baseline gap-2 rounded-md px-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="flex items-center gap-2 rounded-md px-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            <span className="text-lg font-bold text-primary">
-              {t("common.appName")}
-            </span>
+            <Brand name={t("common.appName")} />
             <span className="text-sm text-muted-foreground">
               {t("partner.areaName")}
             </span>

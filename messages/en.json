@@ -66,7 +66,15 @@
       "privacyBody": "Only your assigned counselor can see your check-in answers. You get notifications and contact only when you want them, and you can turn them off in Settings at any time.",
       "helpLink": "See frequently asked questions",
       "footer": "Run by the Career Support Team.",
-      "deleted": "Your account is deleted and your personal information is erased. Thank you for being with us."
+      "deleted": "Your account is deleted and your personal information is erased. Thank you for being with us.",
+      "preview": {
+        "label": "Example: when a graduate rates how they feel as 2, their counselor reaches out first.",
+        "question": "How have you been feeling?",
+        "answer": "Only your counselor sees this",
+        "counselor": "Your counselor",
+        "message": "Thanks for checking in. Shall we talk for about 20 minutes this week?",
+        "next": "Book counseling"
+      }
     },
     "onboarding": {
       "checkinBanner": "Finish your check-in to unlock personalized recommendations"

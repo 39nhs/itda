@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ChevronRight } from "lucide-react";
@@ -5,6 +6,8 @@ import { visibleItems, type MenuFeature } from "@/lib/features/menu";
 import { getMenuFeatures } from "@/lib/features/open";
 import { koT, type MessageKey, type T } from "@/lib/i18n";
 import { getT } from "@/lib/i18n-server";
+
+export const metadata: Metadata = { title: koT("graduate.more.title") };
 
 /**
  * 더 보기: 확장 기능으로 가는 입구 모음 (서류 준비, 모의면접, 스터디, 내 진행, 멘토링, 외부 지원사업, 회사 생활 체크).
@@ -36,7 +39,9 @@ async function LocalizedMore() {
 function MoreView({ t, features }: { t: T; features: MenuFeature[] }) {
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-bold">{t("graduate.more.title")}</h1>
+      <h1 className="text-2xl font-bold tracking-tight">
+        {t("graduate.more.title")}
+      </h1>
       <p className="text-sm text-muted-foreground">
         {t("graduate.more.intro")}
       </p>

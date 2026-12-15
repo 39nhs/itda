@@ -299,14 +299,15 @@ function Kpi({
   return (
     <li
       className={cn(
-        "flex flex-col gap-1 rounded-xl p-4 ring-1 ring-foreground/10",
-        tone === "urgent" && "ring-red-300 dark:ring-red-800",
+        "flex flex-col gap-1 rounded-xl bg-card p-4 ring-1 ring-foreground/10",
+        tone === "urgent" &&
+          "bg-red-50 ring-red-200 dark:bg-red-950/30 dark:ring-red-800",
       )}
     >
       <span className="text-sm text-muted-foreground">{label}</span>
       <span
         className={cn(
-          "text-2xl font-bold",
+          "text-3xl font-extrabold tracking-tight tabular-nums",
           tone === "urgent" && "text-red-700 dark:text-red-400",
         )}
       >

@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { NoticeBanners } from "@/components/ext-ops/notice-banners";
 import { StaffSidebarNav } from "@/components/layout/staff-sidebar-nav";
+import { Brand } from "@/components/layout/brand";
 import { LogoutButton } from "@/components/layout/logout-button";
 import { StaffSidebarNavForUser } from "@/components/layout/staff-sidebar-nav-for-user";
 import { requireRole, STAFF_ROLES } from "@/lib/auth";
@@ -28,11 +29,9 @@ export default function StaffLayout({
         <div className="flex flex-col gap-3 p-3 md:gap-6 md:p-4">
           <Link
             href="/staff/dashboard"
-            className="flex items-baseline gap-2 rounded-md px-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="flex items-center gap-2 rounded-md px-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            <span className="text-lg font-bold text-primary">
-              {t("common.appName")}
-            </span>
+            <Brand name={t("common.appName")} />
             <span className="text-sm text-muted-foreground">
               {t("staff.areaName")}
             </span>

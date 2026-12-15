@@ -213,9 +213,9 @@ export function ApplyBoard({
     <div className="flex flex-col gap-5">
       <section
         aria-labelledby="countdown-title"
-        className="flex flex-col gap-1 rounded-xl bg-muted p-4"
+        className="flex flex-col gap-1 rounded-2xl bg-ink p-5 text-white"
       >
-        <p className="text-xs text-muted-foreground" aria-live="off">
+        <p className="text-xs text-white/75 tabular-nums" aria-live="off">
           {synced
             ? t("graduate.programs.apply.serverClock", {
                 time: formatClock(now),
@@ -227,7 +227,10 @@ export function ApplyBoard({
         </h2>
         {currentOpening ? (
           <>
-            <p className="text-3xl font-bold tabular-nums" aria-live="off">
+            <p
+              className="py-1 text-5xl font-extrabold tracking-tight tabular-nums"
+              aria-live="off"
+            >
               {formatCountdown(
                 new Date(currentOpening.opensAt).getTime() - now,
                 t,

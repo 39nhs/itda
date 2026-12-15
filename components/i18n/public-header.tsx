@@ -6,6 +6,7 @@ import { getInstitution } from "@/lib/data/institution";
 import { getLocale } from "@/lib/i18n-server";
 import { institutionName } from "@/lib/institution";
 import { cn } from "@/lib/utils";
+import { Brand } from "@/components/layout/brand";
 import { LanguageToggle } from "./language-toggle";
 
 /**
@@ -67,7 +68,7 @@ function HeaderContent({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={logoUrl} alt={school} className="h-7 w-auto" />
         ) : null}
-        {t("common.appName")}
+        <Brand name={t("common.appName")} />
       </Link>
       <LanguageToggle compact />
     </>

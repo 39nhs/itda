@@ -48,7 +48,7 @@ const ADAPTER_LABEL: Record<AdapterMode, MessageKey> = {
 /**
  * 연동 상태 (관리자, 확장 X2·X9·X10). 외부 연동마다 기능 스위치·환경 설정·어댑터·예약 작업 상태를 한 표로.
  * 환경변수 값은 보여 주지 않고 있는지만. 스위치를 켜고 끄는 일은 시스템 화면의 기능 스위치에서 한다.
- * 메뉴(staff-sidebar-nav)에는 아직 없다: 공용 파일이라 합칠 때 등록한다 (PR 설명).
+ * 메뉴(staff-sidebar-nav)에는 기능 스위치 integrations_page가 켜졌을 때만 보인다.
  */
 export default function Page() {
   return (

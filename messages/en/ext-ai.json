@@ -1,1 +1,44 @@
-{}
+{
+  "graduate": {
+    "ai": {
+      "common": {
+        "aiWritten": "Written by AI",
+        "remaining": "You can use this {count} more times today.",
+        "errors": {
+          "feature_disabled": "This feature isn't available right now.",
+          "daily_limit": "You've used all of today's tries. Please try again tomorrow.",
+          "not_authenticated": "Please sign in first.",
+          "forbidden": "This account can't use this feature.",
+          "unknown": "Something went wrong. Please try again in a moment."
+        }
+      },
+      "interview": {
+        "title": "Practice interview questions",
+        "lead": "Based on the job and this program's description, here are {count} questions that may come up, with points to think about for your answers.",
+        "button": "Show practice questions",
+        "loading": "Preparing your questions…",
+        "pointsLabel": "Points for your answer",
+        "failed": "We couldn't prepare questions just now. Please try again in a moment.",
+        "practice": "If you'd like to practice an interview, you can book a counseling session.",
+        "practiceLink": "Book counseling",
+        "notice": "These questions were made by AI as a guide. Real interview questions may differ."
+      },
+      "faq": {
+        "title": "Ask what you're wondering",
+        "lead": "AI answers based on the frequently asked questions below. For anything not on the list, we'll point you to counseling.",
+        "label": "Question",
+        "placeholder": "e.g. By when do I need to confirm if I'm selected?",
+        "submit": "Ask",
+        "loading": "Looking for an answer…",
+        "tooLong": "Questions can be up to {max} characters.",
+        "empty": "Please write your question.",
+        "sourcesTitle": "Questions this answer is based on",
+        "counsel": "We couldn't find an answer to this in the frequently asked questions. You can check with your counselor in a counseling session.",
+        "counselLink": "Book counseling",
+        "loginRequired": "Sign in to ask your own questions.",
+        "loginLink": "Sign in",
+        "notice": "Answers are based only on the frequently asked questions below. For your own situation, please check in a counseling session."
+      }
+    }
+  }
+}

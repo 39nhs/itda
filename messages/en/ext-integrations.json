@@ -1,1 +1,41 @@
-{}
+{
+  "graduate": {
+    "integrations": {
+      "alimtalk": {
+        "defaultName": "Graduate",
+        "blankValue": "Check in the app",
+        "drafts": {
+          "apply_open_soon": "{name}, applications for a program you saved will open soon.\nProgram: {program_title}\nApplications open: {apply_opens_at}",
+          "application_result": "{name}, the result for your {program_title} application is ready.\nPlease check it in My applications.",
+          "waitlist_promoted": "{name}, a spot opened up in {program_title}, which you were waiting for.\nPlease confirm your place by {confirm_due_at}.",
+          "selection_result": "{name}, the selection result for {program_title} is ready.\nPlease check it in My applications.",
+          "confirm_due_soon": "{name}, confirmation for {program_title} closes on {confirm_due_at}.\nIf you'd like to take part, please confirm before then."
+        }
+      },
+      "channel": {
+        "title": "How you get notifications",
+        "description": "Choose where to get notifications such as application results or newly opened spots. If KakaoTalk notifications can't be sent, we'll email you instead.",
+        "legend": "How you get notifications",
+        "email": "Email",
+        "alimtalk": "KakaoTalk notifications",
+        "comingSoon": "Coming soon",
+        "comingSoonNote": "KakaoTalk notifications are coming soon. You'll be able to choose them here once they're ready.",
+        "phoneNeeded": "You need a mobile phone number to get KakaoTalk notifications. Please add it in your check-in profile.",
+        "limitNote": "We don't send anything from 10 p.m. to 8 a.m., and the daily number of notifications is the same as for email.",
+        "save": "Save",
+        "saved": "Your notification setting is saved.",
+        "errors": {
+          "feature_disabled": "KakaoTalk notifications are still on the way.",
+          "phone_required": "Please add your mobile phone number first.",
+          "generic": "We couldn't save this. Please try again in a moment."
+        }
+      },
+      "sso": {
+        "button": "Sign in with school single sign-on",
+        "or": "or",
+        "note": "The first time you sign in with your school account, we'll check your identity once more.",
+        "error": "School single sign-on isn't available right now. Please sign in with email."
+      }
+    }
+  }
+}

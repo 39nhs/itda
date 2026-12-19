@@ -1,1 +1,255 @@
-{}
+{
+  "graduate": {
+    "community": {
+      "pages": {
+        "groups": "Study groups",
+        "groupDetail": "Study group",
+        "progress": "My progress"
+      },
+      "common": {
+        "loadError": "We couldn't load this. Please try again in a moment.",
+        "saving": "Saving…"
+      },
+      "kind": {
+        "job_study": "Job study",
+        "interview_study": "Interview study",
+        "cert_study": "Certificate study",
+        "life_share": "Catch-up circle"
+      },
+      "kindHint": {
+        "job_study": "e.g. Working through public-sector NCS tests together",
+        "interview_study": "Ask and answer questions for each other",
+        "cert_study": "Prepare for the same certificate together",
+        "life_share": "Briefly share how your week went"
+      },
+      "region": {
+        "daegu_gyeongbuk": "Daegu / Gyeongbuk",
+        "capital": "Seoul area",
+        "other": "Other regions",
+        "online": "Online"
+      },
+      "groups": {
+        "intro": "A group of {min} to {max} people preparing for the same path meets once a week to check in. Conversation happens in the group's own messenger. This page is only for joining and check-ins.",
+        "mine": {
+          "title": "My groups",
+          "empty": "You haven't joined a group yet.",
+          "pending": "Waiting for the organizer's approval",
+          "declined": "You couldn't join this one this time. Take a look at other groups too.",
+          "attended": "Checked in this week",
+          "notAttended": "Not checked in yet this week",
+          "dormant": "Paused · Please tell us if you'd like to continue",
+          "owner": "A group I started"
+        },
+        "suggest": {
+          "title": "Groups that may suit you",
+          "body": "Picked based on the desired job and region in your latest check-in.",
+          "reason_job": "Same desired job",
+          "reason_region": "Same region"
+        },
+        "browse": {
+          "title": "Find a group",
+          "filter": "Type",
+          "all": "All",
+          "apply": "Show",
+          "empty": "No groups are open right now. You could start one yourself."
+        },
+        "card": {
+          "members": "{count}/{capacity} members",
+          "full": "Group is full",
+          "public": "Open · Join right away",
+          "private": "Private · Organizer approves",
+          "view": "View details"
+        },
+        "create": {
+          "title": "Start a group",
+          "open": "Start a new group",
+          "name": "Group name",
+          "namePlaceholder": "e.g. Public-sector NCS morning group",
+          "kind": "Group type",
+          "visibility": "How people join",
+          "public": "Open: anyone can join right away",
+          "private": "Private: only people I approve",
+          "capacity": "Group size",
+          "capacityHint": "This includes you.",
+          "capacityOption": "{count} people",
+          "job": "Job you're preparing for (optional)",
+          "region": "Where you meet (optional)",
+          "none": "Not set",
+          "description": "About the group (optional)",
+          "descriptionPlaceholder": "e.g. Everyone solves problems at 7 a.m. on weekdays, then we compare answers in the messenger on weekends.",
+          "messenger": "Group messenger link (optional)",
+          "messengerHint": "Only members can see it. Enter a link that starts with https://.",
+          "submit": "Start group",
+          "done": "Your group is ready."
+        },
+        "profile": {
+          "title": "What others see about me in the group",
+          "nickname": "Nickname (optional)",
+          "nicknameHint": "If you add one, it's shown instead of your real name.",
+          "showDept": "Show my department",
+          "showGradYear": "Show my graduation year",
+          "hiddenNote": "If you don't choose, your department and graduation year stay hidden.",
+          "save": "Save my info",
+          "saved": "Saved."
+        },
+        "join": {
+          "public": "Join",
+          "private": "Request to join",
+          "joined": "You've joined the group.",
+          "requested": "We sent your request to the organizer. We'll let you know once it's approved."
+        },
+        "detail": {
+          "back": "Back to groups",
+          "notMember": "Once you're a member, you can see check-ins and progress together.",
+          "pendingNotice": "You're waiting for the organizer's approval.",
+          "disbanded": "This group has disbanded.",
+          "members": "Members",
+          "owner": "Organizer",
+          "me": "Me",
+          "attended": "Checked in this week",
+          "notAttended": "Not yet this week",
+          "messenger": "Group messenger",
+          "messengerOpen": "Open messenger",
+          "messengerNone": "No messenger link has been added.",
+          "dept": "{dept}",
+          "gradYear": "Class of {year}"
+        },
+        "checkin": {
+          "title": "This week's check-in",
+          "body": "Leave one line about how this week went. You'll be counted as checked in even if you leave it blank.",
+          "label": "One-line update (optional)",
+          "placeholder": "e.g. Finished NCS module 2",
+          "submit": "Check in",
+          "update": "Edit my line",
+          "done": "You're checked in."
+        },
+        "weeks": {
+          "title": "Last 4 weeks",
+          "week": "Week of {date}",
+          "empty": "No check-ins yet. Try leaving your first one this week.",
+          "attendedOnly": "Checked in"
+        },
+        "pending": {
+          "title": "Join requests",
+          "approve": "Welcome",
+          "decline": "Not this time",
+          "approved": "They're now a member.",
+          "declined": "The request has been cleared.",
+          "requestedAt": "Requested {date}"
+        },
+        "dormant": {
+          "title": "No check-ins for a while",
+          "body": "With no check-ins, this group has been paused. We're asking members whether to continue. If even one person continues or checks in, the group becomes active again.",
+          "keep": "I'll continue",
+          "disband": "Fine to disband",
+          "votes": "{votes} for disbanding / {members} members",
+          "voted": "You answered for disbanding. The group disbands if more than half of the members agree.",
+          "kept": "Let's carry on together."
+        },
+        "leave": {
+          "button": "Leave group",
+          "cancel": "Cancel request",
+          "confirm": "Leave this group?",
+          "done": "You've left the group."
+        }
+      },
+      "goals": {
+        "title": "This week's to-dos",
+        "body": "Pick 1 to {max} things to try this week. Small ones count too.",
+        "code": {
+          "view_postings": "Look at 3 job postings",
+          "write_essay": "Write 1 cover letter",
+          "update_resume": "Polish my resume once",
+          "apply_one": "Apply to one place",
+          "practice_interview": "Practice an interview once",
+          "browse_programs": "Browse programs",
+          "study_plan": "Stick to one study plan",
+          "take_rest": "Get plenty of rest"
+        },
+        "custom": "Write my own (optional)",
+        "customPlaceholder": "e.g. Organize my portfolio",
+        "chosen": "{count}/{max} chosen",
+        "save": "Set this week's to-dos",
+        "saved": "Your to-dos for this week are set.",
+        "current": "What I plan to do this week",
+        "none": "You haven't set this week's to-dos yet.",
+        "change": "Change",
+        "check": {
+          "title": "How did last week's to-dos go?",
+          "body": "Mark the ones you did. It's fine if some didn't happen.",
+          "submit": "Save",
+          "done": "Saved. Take it at your own pace this week too."
+        },
+        "doneMark": "Done"
+      },
+      "streak": {
+        "months": "Checking in for {count} months in a row"
+      },
+      "progress": {
+        "intro": "Everything you've done, in order of time. Only you can see this page.",
+        "badges": {
+          "title": "Badges",
+          "first_checkin": "First check-in",
+          "first_application": "First application",
+          "first_counseling": "First counseling",
+          "first_completion": "First completion",
+          "notYet": "Not yet"
+        },
+        "timeline": {
+          "title": "What I've done",
+          "empty": "Your records will appear here once you check in.",
+          "checkin": "Check-in",
+          "application": "Applied to program: {title}",
+          "applicationNoTitle": "Applied to a program",
+          "completed": "Completed: {title}",
+          "counseling": "Counseling",
+          "counselingBooked": "Counseling booked",
+          "review": "Document review requested"
+        },
+        "cheers": {
+          "title": "Messages of support from your counselor",
+          "from": "Counselor {name}",
+          "fromNoName": "Your counselor",
+          "completion": "Congratulations on completing",
+          "interview": "Good luck with your interview"
+        }
+      },
+      "home": {
+        "title": "My small steps",
+        "progressLink": "View my progress",
+        "groupsLink": "Study groups",
+        "cheerTitle": "A message of support arrived from your counselor"
+      },
+      "errors": {
+        "not_authenticated": "Please sign in again.",
+        "forbidden": "This account can't use this feature.",
+        "forbidden_approval": "You can use this once your sign-up is confirmed.",
+        "not_registered": "Please finish signing up first.",
+        "invalid_input": "Please check what you entered.",
+        "not_found": "We couldn't find that group.",
+        "group_full": "This group is full.",
+        "group_closed": "This group isn't open to join right now.",
+        "group_limit": "You can be in up to {limit} groups at a time.",
+        "not_member": "Only group members can do this.",
+        "not_owner": "Only the organizer can do this.",
+        "not_dormant": "This group is already active again.",
+        "not_eligible": "You can't do this right now.",
+        "invalid_state": "This week is already recorded.",
+        "unknown": "Please try again in a moment.",
+        "field": {
+          "name": "Please enter a group name of 2 to 40 characters.",
+          "capacity": "Please choose a group size.",
+          "kind": "Please choose a group type.",
+          "visibility": "Please choose how people join.",
+          "description": "The description can be up to 300 characters.",
+          "messenger_url": "Enter a link that starts with https://.",
+          "nickname": "A nickname can be up to 20 characters.",
+          "progress": "The one-line update can be up to 100 characters.",
+          "count": "Please choose 1 to {max} to-dos.",
+          "custom": "A to-do you write yourself can be up to 40 characters.",
+          "code": "Please choose a to-do from the list."
+        }
+      }
+    }
+  }
+}

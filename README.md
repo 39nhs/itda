@@ -4,6 +4,8 @@
 
 - 설계서: https://claude.ai/artifact/QRtJhFyyH8JSQ8YksVqSch
 - 구현 계획과 파이프라인: https://claude.ai/artifact/35NH8u8X2rtwvFZYyAmnoc
+- 프로젝트 보고서: [docs/report.md](docs/report.md)
+- 사용 설명서: [docs/manual.md](docs/manual.md)
 
 ## 발표와 시연
 
@@ -23,5 +25,7 @@ pnpm dev
 ```
 
 DB는 Docker와 Supabase CLI가 필요하다: `pnpm db:start`, `pnpm db:reset`, `pnpm db:test`.
+
+커밋하기 전에 `pnpm check`(린트·타입·테스트)와 `pnpm format:check`(서식)를 돌린다. AI를 어디서 돌릴지 고르는 법과 상담 요약 평가(`pnpm ai:eval`)는 [docs/local-ai.md](docs/local-ai.md).
 
 데모 준비(시드, 데모 계정, 5분 시나리오)는 `docs/demo.md`. 데모와 테스트에는 가상 데이터만 쓴다. 개발 규칙은 `CLAUDE.md`를 따른다.

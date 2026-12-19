@@ -1,1 +1,38 @@
-{}
+{
+  "graduate": {
+    "partners": {
+      "title": "About this company posting",
+      "intro": "This is a posting where {partner} selects people directly by documents{interview}.",
+      "withInterview": " and interview",
+      "qualifications": "Who can apply",
+      "consent": {
+        "title": "Consent to share your information with the company",
+        "statement": "I agree to share my resume and department information with this company.",
+        "detail": "If you agree, the company can see your name, department and resume after applications close. Your contact details are shown only after an interview is confirmed. Information such as your mood or counseling records is never sent to the company.",
+        "required": "The company can review your documents only if you agree. You can withdraw at any time.",
+        "agree": "Agree",
+        "withdraw": "Withdraw consent",
+        "active": "Agreed ({at})",
+        "inactive": "Not agreed",
+        "withdrawnAt": "You withdrew consent on {at}. It was hidden from the company right away.",
+        "given": "You agreed. The company can see your documents after applications close.",
+        "withdrawn": "You withdrew consent. It's hidden from the company right away."
+      },
+      "interview": {
+        "title": "Interview time",
+        "choose": "Please pick one of the times the company has opened.",
+        "noOptions": "There are no times to choose right now. We'll let you know when the company opens more.",
+        "chooseButton": "Choose this time",
+        "chosen": "Your interview time is confirmed. We sent you a confirmation email.",
+        "confirmed": "Confirmed: {at} · {place}",
+        "change": "Change to another time"
+      },
+      "result": {
+        "title": "Result",
+        "pass": "You were selected. The company will contact you separately about next steps.",
+        "fail": "You weren't selected this time.",
+        "reason": "Reason given by the company: {reason}"
+      }
+    }
+  }
+}

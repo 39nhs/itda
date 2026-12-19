@@ -1,1 +1,296 @@
-{}
+{
+  "graduate": {
+    "mentoring": {
+      "title": "Alumni mentoring",
+      "intro": "Ask an alum who started working a little earlier for a 30-minute talk. Contact details stay private, and all scheduling happens on this screen.",
+      "disabled": "Alumni mentoring isn't ready yet. We'll let you know when it opens.",
+      "loadError": "We couldn't load the mentoring page. Please try again in a moment.",
+      "timezone": "All times are Korea time (KST).",
+      "nav": {
+        "list": "Find a mentor",
+        "requests": "My requests ({count}/{max})",
+        "me": "Become a mentor"
+      },
+      "list": {
+        "title": "Mentors who fit you",
+        "description": "Mentors with the same desired job, department, or region come first. Only mentors with talks left this month are shown.",
+        "noCheckin": "Pick your desired job and region in your check-in, and we'll show better-matching mentors first.",
+        "empty": "No mentors are available to talk right now. Please check again next month.",
+        "view": "View details"
+      },
+      "card": {
+        "years": "Year {years}",
+        "yearsZero": "Under 1 year",
+        "remaining": "{count} left this month",
+        "industryOnly": "{industry} (company name private)",
+        "match": {
+          "job": "Same job",
+          "dept": "Same department",
+          "region": "Same region"
+        },
+        "requested": "Requested"
+      },
+      "profile": {
+        "title": "About this mentor",
+        "back": "Back to mentors",
+        "job": "Job",
+        "industry": "Industry",
+        "company": "Company",
+        "years": "Years of experience",
+        "dept": "Department",
+        "region": "Work region",
+        "topics": "Topics they can talk about",
+        "intro": "In one line",
+        "notFound": "This mentor isn't taking requests right now."
+      },
+      "request": {
+        "title": "Request a 30-minute talk",
+        "description": "Choose one topic and write 3 questions you'd like to ask. The mentor will reply within {days} days.",
+        "topic": "Topic",
+        "question": "Question {n}",
+        "questionHint": "2 to 200 characters",
+        "rules": "Selling, asking for money, and asking for personal contact details aren't allowed. Contact details stay private, and the talk happens through a video link once a time is set.",
+        "submit": "Send request",
+        "submitting": "Sending…",
+        "done": "Your request is sent. We'll tell you when the mentor replies.",
+        "already": "You already have a request in progress with this mentor.",
+        "goRequests": "See my requests",
+        "blocked": {
+          "self": "This is your own profile.",
+          "already_requested": "You already have a request in progress with this mentor.",
+          "paused": "This mentor has paused requests for now.",
+          "mentor_full": "This mentor's talks are full this month. Please try again next month.",
+          "request_limit": "You have {max} requests in progress, so you can't send more yet. Once one finishes, you can send another."
+        }
+      },
+      "requests": {
+        "title": "My mentoring requests",
+        "intro": "See how your requests are going, and pick one of the times a mentor offers.",
+        "empty": "You haven't sent any requests.",
+        "findMentor": "Find a mentor",
+        "with": "Mentor {name}",
+        "sentAt": "Sent {date}",
+        "questions": "Your questions"
+      },
+      "state": {
+        "pending": "Waiting for the mentor's reply (until {date})",
+        "expired": "No reply came in time, so this request closed",
+        "accepted": "Accepted. The mentor is choosing available times",
+        "choosing": "The mentor offered times. Please pick one",
+        "scheduled": "Your talk is on {date}",
+        "done": "Your talk is finished",
+        "declined": "The mentor couldn't accept this time",
+        "cancelled": "Cancelled",
+        "stopped": "Paused for the career support team to look into"
+      },
+      "slots": {
+        "chooseTitle": "Pick a time",
+        "choose": "Choose this time",
+        "chosen": "Your time is set.",
+        "needOne": "Please pick one time."
+      },
+      "session": {
+        "video": "Open video link",
+        "videoPending": "The career support team will send you the video link separately.",
+        "minutes": "{minutes} min"
+      },
+      "cancel": {
+        "button": "Cancel request",
+        "done": "Cancelled."
+      },
+      "review": {
+        "title": "Talk feedback",
+        "description": "Your feedback isn't shown to the other person. The career support team uses it only to improve mentoring.",
+        "menteeQ1": "Did you get answers to your questions?",
+        "menteeQ2": "Was the mentor kind?",
+        "menteeQ3": "Would you recommend this to others?",
+        "mentorQ1": "Did the mentee prepare well for the talk?",
+        "mentorQ2": "Was the talk comfortable?",
+        "mentorQ3": "Would you like to be a mentor again?",
+        "star": "{n} points",
+        "comment": "One line (optional, up to 100 characters)",
+        "submit": "Send feedback",
+        "done": "Your feedback is sent. Thank you.",
+        "sent": "Feedback sent.",
+        "needAll": "Please answer all three questions."
+      },
+      "report": {
+        "open": "Report",
+        "title": "Report",
+        "description": "When you report, this mentoring stops right away and the career support team looks into it. The other person isn't told who reported.",
+        "reason": "Reason",
+        "detail": "Details (optional, up to 500 characters)",
+        "submit": "Send report",
+        "done": "We got your report. The career support team will look into it.",
+        "sent": "Report sent. The career support team is looking into it.",
+        "reasons": {
+          "sales": "Selling or pushing",
+          "money": "Asking for money",
+          "contact": "Asking for personal contact details",
+          "harassment": "Uncomfortable words or behavior",
+          "other": "Other"
+        }
+      },
+      "topic": {
+        "job_intro": "About the job",
+        "documents": "Application documents",
+        "interview": "Interviews",
+        "job_change": "Changing jobs"
+      },
+      "industry": {
+        "manufacturing": "Manufacturing",
+        "it": "IT and telecom",
+        "finance": "Finance",
+        "public": "Public sector",
+        "education": "Education",
+        "healthcare": "Health and medical",
+        "media": "Media and culture",
+        "service": "Retail and services",
+        "construction": "Construction",
+        "other": "Other"
+      },
+      "region": {
+        "daegu_gyeongbuk": "Daegu and Gyeongbuk",
+        "capital": "Seoul metro area",
+        "other": "Other regions"
+      },
+      "me": {
+        "title": "Become a mentor",
+        "intro": "Chat with a junior graduate for 30 minutes, a few times a month. Your contact details stay private, and you set the schedule on this screen.",
+        "notEligible": "Mentors are alumni whose job news has been confirmed in this system, or alumni invited by the career support team.",
+        "reportEmployment": "Share your job news",
+        "invited": "The career support team invited you to be a mentor. Fill in the profile below, and you can start once your job is confirmed.",
+        "status": {
+          "invited": "Invited",
+          "pending": "Waiting for job confirmation",
+          "approved": "Active mentor",
+          "rejected": "Your job couldn't be confirmed",
+          "suspended": "Mentoring is paused"
+        },
+        "statusBody": {
+          "invited": "Please fill in your profile and send it.",
+          "pending": "Once your counselor confirms you're working, you can start receiving requests.",
+          "approved": "You've had {used} of {limit} talks this month.",
+          "rejected": "Please update your details and send them again.",
+          "suspended": "Please contact the career support team."
+        },
+        "rejectNote": "Counselor's note: {note}",
+        "accepting": {
+          "on": "Taking requests",
+          "off": "Requests paused",
+          "pause": "Pause",
+          "resume": "Resume",
+          "done": "Updated."
+        },
+        "profileTitle": "Mentor profile",
+        "profileHint": "Mentees see only the first letter of your family name and the details below. Your email and phone number are never shown.",
+        "requestsTitle": "Requests you received",
+        "requestsEmpty": "You haven't received any requests.",
+        "from": "{name} ({dept})",
+        "desiredJobs": "Desired job: {jobs}",
+        "certificateTitle": "Mentoring activity certificate",
+        "certificateDescription": "You can print an activity certificate each quarter.",
+        "certificateLink": "Q{quarter} {year}"
+      },
+      "form": {
+        "job": "Job",
+        "industry": "Industry",
+        "years": "Years of experience",
+        "region": "Work region",
+        "topics": "Topics you can talk about (choose any)",
+        "monthlyLimit": "Talks per month (up to {max})",
+        "companyName": "Company name",
+        "companyPublic": "Show your company name?",
+        "companyPublicYes": "Show company name",
+        "companyPublicNo": "Show industry only",
+        "intro": "In one line (optional, up to 200 characters)",
+        "dept": "Department: {dept}",
+        "rulesTitle": "Mentor promises",
+        "rules1": "I won't sell or push anything.",
+        "rules2": "I won't ask for money or anything in return.",
+        "rules3": "I won't ask for or share personal contact details.",
+        "agree": "I'll keep these promises.",
+        "submit": "Send",
+        "submitting": "Sending…",
+        "saved": "Saved.",
+        "submitted": "Sent. We'll let you know once your counselor confirms you're working.",
+        "choose": "Choose"
+      },
+      "respond": {
+        "accept": "Accept",
+        "decline": "Can't this time",
+        "accepted": "Accepted. Please offer {count} times you're available.",
+        "declined": "Declined."
+      },
+      "propose": {
+        "title": "Offer {count} available times",
+        "description": "Pick times starting {lead} hours from now, within the next {days} days. The talk is {minutes} minutes.",
+        "slot": "Time {n}",
+        "submit": "Send times",
+        "done": "Times sent. We'll tell you when the mentee picks one.",
+        "redo": "Offer again",
+        "waiting": "The mentee is choosing a time."
+      },
+      "certificate": {
+        "title": "Mentoring activity certificate",
+        "print": "Print",
+        "back": "Back to mentor page",
+        "no": "Certificate no. {no}",
+        "name": "Name",
+        "dept": "Department",
+        "job": "Job",
+        "company": "Affiliation",
+        "period": "Period",
+        "periodValue": "{start} ~ {end}",
+        "count": "Number of talks",
+        "countValue": "{count} (total {minutes} min)",
+        "sessions": "Activity details",
+        "sessionRow": "{date} · {topic} · {minutes} min",
+        "statement": "This certifies that the person above took part as an alumni mentor in career talks with junior graduates during the period above.",
+        "issuedAt": "Issued {date}",
+        "issuer": "Career Support Team",
+        "empty": "There are no finished talks this quarter, so we can't make a certificate.",
+        "invalid": "That quarter can't be chosen."
+      },
+      "registerLink": "Sign up as a mentor",
+      "registerLinkHint": "Thank you for telling us you'd like to mentor. Alumni mentoring is open.",
+      "errors": {
+        "not_authenticated": "Please sign in again.",
+        "forbidden": "This account can't use this feature.",
+        "not_registered": "Please finish signing up first.",
+        "feature_disabled": "Alumni mentoring isn't ready yet.",
+        "not_eligible": "Only alumni whose job news is confirmed, or who were invited by the career support team, can be mentors.",
+        "not_found": "We couldn't find that. Please refresh the page.",
+        "invalid_state": "You can't do this right now. Please refresh the page.",
+        "invalid_input": "Please check what you entered.",
+        "request_limit": "You have as many requests in progress as allowed. Once one finishes, you can send another.",
+        "mentor_full": "This mentor's talks are full this month.",
+        "request_expired": "The time to reply has passed.",
+        "slot_past": "That time has already passed. Please pick another.",
+        "review_not_open": "You can leave feedback after the talk is finished.",
+        "unknown": "Something went wrong. Please try again.",
+        "field": {
+          "job": "Please choose a job.",
+          "industry": "Please choose an industry.",
+          "years": "Please enter years of experience as a number from 0 to 40.",
+          "region": "Please choose a work region.",
+          "topics": "Please choose at least one topic.",
+          "monthly_limit": "Please enter talks per month, from 1 up to the limit.",
+          "company_name": "Please enter a company name within 100 characters.",
+          "company_public": "Please choose whether to show your company name.",
+          "intro": "The one-line intro can be up to 200 characters.",
+          "agree_rules": "Please agree to the mentor promises.",
+          "topic": "Please choose a topic.",
+          "questions": "Please write 3 questions of 2 to 200 characters each.",
+          "slots": "Please choose all the different times.",
+          "slot_range": "Please choose times within the allowed range.",
+          "slot": "Please choose from the times offered.",
+          "ratings": "Please rate all three questions from 1 to 5.",
+          "comment": "The one-line comment can be up to 100 characters.",
+          "reason": "Please choose a reason.",
+          "detail": "Details can be up to 500 characters."
+        }
+      }
+    }
+  }
+}

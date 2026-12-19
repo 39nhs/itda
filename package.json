@@ -7,6 +7,7 @@
     "build": "next build",
     "check:bundle": "node scripts/check-build-secrets.mjs",
     "i18n:check": "node scripts/check-translations.mjs",
+    "ai:eval": "vitest run --config vitest.eval.config.mts",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",

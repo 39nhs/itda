@@ -55,7 +55,7 @@ export function createCsvFolderSource(
     // 같은 이름이 이미 있으면 시각을 붙여 덮어쓰지 않는다
     let dest = join(target, name);
     try {
-      await stat(dest);
+      await stat(/*turbopackIgnore: true*/ dest);
       dest = join(target, `${now()}-${name}`);
     } catch {
       // 없음: 그대로 쓴다

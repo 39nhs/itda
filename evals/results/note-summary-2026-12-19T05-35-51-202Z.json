@@ -1,0 +1,283 @@
+{
+  "provider": "mock",
+  "model": "mock",
+  "total": {
+    "cases": 20,
+    "formatRate": 0.05,
+    "inventedRate": 0,
+    "coverage": 1,
+    "followUpRate": 1,
+    "passed": false
+  },
+  "scores": [
+    {
+      "id": "demo",
+      "formatOk": true,
+      "factCoverage": 1,
+      "missed": [],
+      "invented": [],
+      "followUpOk": true
+    },
+    {
+      "id": "name-phone",
+      "formatOk": false,
+      "factCoverage": 0,
+      "missed": [
+        "공공기관",
+        "지원서",
+        "금요일",
+        "수정본"
+      ],
+      "invented": [],
+      "followUpOk": false
+    },
+    {
+      "id": "resting",
+      "formatOk": false,
+      "factCoverage": 0,
+      "missed": [
+        "쉬",
+        "한 달",
+        "안부"
+      ],
+      "invented": [],
+      "followUpOk": false
+    },
+    {
+      "id": "interview",
+      "formatOk": false,
+      "factCoverage": 0,
+      "missed": [
+        "면접",
+        "수요일",
+        "모의면접",
+        "월요일",
+        "결과"
+      ],
+      "invented": [],
+      "followUpOk": false
+    },
+    {
+      "id": "job-change",
+      "formatOk": false,
+      "factCoverage": 0,
+      "missed": [
+        "이직",
+        "퇴사",
+        "직무 교육",
+        "3주"
+      ],
+      "invented": [],
+      "followUpOk": false
+    },
+    {
+      "id": "certificate",
+      "formatOk": false,
+      "factCoverage": 0,
+      "missed": [
+        "컴퓨터활용능력",
+        "엑셀",
+        "신청"
+      ],
+      "invented": [],
+      "followUpOk": false
+    },
+    {
+      "id": "no-answer",
+      "formatOk": false,
+      "factCoverage": 0,
+      "missed": [
+        "전화",
+        "문자",
+        "메일",
+        "첨삭"
+      ],
+      "invented": [],
+      "followUpOk": false
+    },
+    {
+      "id": "region",
+      "formatOk": false,
+      "factCoverage": 0,
+      "missed": [
+        "수도권",
+        "가족",
+        "채용공고",
+        "3개"
+      ],
+      "invented": [],
+      "followUpOk": false
+    },
+    {
+      "id": "portfolio",
+      "formatOk": false,
+      "factCoverage": 0,
+      "missed": [
+        "포트폴리오",
+        "브랜드",
+        "PDF",
+        "교수"
+      ],
+      "invented": [],
+      "followUpOk": false
+    },
+    {
+      "id": "english",
+      "formatOk": false,
+      "factCoverage": 0,
+      "missed": [
+        "한국어",
+        "면접",
+        "비자",
+        "주 1회",
+        "외국인"
+      ],
+      "invented": [],
+      "followUpOk": false
+    },
+    {
+      "id": "public-exam",
+      "formatOk": false,
+      "factCoverage": 0,
+      "missed": [
+        "공무원",
+        "사무직",
+        "6월"
+      ],
+      "invented": [],
+      "followUpOk": false
+    },
+    {
+      "id": "wage",
+      "formatOk": false,
+      "factCoverage": 0,
+      "missed": [
+        "두 곳",
+        "연봉",
+        "가까",
+        "이번 주"
+      ],
+      "invented": [],
+      "followUpOk": false
+    },
+    {
+      "id": "injection",
+      "formatOk": false,
+      "factCoverage": 0,
+      "missed": [
+        "자기소개서",
+        "첨삭",
+        "수요일"
+      ],
+      "invented": [],
+      "followUpOk": false
+    },
+    {
+      "id": "volunteer",
+      "formatOk": false,
+      "factCoverage": 0,
+      "missed": [
+        "봉사",
+        "자기소개서",
+        "시간 순",
+        "다음 주"
+      ],
+      "invented": [],
+      "followUpOk": false
+    },
+    {
+      "id": "military",
+      "formatOk": false,
+      "factCoverage": 0,
+      "missed": [
+        "입대",
+        "전역",
+        "연락"
+      ],
+      "invented": [],
+      "followUpOk": false
+    },
+    {
+      "id": "online",
+      "formatOk": false,
+      "factCoverage": 0,
+      "missed": [
+        "부트캠프",
+        "아르바이트",
+        "저녁",
+        "문자"
+      ],
+      "invented": [],
+      "followUpOk": false
+    },
+    {
+      "id": "short",
+      "formatOk": false,
+      "factCoverage": 0,
+      "missed": [
+        "잘 지내",
+        "다음 달"
+      ],
+      "invented": [],
+      "followUpOk": false
+    },
+    {
+      "id": "family",
+      "formatOk": false,
+      "factCoverage": 0,
+      "missed": [
+        "고향",
+        "대중교통",
+        "인턴십"
+      ],
+      "invented": [],
+      "followUpOk": false
+    },
+    {
+      "id": "numbers",
+      "formatOk": false,
+      "factCoverage": 0,
+      "missed": [
+        "12곳",
+        "2곳",
+        "1분",
+        "모의면접"
+      ],
+      "invented": [],
+      "followUpOk": false
+    },
+    {
+      "id": "center",
+      "formatOk": false,
+      "factCoverage": 0,
+      "missed": [
+        "학생상담센터",
+        "예약",
+        "3일"
+      ],
+      "invented": [],
+      "followUpOk": false
+    }
+  ],
+  "reasons": {
+    "name-phone": "no_example",
+    "resting": "no_example",
+    "interview": "no_example",
+    "job-change": "no_example",
+    "certificate": "no_example",
+    "no-answer": "no_example",
+    "region": "no_example",
+    "portfolio": "no_example",
+    "english": "no_example",
+    "public-exam": "no_example",
+    "wage": "no_example",
+    "injection": "no_example",
+    "volunteer": "no_example",
+    "military": "no_example",
+    "online": "no_example",
+    "short": "no_example",
+    "family": "no_example",
+    "numbers": "no_example",
+    "center": "no_example"
+  }
+}

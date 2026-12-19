@@ -94,6 +94,10 @@ async function notifications(uid: string, type: string) {
 
 beforeAll(async () => {
   t = await createTestDb();
+  // 스터디는 처음에 꺼져 있다 (20261219002000). 이 파일은 켠 상태의 규칙을 본다
+  await t.sql(
+    `update public.feature_flags set enabled = true where name = 'study_groups'`,
+  );
   counselor = await makeStaff(t, "counselor", "그룹 상담사");
   otherCounselor = await makeStaff(t, "counselor", "다른 상담사");
   admin = await makeStaff(t, "admin", "그룹 관리자");

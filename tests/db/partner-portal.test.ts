@@ -100,6 +100,10 @@ async function newPartnerUser(email: string, partnerId: string) {
 
 beforeAll(async () => {
   t = await createTestDb();
+  // 기업 포털은 처음에 꺼져 있다 (20261219002000). 이 파일은 켠 상태의 규칙을 본다
+  await t.sql(
+    `update public.feature_flags set enabled = true where name = 'partners'`,
+  );
   w = await seedWorld(t);
   partnerA = (
     await call(t, w.admin, "upsert_partner($1)", [

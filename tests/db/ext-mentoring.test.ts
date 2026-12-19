@@ -168,7 +168,7 @@ describe("권한과 기능 스위치", () => {
     );
   });
 
-  it("기능 스위치가 꺼져 있으면 상태는 enabled=false, 다른 RPC는 feature_disabled", async () => {
+  it("기능 스위치가 꺼져 있으면 상태는 enabled=false, 다른 RPC는 부를 수 없다 (20261219006000)", async () => {
     const g = await grad();
     await setFlag(false);
     try {
@@ -176,11 +176,11 @@ describe("권한과 기능 스위치", () => {
         enabled: false,
       });
       await expect(call(t, g, "mentor_recommendations()")).rejects.toThrow(
-        /feature_disabled/,
+        /feature_disabled|permission denied/,
       );
       await expect(
         call(t, c1, "invite_mentor($1)", ["MT000001"]),
-      ).rejects.toThrow(/feature_disabled/);
+      ).rejects.toThrow(/feature_disabled|permission denied/);
     } finally {
       await setFlag(true);
     }

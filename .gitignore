@@ -51,3 +51,6 @@ supabase/.branches
 /playwright/.cache/
 /lighthouse-results/
 /.lighthouseci/
+
+# AI 평가 결과 (pnpm ai:eval). 공유할 결과만 골라 올린다
+evals/results/

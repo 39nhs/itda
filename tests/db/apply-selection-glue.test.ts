@@ -1,6 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestDb, type TestDb } from "./harness";
-import { makeApplication, makeGrad, makeProgram, daysFromNow } from "./selection-fixtures";
+import {
+  makeApplication,
+  makeGrad,
+  makeProgram,
+  daysFromNow,
+} from "./selection-fixtures";
 
 describe("신청 엔진·선발 연결", () => {
   let t: TestDb;

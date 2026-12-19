@@ -15,6 +15,7 @@
     "test:e2e": "playwright test",
     "test:smoke": "playwright test --grep @smoke",
     "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "check": "pnpm lint && pnpm typecheck && pnpm test",
     "db:start": "pnpm dlx supabase start",
     "db:reset": "pnpm dlx supabase db reset",

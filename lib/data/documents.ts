@@ -513,6 +513,14 @@ export async function getInterviewEval(
   return { kind: row.kind, eval: parseInterviewEval(row.interview_eval) };
 }
 
+/** 휴무일 날짜 목록 (settings calendar.holidays). 읽지 못하면 빈 목록: 목표일이 평일 기준으로 보일 뿐이다 */
+export async function getHolidayDates(): Promise<string[]> {
+  const supabase = await createServerSupabaseClient();
+  const { data, error } = await supabase.rpc("holiday_dates");
+  if (error || !Array.isArray(data)) return [];
+  return data.filter((d): d is string => typeof d === "string");
+}
+
 /** 상담사·관리자 화면 표시용 규칙 값 (settings, 상담사·관리자만 읽음). 읽지 못하면 설계서 값 */
 export async function getDocumentsStaffSettings(): Promise<{
   replyBusinessDays: number;

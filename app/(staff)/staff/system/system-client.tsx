@@ -48,7 +48,11 @@ import type {
 } from "@/lib/data/staff-ops";
 import { t } from "@/lib/i18n";
 import type { JobName } from "@/lib/jobs/registry";
-import { formatSettingValue, settingKind } from "@/lib/staff-ops/settings";
+import {
+  formatHolidays,
+  formatSettingValue,
+  settingKind,
+} from "@/lib/staff-ops/settings";
 import { rerunJob } from "./actions";
 import {
   approveRegistrationAction,
@@ -907,7 +911,7 @@ export function SettingForm({
   value: unknown;
 }) {
   const id = useId();
-  const kind = settingKind(value);
+  const kind = settingKind(value, settingKey);
   return (
     <ActionForm action={updateSettingAction} className="gap-2">
       <input type="hidden" name="key" value={settingKey} />
@@ -928,18 +932,22 @@ export function SettingForm({
             </div>
           ))}
         </div>
-      ) : kind === "json" ? (
+      ) : kind === "json" || kind === "holidays" ? (
         <div className="flex flex-col gap-1">
           <Label
             htmlFor={`${id}-value`}
             className="text-xs text-muted-foreground"
           >
-            {t("staff.ops.system.settings.kindHint.json")}
+            {t(`staff.ops.system.settings.kindHint.${kind}`)}
           </Label>
           <Textarea
             id={`${id}-value`}
             name="value"
-            defaultValue={JSON.stringify(value, null, 2)}
+            defaultValue={
+              kind === "holidays"
+                ? formatHolidays(value)
+                : JSON.stringify(value, null, 2)
+            }
             className="font-mono text-xs"
           />
         </div>

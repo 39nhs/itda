@@ -313,7 +313,11 @@
           "emptyTitle": "No recommendations that fit just right for now",
           "emptyBody": "Talking with a counselor can help you find your next step together.",
           "bookCounsel": "Book counseling",
-          "lockedBody": "We'll pick programs and job postings for you based on your check-in answers."
+          "lockedBody": "We'll pick programs and job postings for you based on your check-in answers.",
+          "dismiss": "Not interested",
+          "dismissing": "Updating…",
+          "dismissed": "We'll show fewer like this",
+          "dismissFailed": "We couldn't update that. Please try again in a moment."
         },
         "interview": {
           "title": "If you're preparing for interviews",

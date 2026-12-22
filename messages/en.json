@@ -13,6 +13,18 @@
       "description": "You'll find it in the menu when it's ready.",
       "back": "Back to start"
     },
+    "errorPage": {
+      "title": "We couldn't load this page",
+      "description": "Please try again in a moment. Anything you already saved is still there.",
+      "retry": "Try again",
+      "back": "Back to start",
+      "code": "If you contact us, please share this code: {code}"
+    },
+    "notFoundPage": {
+      "title": "We can't find that page",
+      "description": "The page may have moved or been removed. Please check the address.",
+      "back": "Back to start"
+    },
     "logout": "Log out"
   },
   "auth": {

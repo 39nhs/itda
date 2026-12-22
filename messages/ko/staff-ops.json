@@ -691,14 +691,17 @@
           "saved": "저장했어요.",
           "kindHint": {
             "number_array": "쉼표로 구분한 숫자",
-            "json": "JSON (원래와 같은 모양)"
+            "json": "JSON (원래와 같은 모양)",
+            "holidays": "한 줄에 하루씩 적어요. 예: 2027-01-01 신정"
           },
           "errors": {
             "required": "값을 채워 주세요.",
             "not_number": "숫자로 적어 주세요.",
             "negative": "0 이상으로 적어 주세요.",
             "invalid_json": "JSON 형식이 아니에요.",
-            "type_mismatch": "원래 값과 같은 모양이어야 해요."
+            "type_mismatch": "원래 값과 같은 모양이어야 해요.",
+            "invalid_date": "2027-01-01처럼 있는 날짜로 적어 주세요.",
+            "too_many": "한 번에 200일까지 넣을 수 있어요."
           },
           "fieldError": "{field}: {message}"
         }

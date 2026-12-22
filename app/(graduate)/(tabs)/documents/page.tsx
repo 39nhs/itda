@@ -18,6 +18,7 @@ import { requireRole } from "@/lib/auth";
 import { JOB_CATEGORY } from "@/lib/codes";
 import {
   getDocumentsOverview,
+  getHolidayDates,
   listMyEssays,
   listMyResumes,
   listMyReviews,
@@ -53,6 +54,7 @@ async function DocumentsContent() {
     Awaited<ReturnType<typeof listMyResumes>>,
     Awaited<ReturnType<typeof listMyEssays>>,
     Awaited<ReturnType<typeof listMyReviews>>,
+    string[],
   ];
   try {
     data = await Promise.all([
@@ -60,13 +62,14 @@ async function DocumentsContent() {
       listMyResumes(user.id),
       listMyEssays(user.id),
       listMyReviews(user.id),
+      getHolidayDates(),
     ]);
   } catch {
     return (
       <SupportLoadError messageKey="graduate.documents.common.loadError" />
     );
   }
-  const [overview, resumes, essays, reviews] = data;
+  const [overview, resumes, essays, reviews, holidays] = data;
   const canCreate = resumes.length < overview.resume_max;
   const today = kstToday();
 
@@ -206,6 +209,7 @@ async function DocumentsContent() {
         <ReviewList
           reviews={reviews}
           replyBusinessDays={overview.review_reply_business_days}
+          holidays={holidays}
         />
       </SupportSection>
 

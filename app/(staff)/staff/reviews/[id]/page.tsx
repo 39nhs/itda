@@ -24,6 +24,7 @@ import { requireRole, STAFF_ROLES } from "@/lib/auth";
 import { JOB_CATEGORY } from "@/lib/codes";
 import {
   getDocumentsStaffSettings,
+  getHolidayDates,
   getReviewDetail,
   listActiveCounselors,
   type ReviewDetail,
@@ -71,10 +72,12 @@ async function DetailContent({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireRole(STAFF_ROLES, `/staff/reviews/${id}`);
   let r: ReviewDetail | null;
   let settings: Awaited<ReturnType<typeof getDocumentsStaffSettings>>;
+  let holidays: string[];
   try {
-    [r, settings] = await Promise.all([
+    [r, settings, holidays] = await Promise.all([
       getReviewDetail(id),
       getDocumentsStaffSettings(),
+      getHolidayDates(),
     ]);
   } catch (error) {
     return <LoadError error={error} />;
@@ -87,6 +90,7 @@ async function DetailContent({ params }: { params: Promise<{ id: string }> }) {
   const target = addBusinessDays(
     kstToday(new Date(r.created_at)),
     settings.replyBusinessDays,
+    holidays,
   );
   const counselors = r.is_admin
     ? await listActiveCounselors().catch(() => [])

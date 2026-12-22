@@ -520,16 +520,20 @@ export function daysBetween(from: string, to: string): number {
 }
 
 /**
- * 영업일 더하기 (월~금, 공휴일은 아직 고려하지 않음 — 설계서 위기 대응 영업시간과 같은 한계).
+ * 영업일 더하기 (월~금에서 휴무일을 뺀다). 휴무일은 settings calendar.holidays (holiday_dates RPC).
  * 첨삭 회신 목표일 = 신청일 + 영업일 3일.
  */
-export function addBusinessDays(date: string, days: number): string {
+export function addBusinessDays(
+  date: string,
+  days: number,
+  holidays: readonly string[] = [],
+): string {
   let cur = date;
   let left = days;
   while (left > 0) {
     cur = addDays(cur, 1);
     const dow = new Date(`${cur}T00:00:00Z`).getUTCDay();
-    if (dow !== 0 && dow !== 6) left -= 1;
+    if (dow !== 0 && dow !== 6 && !holidays.includes(cur)) left -= 1;
   }
   return cur;
 }

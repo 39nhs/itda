@@ -449,7 +449,7 @@ export async function updateSettingAction(
       message: t("staff.ops.errors.invalid_input_unknown_key"),
     };
 
-  const parsed = parseSettingInput(row.value, form);
+  const parsed = parseSettingInput(row.value, form, key);
   if (!parsed.ok) {
     const message = t(`staff.ops.system.settings.errors.${parsed.error}`);
     return {

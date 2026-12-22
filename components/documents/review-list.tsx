@@ -23,9 +23,11 @@ import { t } from "@/lib/i18n";
 export function ReviewList({
   reviews,
   replyBusinessDays,
+  holidays,
 }: {
   reviews: ReviewRow[];
   replyBusinessDays: number;
+  holidays: readonly string[];
 }) {
   if (reviews.length === 0)
     return (
@@ -40,7 +42,11 @@ export function ReviewList({
     >
       {reviews.map((r) => (
         <li key={r.id}>
-          <ReviewItem review={r} replyBusinessDays={replyBusinessDays} />
+          <ReviewItem
+            review={r}
+            replyBusinessDays={replyBusinessDays}
+            holidays={holidays}
+          />
         </li>
       ))}
     </ul>
@@ -50,15 +56,17 @@ export function ReviewList({
 function ReviewItem({
   review: r,
   replyBusinessDays,
+  holidays,
 }: {
   review: ReviewRow;
   replyBusinessDays: number;
+  holidays: readonly string[];
 }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const open = r.status === "pending" || r.status === "assigned";
   const requestedDay = kstToday(new Date(r.created_at));
-  const target = addBusinessDays(requestedDay, replyBusinessDays);
+  const target = addBusinessDays(requestedDay, replyBusinessDays, holidays);
   const paragraphs = r.snapshot ? snapshotParagraphs(r.snapshot) : [];
 
   const cancel = () => {

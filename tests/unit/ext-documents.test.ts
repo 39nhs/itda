@@ -196,6 +196,11 @@ describe("날짜 (한국 날짜)", () => {
     expect(addBusinessDays("2026-12-14", 3)).toBe("2026-12-17");
   });
 
+  it("휴무일은 영업일로 세지 않는다 (주말과 겹쳐도 한 번만)", () => {
+    const holidays = ["2026-12-14", "2026-12-12"];
+    expect(addBusinessDays("2026-12-11", 3, holidays)).toBe("2026-12-17");
+  });
+
   it("KST 날짜와 마감일 범위", () => {
     expect(kstToday(new Date("2026-12-13T15:30:00Z"))).toBe("2026-12-14");
     expect(isValidDueDate("2026-12-14", "2026-12-14", 60)).toBe(true);

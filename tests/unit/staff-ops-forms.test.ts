@@ -10,6 +10,7 @@ import {
 import {
   formatSettingValue,
   parseNumber,
+  formatHolidays,
   parseSettingInput,
   settingKind,
 } from "@/lib/staff-ops/settings";
@@ -254,6 +255,39 @@ describe("규칙 설정값 편집", () => {
       error: "required",
       field: "a",
     });
+  });
+
+  it("휴무일: 한 줄에 하루, 날짜순으로 정리하고 없는 날짜는 막는다", () => {
+    const key = "calendar.holidays";
+    const parse = (value: string) =>
+      parseSettingInput([], form({ value }), key);
+    expect(settingKind([], key)).toBe("holidays");
+    const parsed = parse(
+      "2027-03-01 삼일절\r\n\n 2027-01-01  신정 \n2027-05-01",
+    );
+    expect(parsed).toEqual({
+      ok: true,
+      value: [
+        { date: "2027-01-01", name: "신정" },
+        { date: "2027-03-01", name: "삼일절" },
+        { date: "2027-05-01", name: "" },
+      ],
+    });
+    if (parsed.ok)
+      expect(formatHolidays(parsed.value)).toBe(
+        "2027-01-01 신정\n2027-03-01 삼일절\n2027-05-01",
+      );
+    expect(parse("")).toEqual({ ok: true, value: [] });
+    expect(parse("2027-02-30 없는 날")).toEqual({
+      ok: false,
+      error: "invalid_date",
+      field: "2027-02-30 없는 날",
+    });
+    expect(parse("신정 2027-01-01")).toMatchObject({ error: "invalid_date" });
+    const many = Array.from({ length: 201 }, (_, i) =>
+      new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10),
+    ).join("\n");
+    expect(parse(many)).toEqual({ ok: false, error: "too_many" });
   });
 
   it("JSON: 형식과 모양(종류·키)을 맞춘다", () => {

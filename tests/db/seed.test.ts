@@ -35,9 +35,15 @@ const ACCOUNTS = (
   JSON.parse(
     readFileSync(join(root, "supabase", "seed-demo-accounts.json"), "utf8"),
   ) as {
-    accounts: { id: string; email: string; role: string; name: string }[];
+    accounts: {
+      id: string;
+      email: string;
+      role: string;
+      name: string;
+      seed?: "extensions";
+    }[];
   }
-).accounts;
+).accounts.filter((a) => !a.seed); // seed-extensions.sql 계정은 seed-extensions.test.ts가 본다
 
 const gid = (n: number) =>
   `10000000-0000-4000-8000-${String(n).padStart(12, "0")}`;

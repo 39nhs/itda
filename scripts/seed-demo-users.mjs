@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 데모 로그인 계정에 비밀번호를 넣는다 (계획서 E20). `supabase db reset`(seed.sql 적용) 뒤에 한 번 돌린다.
 //
-//   pnpm db:seed-users                 # 데모 계정 12개 (supabase/seed-demo-accounts.json)
+//   pnpm db:seed-users                 # 데모 계정 14개 (supabase/seed-demo-accounts.json)
 //   pnpm db:seed-users --load-users    # + 데모 4단계·부하 테스트용 가상 사용자 (기본 300명)
 //
 // 환경변수 (.env.local에서 읽지 않는다. 셸에서 넘긴다)
@@ -101,7 +101,7 @@ async function seedDemoAccounts() {
   }
   if (missing.length > 0) {
     console.error(
-      `✖ 계정 ${missing.length}개가 없다: ${missing.join(", ")}\n  먼저 seed.sql을 적용한다 (pnpm db:reset).`,
+      `✖ 계정 ${missing.length}개가 없다: ${missing.join(", ")}\n  먼저 seed.sql과 seed-extensions.sql을 적용한다 (pnpm db:reset).`,
     );
     process.exit(1);
   }

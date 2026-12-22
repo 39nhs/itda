@@ -84,6 +84,22 @@
       "role": "graduate",
       "name": "체험 계정 5",
       "purpose": "데모 4단계: 심사위원 휴대폰 신청용"
+    },
+    {
+      "id": "21000000-0000-4000-8000-000000000001",
+      "email": "partner1@example.test",
+      "role": "partner",
+      "name": "문가람",
+      "purpose": "확장: 기업 담당자 (가람전자). seed-extensions.sql",
+      "seed": "extensions"
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000123",
+      "email": "grad123@example.test",
+      "role": "graduate",
+      "name": "최윤서",
+      "purpose": "확장: 동문 멘토 (사무직). 멘토링 기능을 켰을 때. seed-extensions.sql",
+      "seed": "extensions"
     }
   ]
 }

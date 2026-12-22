@@ -16,6 +16,7 @@ beforeAll(async () => {
     name: "가상 시연",
     studentNo: "D0000001",
     dept: "가상학과",
+    counselorId: null,
   });
 });
 afterAll(() => t.close());

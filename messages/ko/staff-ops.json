@@ -507,7 +507,8 @@
             "column_encryption": "컬럼 암호화",
             "sso_login": "학교 로그인(SSO)",
             "academic_roster_sync": "학적 명단 연동",
-            "work24_jobs": "고용24 공고 수집"
+            "work24_jobs": "고용24 공고 수집",
+            "demo_mode": "시연 모드 (지금부터 생기는 기록을 성과지표에서 제외)"
           }
         },
         "audit": {

@@ -1041,5 +1041,7 @@ where status = 'pending' and scheduled_at <= now();
 
 -- 시드가 만든 분석 이벤트는 데모 데이터로 표시한다 (성과지표에서 뺀다)
 update public.events set props = props || '{"demo": true}'::jsonb where not (props ? 'demo');
+-- 이어서 시연하는 동안 생기는 이벤트에도 같은 표시를 붙인다 (기능 스위치 demo_mode)
+update public.feature_flags set enabled = true where name = 'demo_mode';
 
 drop table seed_app, seed_program, seed_note, seed_account, seed_grad, seed_dept, seed_staff, seed_list, seed_now;

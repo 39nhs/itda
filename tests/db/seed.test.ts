@@ -339,6 +339,12 @@ describe("seed.sql (E20 시드·데모)", () => {
         `select count(*) n from public.events where (props ->> 'demo') is distinct from 'true'`,
       ),
     ).toBe(0);
+    // 이어서 시연하는 동안 생기는 이벤트에도 표시가 붙게 스위치를 켜 둔다
+    expect(
+      await count(
+        `select count(*) n from public.feature_flags where name = 'demo_mode' and enabled`,
+      ),
+    ).toBe(1);
   });
 
   it("경쟁률이 0.6:1~4.2:1로 퍼진다 (데모 오픈 전인 P1 제외)", async () => {

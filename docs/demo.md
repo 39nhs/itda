@@ -103,13 +103,8 @@ Claude API 키가 없으면 6단계의 AI 요약은 `AI_PROVIDER=local`(로컬 �
 
 ## 5. 데모가 끝나면
 
-- 데모 중 생긴 분석 이벤트를 데모로 표시한다(성과지표에서 뺀다. seed가 만든 이벤트는 이미 `demo: true`):
-
-  ```sql
-  update public.events set props = props || '{"demo": true}'::jsonb
-  where created_at >= '<데모 시작 시각>' and not (props ? 'demo');
-  ```
-
+- 데모 중 생긴 분석 이벤트는 따로 손대지 않아도 성과지표에서 빠진다. seed가 기능 스위치 `demo_mode`를 켜 두어서 그동안 생긴 이벤트에 `demo: true`가 붙는다.
+  같은 DB를 시범 운영에 이어 쓰려면 `/staff/system?tab=flags`에서 `demo_mode`를 끈다. 끄지 않으면 실제 기록도 지표에서 빠진다.
 - 가상 사용자를 지운다(계정을 지우면 졸업생·신청 행도 함께 지워진다): `delete from auth.users where email like 'load-%@example.test';`
 - 다시 데모 직전 상태로: 1장의 1~3을 다시 한다.
 

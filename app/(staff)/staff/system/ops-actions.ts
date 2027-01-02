@@ -20,6 +20,7 @@ import {
 } from "@/lib/staff-ops/guard";
 import { splitList } from "@/lib/staff-ops/program-form";
 import {
+  ROSTER_MAX_BYTES,
   ROSTER_MAX_ROWS,
   parseRosterCsv,
   type RosterColumn,
@@ -29,7 +30,6 @@ import { parseSettingInput } from "@/lib/staff-ops/settings";
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ROSTER_MAX_BYTES = 5 * 1024 * 1024;
 /** 비활성화한 계정의 로그인 막기 기간 (Supabase Auth ban_duration). 사실상 무기한 */
 const BAN_DURATION = "876000h";
 

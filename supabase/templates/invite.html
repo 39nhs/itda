@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>[잇다] 초대</title>
+  </head>
+  <body style="font-family: sans-serif; line-height: 1.6; color: #1f2937">
+    <h2>잇다에 초대받았어요</h2>
+    <p>아래 링크를 누르고 비밀번호를 정하면 바로 쓸 수 있어요.</p>
+    <p>
+      <a
+        href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/login/reset"
+        >비밀번호 정하고 시작하기</a
+      >
+    </p>
+    <p>
+      링크는 1시간 동안 쓸 수 있어요. 시간이 지났으면 로그인 화면의 "비밀번호를
+      잊었어요"에 이 메일 주소를 넣어 새 링크를 받아 주세요. 초대받은 일이
+      없다면 이 메일은 지워 주세요.
+    </p>
+  </body>
+</html>

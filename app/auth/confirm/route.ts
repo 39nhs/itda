@@ -1,5 +1,5 @@
 /**
- * 메일 링크 확인 (가입 인증 링크, 비밀번호 다시 정하기 링크).
+ * 메일 링크 확인 (가입 인증 링크, 비밀번호 다시 정하기 링크, 상담사·기업 담당자 초대 링크).
  *
  * - token_hash + type: 메일 템플릿이 `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=...&next=...`
  *   모양일 때 (기기와 상관없이 동작)
@@ -31,7 +31,9 @@ export async function GET(request: NextRequest) {
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type");
   const code = searchParams.get("code");
-  const fallback = type === "recovery" ? "/login/reset" : "/signup";
+  // 초대받은 상담사·기업 담당자는 비밀번호가 없으므로 먼저 정하게 한다
+  const fallback =
+    type === "recovery" || type === "invite" ? "/login/reset" : "/signup";
   const next = safeNextPath(searchParams.get("next")) ?? fallback;
 
   if (!isSupabaseConfigured()) redirect("/login?error=link");

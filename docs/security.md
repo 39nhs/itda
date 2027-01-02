@@ -213,6 +213,11 @@ select * from public.erasure_cleanups where attempts > 2 order by erased_at;
   (로컬은 `supabase/config.jsonc`의 `auth.hook.custom_access_token`에 등록했다. config.jsonc는 `.prettierignore`에 넣어 CLI 모양 그대로 둔다)
 - Authentication > Providers > Email: 최소 비밀번호 길이 10, 메일 인증(Confirm email) 켜기 (로컬 config.jsonc도 같게)
 - Authentication > URL Configuration: Site URL과 Redirect URLs에 서비스 주소와 `<주소>/auth/confirm` (로컬은 `http://localhost:3000`)
+- Authentication > SMTP Settings: 학교 도메인으로 보내는 메일 서버(SMTP) 연결. Supabase 기본 메일은 프로젝트 팀원에게만, 시간당 2통만 가므로
+  연결하지 않으면 졸업생이 가입 확인 코드를 받지 못한다. 연결한 뒤 Rate Limits의 시간당 메일 수도 가입 안내 규모에 맞게 올린다
+  (https://supabase.com/docs/guides/auth/auth-smtp). 메일 서비스의 링크 추적은 끈다(확인 링크가 바뀐다).
+- Authentication > Email Templates: Invite user에 `supabase/templates/invite.html` 내용. 기본 템플릿의 링크는 이 앱에서 열리지 않는다
+  (초대는 PKCE를 지원하지 않아 토큰이 주소의 # 뒤에 오고, 서버가 읽지 못한다). 붙인 뒤 상담사 한 명을 초대해 비밀번호를 정하고 들어오는지 확인한다.
 - Authentication > Email Templates: Confirm signup·Reset password에 `supabase/templates/confirmation.html`·`recovery.html` 내용
   (`{{ .Token }}` 코드와 `/auth/confirm?token_hash=...&type=email|recovery&next=...` 링크)
 - 버킷 `proofs`의 크기·형식 제한이 실제로 걸렸는지 (20261216003000)

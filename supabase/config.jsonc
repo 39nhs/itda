@@ -291,7 +291,7 @@
       //   "sender_name": "Admin"
       // },
 
-      // 잇다: 가입 확인(인증 코드 + /auth/confirm 링크)과 비밀번호 다시 정하기 메일
+      // 잇다: 가입 확인(인증 코드 + /auth/confirm 링크), 비밀번호 다시 정하기, 상담사·기업 담당자 초대 메일
       "template": {
         "confirmation": {
           "subject": "[잇다] 가입 확인 코드",
@@ -300,6 +300,10 @@
         "recovery": {
           "subject": "[잇다] 비밀번호 다시 정하기",
           "content_path": "./supabase/templates/recovery.html"
+        },
+        "invite": {
+          "subject": "[잇다] 초대",
+          "content_path": "./supabase/templates/invite.html"
         }
       },
 

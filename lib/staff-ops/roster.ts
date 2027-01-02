@@ -30,6 +30,11 @@ export const REQUIRED_ROSTER_COLUMNS: readonly RosterColumn[] = [
 
 /** 한 번에 올릴 수 있는 최대 행 수 (임의 값) */
 export const ROSTER_MAX_ROWS = 10_000;
+/**
+ * 명단 파일 최대 크기. 서버 액션이 받는 크기(next.config.ts serverActions.bodySizeLimit)보다 작아야 안내 문구가 나온다.
+ * Vercel 함수가 기본으로 받는 요청이 4.5MB까지라 그 안에 둔다.
+ */
+export const ROSTER_MAX_BYTES = 4 * 1024 * 1024;
 
 const HEADER_ALIASES: Record<string, RosterColumn> = {
   학번: "student_no",

@@ -547,7 +547,7 @@
             "too_many_rows": "한 번에 {max}행까지 올릴 수 있어요. 나눠서 올려 주세요.",
             "unclosed_quote": "닫히지 않은 따옴표가 있어요.",
             "no_file": "CSV 파일을 골라 주세요.",
-            "too_large": "파일이 너무 커요 (최대 5MB)."
+            "too_large": "파일이 너무 커요 (최대 4MB)."
           },
           "rowErrors": {
             "missing_student_no": "학번이 비어 있어요",

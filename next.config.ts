@@ -4,6 +4,10 @@ import { securityHeaderRoutes } from "./lib/security/headers";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // 기본 1MB로는 졸업생 명단 CSV(최대 4MB, lib/staff-ops/roster.ts)를 올릴 수 없다. Vercel 함수의 기본 한도가 4.5MB다
+    serverActions: { bodySizeLimit: "4.5mb" },
+  },
   // 보안 헤더(CSP, HSTS, X-Frame-Options 등): lib/security/headers.ts
   async headers() {
     return securityHeaderRoutes({

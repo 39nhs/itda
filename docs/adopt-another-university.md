@@ -17,6 +17,7 @@
    - **seed.sql은 운영에 넣지 않는다** (가상 데모 데이터).
    - Vault 키(컬럼 암호화)와 예약 작업 비밀 값: `docs/encryption.md`, `docs/security.md` "실제 Supabase에서 할 일".
 3. Vercel 프로젝트 만들기, 환경변수 넣기 (`.env.example` 전체 목록):
+   - 서버 위치: `vercel.json`의 `regions`가 서울(`icn1`)이다. 지정하지 않으면 미국(`iad1`)에서 돌아 서울 DB와 멀어진다. Supabase 지역을 다른 곳으로 하면 함께 바꾼다.
    - Supabase: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
    - 도메인: `APP_URL`(메일 속 링크 기준 주소, 예: `https://itda.<학교 도메인>`), Vercel 도메인 연결
    - 메일: `RESEND_API_KEY`, `NOTIFY_FROM`(학교 도메인의 보내는 주소. Resend에서 도메인 인증), `NOTIFY_TEST_RECIPIENT`

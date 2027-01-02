@@ -59,7 +59,7 @@ async function readLatestCheckin(
   const { data, error } = await supabase
     .from("checkins")
     .select(
-      "status, desired_jobs, desired_region, desired_employment_type, stage, needs, mood, created_at",
+      "status, desired_jobs, desired_region, desired_employment_type, stage, needs, created_at",
     )
     .eq("graduate_id", userId)
     .order("created_at", { ascending: false })
@@ -166,7 +166,6 @@ export async function getCheckinContext(
           desired_employment_type: previous.desired_employment_type,
           stage: previous.stage,
           needs: previous.needs,
-          mood: previous.mood,
         }
       : null,
     draft: draftRow?.answers ?? null,

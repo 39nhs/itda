@@ -22,7 +22,7 @@ import {
   revealContactAction,
   revealSensitiveAction,
   verifyEmploymentAction,
-  type SensitiveRow,
+  type SensitiveNotes,
 } from "./actions";
 
 /** 연락처: 가운데를 가려 보여 주고, "보기"를 누르면 전체 값과 감사 로그 */
@@ -90,16 +90,21 @@ export function ContactReveal({
 /** 마음 상태·메모: 누를 때만 읽고 감사 로그를 남긴다 */
 export function SensitivePanel({ graduateId }: { graduateId: string }) {
   const [state, action, pending] = useActionState<
-    ActionState<SensitiveRow[]>,
+    ActionState<SensitiveNotes>,
     FormData
   >(revealSensitiveAction, { status: "idle" });
   if (state.status === "ok") {
-    const rows = state.data ?? [];
+    const rows = state.data?.rows ?? [];
     return (
       <div className="flex flex-col gap-2">
         <p className="text-xs text-muted-foreground" role="status">
           {state.message}
         </p>
+        {state.data?.moodShared === false && (
+          <p className="text-sm text-muted-foreground">
+            {t("staff.core.graduate.sensitive.moodNotShared")}
+          </p>
+        )}
         {rows.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {t("staff.core.graduate.sensitive.empty")}

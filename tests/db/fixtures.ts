@@ -53,8 +53,8 @@ export async function createGraduate(
 ) {
   const id = await t.createAuthUser(opts.email, { name: opts.name });
   await t.sql(
-    `insert into public.graduates (user_id, student_no, dept, degree, grad_date, phone, counselor_id, status)
-     values ($1, $2, $3, 'bachelor', '2025-02-20', '010-0000-0000', $4, 'active')`,
+    `insert into public.graduates (user_id, student_no, dept, degree, grad_date, phone, counselor_id, status, consent_optional)
+     values ($1, $2, $3, 'bachelor', '2025-02-20', '010-0000-0000', $4, 'active', '{"mood_share": true}')`,
     [id, opts.studentNo, opts.dept, opts.counselorId],
   );
   return id;

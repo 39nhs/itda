@@ -503,27 +503,6 @@ function toSessionSummary(s: Row): SessionSummary {
   };
 }
 
-/** 마음 상태·메모 (서버 액션에서 감사 로그를 남긴 뒤 부른다) */
-export async function readSensitiveCheckins(
-  supabase: SupabaseClient,
-  graduateId: string,
-): Promise<
-  { id: string; createdAt: string; mood: number | null; memo: string | null }[]
-> {
-  const { data } = await supabase
-    .from("checkins")
-    .select("id, created_at, mood, memo")
-    .eq("graduate_id", graduateId)
-    .order("created_at", { ascending: false })
-    .limit(10);
-  return ((data ?? []) as Row[]).map((c) => ({
-    id: String(c.id),
-    createdAt: String(c.created_at),
-    mood: num(c.mood),
-    memo: str(c.memo),
-  }));
-}
-
 // ═════════════ 상담 기록 ═════════════
 
 export interface CounselingSession extends SessionSummary {

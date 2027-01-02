@@ -360,7 +360,7 @@
             },
             "mood_share": {
               "label": "Share how you're feeling",
-              "hint": "Share your check-in wellbeing answers with your counselor"
+              "hint": "Share your check-in wellbeing answers with your counselor (even if off, we let them know when you choose 1, for your safety)"
             },
             "dept_share": {
               "label": "Share your department",
@@ -444,7 +444,7 @@
           },
           "checkinVisibility": {
             "q": "Who sees my check-in answers?",
-            "a": "Only your counselor. Your wellbeing answers aren't visible to administrators either."
+            "a": "Only your counselor. They can see your wellbeing answers only if you agreed to share them, and administrators can't see them at all. If you choose 1 (very worn out), we let your counselor know, for your safety."
           },
           "stopContact": {
             "q": "I'd like to stop being contacted",

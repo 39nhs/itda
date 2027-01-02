@@ -37,8 +37,8 @@ export async function makeGraduate(
     name: `테스트 졸업생${n}`,
   });
   await t.sql(
-    `insert into public.graduates (user_id, student_no, dept, degree, grad_date, phone, counselor_id, status, consent_at)
-     values ($1, $2, $3, $4, $5, '010-0000-0000', $6, $7, $8)`,
+    `insert into public.graduates (user_id, student_no, dept, degree, grad_date, phone, counselor_id, status, consent_at, consent_optional)
+     values ($1, $2, $3, $4, $5, '010-0000-0000', $6, $7, $8, '{"mood_share": true}')`,
     [
       id,
       `T9${String(n).padStart(6, "0")}`,

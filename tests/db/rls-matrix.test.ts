@@ -269,31 +269,41 @@ describe("체크인 답 (마음 상태 제외)", () => {
 });
 
 describe("마음 상태·자유 메모", () => {
-  const q = `select mood, memo from public.checkins where graduate_id = $1`;
+  const memo = `select memo from public.checkins where graduate_id = $1`;
+  const notes = `select public.counselor_checkin_notes($1) as r`;
 
   it("본인: 읽기", async () => {
-    expect(await t.asUser(w.gradA, q, [w.gradA])).toEqual([
-      { mood: 2, memo: "메모A" },
+    expect(await t.asUser(w.gradA, memo, [w.gradA])).toEqual([
+      { memo: "메모A" },
     ]);
-    expect(await t.asUser(w.gradA, q, [w.gradB])).toEqual([]);
+    expect(
+      await t.asUser(w.gradA, `select mood from public.my_checkin_moods()`),
+    ).toEqual([{ mood: 2 }]);
+    expect(await t.asUser(w.gradA, memo, [w.gradB])).toEqual([]);
   });
 
-  it("담당 상담사: 읽기", async () => {
-    expect(await t.asUser(w.c1, q, [w.gradA])).toEqual([
-      { mood: 2, memo: "메모A" },
+  it("담당 상담사: 읽기 (마음 상태는 공유에 동의했을 때, tests/db/mood-share.test.ts)", async () => {
+    const [{ r }] = await t.asUser<{ r: { rows: object[] } }>(w.c1, notes, [
+      w.gradA,
     ]);
+    expect(r.rows).toMatchObject([{ mood: 2, memo: "메모A" }]);
   });
 
-  it("프로그램 운영 상담사: 불가", async () => {
-    expect(await t.asUser(w.c2, q, [w.gradA])).toEqual([]);
-  });
+  it.each(["c2", "c3", "admin"] as const)(
+    "운영 상담사·다른 상담사·관리자: 불가 (%s)",
+    async (who) => {
+      expect(await t.asUser(w[who], memo, [w.gradA])).toEqual([]);
+      await expect(t.asUser(w[who], notes, [w.gradA])).rejects.toThrow(
+        /forbidden/,
+      );
+    },
+  );
 
-  it("다른 상담사: 불가", async () => {
-    expect(await t.asUser(w.c3, q, [w.gradA])).toEqual([]);
-  });
-
-  it("관리자: 불가", async () => {
-    expect(await t.asUser(w.admin, q, [w.gradA])).toEqual([]);
+  it("마음 상태 칸은 누구도 표에서 바로 읽지 못한다", async () => {
+    for (const who of [w.gradA, w.c1, w.admin])
+      await expect(
+        t.asUser(who, `select mood from public.checkins`),
+      ).rejects.toThrow(/permission denied/);
   });
 });
 

@@ -138,7 +138,7 @@
           "counselorContact": "Counselor contact",
           "counselorContactDetail": "Your counselor may reach out to you first.",
           "moodShare": "Share how you're feeling",
-          "moodShareDetail": "Your counselor sees your check-in answers about how you're feeling and may reach out if it could help.",
+          "moodShareDetail": "Your counselor sees your check-in answers about how you're feeling and may reach out if it could help. If you turn this off, your counselor can't see those answers. If you choose 1 (very worn out), we still let your counselor know, for your safety.",
           "deptShare": "Share with your department",
           "deptShareDetail": "We share your career progress with your department so they can support you too.",
           "submit": "Consent and continue"
@@ -200,7 +200,7 @@
         },
         "mood": {
           "question": "How are you feeling these days?",
-          "privacy": "Only your counselor sees this answer.",
+          "privacy": "If you agreed to share how you're feeling, only your counselor sees this answer. Even if you didn't, we let your counselor know when you choose 1, for your safety.",
           "scaleHint": "1 means very worn out, 5 means doing okay.",
           "low": "Very worn out",
           "high": "Doing okay",

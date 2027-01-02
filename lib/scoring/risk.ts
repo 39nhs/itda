@@ -83,6 +83,7 @@ export interface RiskInput {
     consent_at?: DateLike | null;
   };
   /** 가장 최근 체크인 1건 (없으면 null) */
+  /** 마음 상태 공유에 동의하지 않았으면 mood를 null로 넘긴다 (DB compute_risk_base와 같은 규칙) */
   latestCheckin: Pick<Checkin, "status" | "mood" | "created_at"> | null;
   /** 상담 이력으로 인정하는 counseling_sessions 수 (어떤 상태를 셀지는 호출하는 쪽이 정한다) */
   counselingCount: number;

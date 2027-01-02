@@ -73,7 +73,6 @@ export type PreviousCheckin = {
   desired_employment_type: string | null;
   stage: string | null;
   needs: string[] | null;
-  mood: number | null;
 };
 
 export type GraduateProfile = {

@@ -8,7 +8,6 @@ import {
   COUNSELING_CHANNEL,
   COUNSELING_KIND,
 } from "@/lib/codes";
-import { readSensitiveCheckins } from "@/lib/data/staff-core";
 import { t } from "@/lib/i18n";
 import type { ActionState } from "@/lib/staff-core/action-state";
 import {
@@ -18,7 +17,6 @@ import {
   isUuid,
   requireStaffForAction,
 } from "@/lib/staff-core/rpc";
-import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 const invalid = () => errorState({ code: "invalid_input", detail: null });
 
@@ -50,25 +48,41 @@ export type SensitiveRow = {
   memo: string | null;
 };
 
-/** 마음 상태·메모 보기: 감사 로그(sensitive_viewed)를 먼저 남기고 읽는다 (담당 상담사만 RLS로 보임) */
+export type SensitiveNotes = {
+  /** 졸업생이 마음 상태 공유에 동의했는가. 아니면 mood는 모두 null */
+  moodShared: boolean;
+  rows: SensitiveRow[];
+};
+
+/** 마음 상태·메모 보기: counselor_checkin_notes가 담당인지 확인하고 감사 로그(sensitive_viewed)를 남긴 뒤 돌려준다 */
 export async function revealSensitiveAction(
-  _prev: ActionState<SensitiveRow[]>,
+  _prev: ActionState<SensitiveNotes>,
   form: FormData,
-): Promise<ActionState<SensitiveRow[]>> {
+): Promise<ActionState<SensitiveNotes>> {
   const graduateId = formString(form, "graduateId");
   if (!isUuid(graduateId)) return invalid();
-  const logged = await callRpc("log_audit", {
-    p_action: "sensitive_viewed",
-    p_target_id: graduateId,
-    p_detail: { fields: ["mood", "memo"] },
-  });
-  if (!logged.ok) return errorState(logged.error);
-  const supabase = await createServerSupabaseClient();
-  const rows = await readSensitiveCheckins(supabase, graduateId);
+  const r = await callRpc<{
+    mood_shared: boolean;
+    rows: {
+      id: string;
+      created_at: string;
+      mood: number | null;
+      memo: string | null;
+    }[];
+  }>("counselor_checkin_notes", { p_graduate_id: graduateId });
+  if (!r.ok) return errorState(r.error);
   return {
     status: "ok",
     message: t("staff.core.graduate.sensitive.hint"),
-    data: rows,
+    data: {
+      moodShared: r.data.mood_shared,
+      rows: r.data.rows.map((c) => ({
+        id: c.id,
+        createdAt: c.created_at,
+        mood: c.mood,
+        memo: c.memo,
+      })),
+    },
   };
 }
 

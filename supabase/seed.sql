@@ -438,7 +438,8 @@ select s.id, s.student_no, s.dept, s.degree, s.grad_date, '010-0000-' || lpad(s.
        s.consent_at,
        case when s.consent_at is null then '{}'::jsonb
             else jsonb_build_object('notifications', true, 'counselor_contact', true,
-                                    'mood_share', s.i % 5 <> 0, 'dept_share', s.i % 2 = 0) end,
+                                    'mood_share', coalesce(s.mood_low, false) or s.i % 5 <> 0, -- 위험도 계획의 마음 상태 점수가 그대로 나오게
+                                    'dept_share', s.i % 2 = 0) end,
        s.counselor_id, s.status, 'approved',
        jsonb_build_object('channel', case when s.i % 4 = 0 then 'phone' else 'email' end, 'frequency', 'monthly'),
        s.registered_at, s.registered_at

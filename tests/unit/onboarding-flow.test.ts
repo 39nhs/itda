@@ -197,7 +197,6 @@ const prev: PreviousCheckin = {
   desired_employment_type: "full_time",
   stage: "documents",
   needs: ["document_review"],
-  mood: 3,
 };
 
 function filled(over: Partial<CheckinAnswers> = {}): CheckinAnswers {

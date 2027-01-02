@@ -57,6 +57,48 @@ function senderReturning(...results: SendResult[]) {
 }
 
 describe("dispatchDueNotifications", () => {
+  it("시간이 다 되면 새로 보내지 않고 대기 상태로 남긴다", async () => {
+    const { db, results } = fakeDb(
+      ["a", "b", "c", "d"].map((id) => row({ id })),
+    );
+    let now = 0;
+    const send: EmailSender["send"] = async () => {
+      now += 10;
+      return { status: "sent", providerId: null };
+    };
+    const summary = await dispatchDueNotifications({
+      db,
+      sender: { send },
+      appUrl: APP,
+      logger: silent,
+      deadline: 20,
+      clock: () => now,
+    });
+    expect(summary).toMatchObject({ claimed: 4, sent: 2, remaining: 2 });
+    expect(results().map((r) => r?.p_id)).toEqual(["a", "b"]);
+  });
+
+  it("발송 한도(429)에 걸리면 재시도 횟수를 쓰지 않고 멈춘다", async () => {
+    const { db, results } = fakeDb(["a", "b", "c"].map((id) => row({ id })));
+    const sender = senderReturning(
+      { status: "sent", providerId: "re_1" },
+      {
+        status: "failed",
+        reason: "http_429:rate_limit_exceeded",
+        permanent: false,
+      },
+    );
+    const summary = await dispatchDueNotifications({
+      db,
+      sender,
+      appUrl: APP,
+      logger: silent,
+    });
+    expect(sender.send).toHaveBeenCalledTimes(2);
+    expect(summary).toMatchObject({ sent: 1, failed: 0, remaining: 2 });
+    expect(results().map((r) => r?.p_id)).toEqual(["a"]);
+  });
+
   it("send만 메일로 보내고, 미룸·건너뜀·앱 안 알림은 세기만 한다", async () => {
     const { db, results } = fakeDb([
       row({ id: "a" }),

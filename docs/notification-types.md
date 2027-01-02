@@ -83,7 +83,8 @@ type 이름은 영어 snake_case로 임의로 정했다. 설계서 "알림 정�
 
 메일 발송은 `send_due_notifications`(10분마다)가 한다. `claim_due_notifications`가 `scheduled_at <= now()`이고 pending인 알림을 골라 판정하고, 서버(`lib/notify`)가 Resend로 보낸 뒤 `record_notification_result`로 결과를 남긴다.
 
-- 졸업생 메일만: 22~08시(한국 시간, `notify.quiet_hours`) 금지 → 08시로 미룸, 하루 `notify.daily_limit`(3)건 → 다음 날 08시로 미룸. 예외 type은 `notify.urgent_types` = `waitlist_promoted`, `confirm_due_soon`.
+- 졸업생 메일만: 22~08시(한국 시간, `notify.quiet_hours`) 금지 → 08시로 미룸, 하루 `notify.daily_limit`(3)건 → 다음 날 08시로 미룸. 예외 type은 `notify.urgent_types` = `waitlist_promoted`, `confirm_due_soon`, 상담사·관리자에게 가는 `crisis_signal`, `crisis_followup_missing`. 이 type은 밀린 알림이 많아도 먼저 보낸다.
+- 한 번에 약 40초(`SEND_BUDGET_MS`)까지만 보내고 남은 알림은 대기 상태로 둔다. 발송 한도(HTTP 429)에 걸려도 실패로 세지 않고 다음 회차로 넘긴다.
 - 건너뜀(skipped, `notifications.status_reason`): 연락 중단(`notification_prefs` type `all` 꺼짐) `contact_stopped`, 종류별 끔 `pref_off`, 선택 동의 필요 type(`notify.consent_types`)인데 동의 없음 `no_consent`, 종결 `closed`, 비활성 `inactive`, payload `expires_at` 지남 `expired`, 메일 주소 없음 `no_email`, Resend 키 없음 `no_api_key`, 테스트 환경 팀 주소 없음 `no_test_recipient`.
 - 실패: 일시 실패는 `notify.max_retries`(3)번까지 다음 회차에 다시 보내고 넘으면 failed. 받는 주소 오류는 반송(`bounced_at`)으로 바로 failed. 반송 `notify.bounce_limit`(3)번이면 `contact_check_needed()`에 나온다("연락처 확인 필요").
 - 앱 안 알림함 전용 알림은 `channel = 'in_app'`으로 예약하면 메일 없이 바로 sent가 된다.

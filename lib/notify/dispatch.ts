@@ -17,7 +17,7 @@ import {
   type ChannelRouter,
   type ChannelSummary,
 } from "./channels";
-import type { EmailSender } from "./resend";
+import { isRateLimited, type EmailSender } from "./resend";
 import { renderEmail } from "./templates";
 
 export interface ClaimedNotification {
@@ -46,6 +46,8 @@ export interface DispatchSummary {
   inApp: number;
   /** 템플릿이 없어 기본 템플릿으로 보낸 type 목록 */
   defaultTemplateTypes: string[];
+  /** 시간이 다 됐거나 발송 한도에 걸려 다음 회차로 넘긴 건수. 대기 상태 그대로라 다시 골라진다 */
+  remaining: number;
   /** 결과 기록(RPC)에 실패한 건수 */
   recordErrors: number;
   /** 채널별 건수 (X2 알림톡) */
@@ -75,6 +77,9 @@ export interface DispatchDeps {
   now?: string;
   /** 채널 고르기 (X2). 없으면 환경변수로 만든다 (알림톡 설정이 없으면 모두 메일) */
   channels?: ChannelRouter;
+  /** 이 시각(ms)이 지나면 새로 보내지 않는다. 서버 제한 시간에 걸려 도중에 죽지 않게 한다 */
+  deadline?: number;
+  clock?: () => number;
 }
 
 export async function dispatchDueNotifications(
@@ -106,9 +111,13 @@ export async function dispatchDueNotifications(
     skipped: 0,
     deferred: 0,
     inApp: 0,
+    remaining: 0,
     defaultTemplateTypes: [],
     recordErrors: 0,
   };
+
+  const clock = deps.clock ?? Date.now;
+  let stopped = false;
 
   for (const row of rows) {
     if (row.decision === "deferred") {
@@ -121,6 +130,12 @@ export async function dispatchDueNotifications(
     }
     if (row.decision === "in_app") {
       summary.inApp += 1;
+      continue;
+    }
+
+    if (stopped || (deps.deadline !== undefined && clock() >= deps.deadline)) {
+      stopped = true;
+      summary.remaining += 1;
       continue;
     }
 
@@ -147,6 +162,14 @@ export async function dispatchDueNotifications(
       idempotencyKey: `notification:${row.id}:${row.retry_count}`,
     };
     const result = await channels.deliver(row, message, deps.sender);
+    if (isRateLimited(result)) {
+      log.warn("메일 발송 한도에 걸려 남은 알림을 다음 회차로 넘깁니다", {
+        reason: result.status === "failed" ? result.reason : null,
+      });
+      stopped = true;
+      summary.remaining += 1;
+      continue;
+    }
 
     let p_result: "sent" | "failed" | "bounced" | "skipped";
     let p_reason: string | null = null;

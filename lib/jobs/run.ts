@@ -13,7 +13,7 @@ import {
   loadTemplateOverrides,
   type Logger,
 } from "@/lib/notify/dispatch";
-import type { EmailSender } from "@/lib/notify/resend";
+import { isRateLimited, type EmailSender } from "@/lib/notify/resend";
 import { renderEmail } from "@/lib/notify/templates";
 import { finishErasures, type ErasureBackend } from "@/lib/security/erasure";
 import { isMissingFunction, RpcError, type JobDb } from "./db";
@@ -33,7 +33,19 @@ export interface JobDeps {
   }) => Promise<Record<string, unknown>>;
   /** 파기 뒤 로그인 계정·파일 정리 (finish_erasures). service role이 필요해 주입받는다 */
   erasure?: ErasureBackend;
+  /** 이 시각(ms)이 지나면 메일을 새로 보내지 않고 남긴다. 없으면 runJob이 시작 시각으로 정한다 */
+  deadline?: number;
+  clock?: () => number;
 }
+
+/**
+ * 메일을 보내는 데 쓰는 시간. 서버 경로 제한(maxDuration 60초)보다 짧게 두어, 마지막 한 통(최대 10초)과
+ * 결과 기록까지 끝내고 정상으로 마친다 (임의 값).
+ */
+export const SEND_BUDGET_MS = 40_000;
+
+/** 초대는 이만큼 보낼 때마다 기록한다. 도중에 죽어도 다시 보내는 사람이 이보다 적다 (임의 값) */
+export const INVITE_RECORD_CHUNK = 20;
 
 export interface RunOptions {
   /** 관리자 다시 실행: 기능 스위치를 무시한다 (동시 실행 막기는 그대로) */
@@ -83,7 +95,8 @@ async function enqueueThenSend(
  * send_invites (운영자 에픽 E26의 DB 함수를 쓴다):
  *   1. invite_targets() → 오늘 보낼 차례인 명단 (첫 발송 + invite.resend_days 재발송)
  *   2. 초대 메일 발송 (명단의 미가입자는 users 행이 없어 notifications를 거치지 않고 바로 보낸다)
- *   3. record_invites_sent(보낸 학번들) → 회차·마지막 발송 시각·링크 만료일 기록 (같은 날 두 번 기록하지 않음)
+ *   3. 몇 통마다 record_invites_sent(보낸 학번들) → 회차·마지막 발송 시각·링크 만료일 기록 (같은 날 두 번 기록하지 않음)
+ * 시간이 다 됐거나 발송 한도에 걸리면 남은 수를 detail.remaining에 적고 끝낸다 → 10분 뒤 이어 보낸다 (send_invites_continue).
  * 3회 무응답("연락 안 됨")은 invite_no_response()가 화면에 보여 준다. 함수가 없으면 not_installed로 끝낸다.
  */
 async function sendInvites(deps: JobDeps): Promise<HandlerResult> {
@@ -104,7 +117,21 @@ async function sendInvites(deps: JobDeps): Promise<HandlerResult> {
       return { processed: 0, error: "not_installed: public.invite_targets()" };
     throw error;
   }
-  const sentNos: string[] = [];
+  const clock = deps.clock ?? Date.now;
+  let unrecorded: string[] = [];
+  let sent = 0;
+  let recorded = 0;
+  let remaining = 0;
+  const record = async () => {
+    if (unrecorded.length === 0) return;
+    const batch = unrecorded;
+    unrecorded = [];
+    const r = await deps.db.rpc<{ recorded?: number } | null>(
+      "record_invites_sent",
+      { p_student_nos: batch },
+    );
+    recorded += r?.recorded ?? 0;
+  };
   let skipped = 0;
   let failed = 0;
   // 관리자가 편집한 초대 문구(X14)가 있으면 그것으로 보낸다
@@ -112,7 +139,11 @@ async function sendInvites(deps: JobDeps): Promise<HandlerResult> {
     ? ((await loadTemplateOverrides(deps.db, deps.logger)).get("invite") ??
       null)
     : null;
-  for (const target of targets) {
+  for (const [i, target] of targets.entries()) {
+    if (deps.deadline !== undefined && clock() >= deps.deadline) {
+      remaining = targets.length - i;
+      break;
+    }
     if (!target.email) {
       skipped += 1;
       continue;
@@ -129,18 +160,21 @@ async function sendInvites(deps: JobDeps): Promise<HandlerResult> {
       html: email.html,
       idempotencyKey: `invite:${target.student_no}:${target.round ?? 0}`,
     });
-    if (res.status === "sent") sentNos.push(target.student_no);
-    else if (res.status === "skipped") skipped += 1;
+    if (isRateLimited(res)) {
+      remaining = targets.length - i;
+      break;
+    }
+    if (res.status === "sent") {
+      sent += 1;
+      unrecorded.push(target.student_no);
+      if (unrecorded.length >= INVITE_RECORD_CHUNK) await record();
+    } else if (res.status === "skipped") skipped += 1;
     else failed += 1;
   }
-  let recorded: unknown = null;
-  if (sentNos.length > 0)
-    recorded = await deps.db.rpc("record_invites_sent", {
-      p_student_nos: sentNos,
-    });
+  await record();
   return {
-    processed: targets.length,
-    detail: { sent: sentNos.length, skipped, failed, recorded },
+    processed: targets.length - remaining,
+    detail: { sent, skipped, failed, recorded, remaining },
   };
 }
 
@@ -183,9 +217,11 @@ const HANDLERS: Record<
       sender: deps.sender,
       appUrl: deps.appUrl,
       logger: deps.logger,
+      deadline: deps.deadline,
+      clock: deps.clock,
     });
     return {
-      processed: summary.claimed,
+      processed: summary.claimed - summary.remaining,
       detail: { ...summary },
       error:
         summary.recordErrors > 0
@@ -243,9 +279,15 @@ const HANDLERS: Record<
 
 export async function runJob(
   name: JobName,
-  deps: JobDeps,
+  baseDeps: JobDeps,
   options: RunOptions = {},
 ): Promise<JobOutcome> {
+  // 작업 안에서 부른 작업(예약한 뒤 바로 발송)은 바깥 작업의 마감을 그대로 쓴다
+  const deps: JobDeps = {
+    ...baseDeps,
+    deadline:
+      baseDeps.deadline ?? (baseDeps.clock ?? Date.now)() + SEND_BUDGET_MS,
+  };
   const log = deps.logger ?? consoleLogger;
   const force = options.force ?? false;
   const triggeredBy = options.triggeredBy ?? null;

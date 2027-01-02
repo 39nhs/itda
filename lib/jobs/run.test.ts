@@ -246,4 +246,64 @@ describe("runJob", () => {
     expect(msg.text).toContain("https://itda.example.test/signup");
     expect(msg.idempotencyKey).toBe("invite:T1:1");
   });
+
+  const inviteTargets = (n: number) => () =>
+    Array.from({ length: n }, (_, i) => ({
+      student_no: `T${i}`,
+      name: "가나",
+      email: `t${i}@example.test`,
+      round: 1,
+    }));
+
+  it("send_invites: 도중에 멈춰도 그때까지 보낸 초대는 기록돼 있다", async () => {
+    const { db, called } = fakeDb({ invite_targets: inviteTargets(100) });
+    let n = 0;
+    const send: EmailSender["send"] = async () => {
+      n += 1;
+      if (n === 50) throw new Error("서버가 멈춤");
+      return { status: "sent", providerId: null };
+    };
+    await runJob("send_invites", deps(db, { sender: { send } }));
+    const saved = called("record_invites_sent").flatMap(
+      (c) => c.args?.p_student_nos as string[],
+    );
+    expect(saved).toHaveLength(40);
+  });
+
+  it("send_invites: 시간이 다 되면 남은 수를 적고 정상으로 끝낸다", async () => {
+    const { db, called } = fakeDb({ invite_targets: inviteTargets(500) });
+    let now = 0;
+    const send: EmailSender["send"] = async () => {
+      now += 1_000;
+      return { status: "sent", providerId: null };
+    };
+    const out = await runJob(
+      "send_invites",
+      deps(db, { sender: { send }, clock: () => now }),
+    );
+    expect(out).toMatchObject({
+      status: "ok",
+      processed: 40,
+      detail: { sent: 40, failed: 0, remaining: 460 },
+    });
+    expect(
+      called("record_invites_sent").flatMap((c) => c.args?.p_student_nos),
+    ).toHaveLength(40);
+    expect(called("finish_job_run")).toHaveLength(1);
+  });
+
+  it("send_invites: 발송 한도(429)에 걸리면 실패로 세지 않고 멈춘다", async () => {
+    const { db } = fakeDb({ invite_targets: inviteTargets(10) });
+    const send = vi
+      .fn<EmailSender["send"]>()
+      .mockResolvedValueOnce({ status: "sent", providerId: null })
+      .mockResolvedValue({
+        status: "failed",
+        reason: "http_429:daily_quota_exceeded",
+        permanent: false,
+      });
+    const out = await runJob("send_invites", deps(db, { sender: { send } }));
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(out.detail).toMatchObject({ sent: 1, failed: 0, remaining: 9 });
+  });
 });

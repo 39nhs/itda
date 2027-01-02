@@ -53,6 +53,11 @@ export function senderConfigFromEnv(
   };
 }
 
+/** 발송 한도(초당·하루)에 걸렸는가. 알림 잘못이 아니므로 실패로 세지 않고 다음 회차에 다시 보낸다 */
+export function isRateLimited(result: SendResult): boolean {
+  return result.status === "failed" && result.reason.startsWith("http_429");
+}
+
 export function isProduction(appEnv: string): boolean {
   return appEnv === "production";
 }

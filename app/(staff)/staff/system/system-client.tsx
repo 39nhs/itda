@@ -48,6 +48,7 @@ import type {
 } from "@/lib/data/staff-ops";
 import { t } from "@/lib/i18n";
 import type { JobName } from "@/lib/jobs/registry";
+import { ROSTER_MAX_BYTES } from "@/lib/staff-ops/roster";
 import {
   formatHolidays,
   formatSettingValue,
@@ -210,6 +211,15 @@ export function RosterUploadForm() {
             accept=".csv,text/csv"
             required
             className="w-72"
+            // 서버 한도를 넘으면 서버 액션까지 가지 못해 안내가 나오지 않으므로 보내기 전에 막는다
+            onChange={(e) => {
+              const size = e.currentTarget.files?.[0]?.size ?? 0;
+              e.currentTarget.setCustomValidity(
+                size > ROSTER_MAX_BYTES
+                  ? t("staff.ops.system.roster.parseErrors.too_large")
+                  : "",
+              );
+            }}
           />
         </div>
         <SubmitButton pendingLabel={t("staff.ops.system.roster.uploading")}>
